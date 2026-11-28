@@ -1,0 +1,631 @@
+/* =====================================================================
+   MI ARMARIO · Backend (Apps Script + Google Sheet + carpeta de fotos en Drive)
+   Frontend: GitHub Pages (index.html) · API: doPost con JSON
+   1) Ejecuta preparar() una vez (crea las pestañas, la carpeta de fotos y pide permisos)
+   2) Implementar → Aplicación web → Ejecutar como: yo · Acceso: cualquier usuario
+   El administrador es la cuenta que ejecuta preparar() (propiedad ADMIN).
+   Las llaves NFC van en la propiedad LLAVES (lista JSON); si está vacía,
+   la primera llave que se pase queda guardada.
+   Subpaneles (clientes con licencia): cada armario de cliente tiene sus
+   pestañas «id · articulos», «id · prestamos»… en esta misma hoja; su
+   licencia (0,50 €/mes) vive en el programa de Licencias.
+   ===================================================================== */
+const APP_URL_DEF = 'https://puntofibra.github.io/armario/';
+const SESION_DIAS = 30;
+const PRECIO = 0.5;          // euros al mes por armario
+const PRUEBA_DIAS = 15;      // días gratis al darse de alta
+
+const HOJAS = {
+  usuarios:   ['id', 'nombre', 'email', 'telefono', 'hash', 'sal', 'rol', 'estado', 'creado'],
+  categorias: ['id', 'nombre', 'icono', 'orden'],
+  articulos:  ['id', 'cat', 'nombre', 'foto', 'marca', 'talla', 'color', 'notas', 'creado'],
+  prestamos:  ['id', 'art', 'persona', 'telefono', 'desde', 'previsto', 'devuelto', 'nota'],
+  config:     ['clave', 'valor'],
+  sesiones:   ['hash', 'uid', 'expira'],
+  paneles:    ['id', 'nombre', 'licencia', 'estado', 'creado', 'tipo', 'precio']
+};
+// pestañas que cada subpanel tiene por separado
+const PROPIAS = { usuarios: 1, categorias: 1, articulos: 1, prestamos: 1, config: 1 };
+const TEXTO = { usuarios: 'D:D', categorias: 'A:A', articulos: 'A:D', prestamos: 'A:G', paneles: 'A:C' };
+const CATS_DEF = [['zapatos', 'Zapatos', '👟', 1], ['chaquetas', 'Chaquetas', '🧥', 2], ['bolsos', 'Bolsos', '👜', 3], ['camisetas', 'Camisetas', '👕', 4], ['sudaderas', 'Sudaderas', '👚', 5], ['pantalones', 'Pantalones', '👖', 6]];
+const CONFIG_DEF = { empresa: 'Manu', appUrl: APP_URL_DEF };
+
+/* ---------------- entrada ---------------- */
+function doGet(e) {
+  return out_({ ok: true, data: { app: 'Mi Armario', hora: new Date() } });
+}
+function doPost(e) {
+  let d = {};
+  try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return out_({ ok: false, error: 'Petición no válida' }); }
+  const cache = CacheService.getScriptCache();
+  const lectura = LECTURA[d.action] === true;
+  // las escrituras llevan rid: si el cliente reintenta, se devuelve la misma respuesta sin repetir la acción
+  if (!lectura && d.rid) { const prev = cache.get('rid_' + d.rid); if (prev) return ContentService.createTextOutput(prev).setMimeType(ContentService.MimeType.JSON); }
+  const lock = LockService.getScriptLock();
+  let res;
+  try {
+    if (!lectura) lock.waitLock(25000);
+    const fn = ACCIONES[d.action];
+    if (!fn) throw new Error('Acción desconocida');
+    res = { ok: true, data: fn(d) };
+  } catch (err) {
+    res = { ok: false, error: String(err && err.message || err) };
+  } finally { try { lock.releaseLock(); } catch (e2) {} }
+  const json = JSON.stringify(res);
+  if (!lectura && d.rid && json.length < 90000) cache.put('rid_' + d.rid, json, 600);
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+const LECTURA = { me: true, ver: true, totpStatus: true, llaveEstado: true, llaves: true, licEstado: true, panLista: true };
+const ACCIONES = {
+  login: login_, register: register_, forgot: forgot_, reset: reset_, logout: logout_,
+  me: me_, ver: d => ({ v: ver_() }),
+  passCambiar: passCambiar_, perfil: perfil_, configGuardar: configGuardar_,
+  catGuardar: catGuardar_, catBorrar: catBorrar_, catOrden: catOrden_,
+  artGuardar: artGuardar_, artBorrar: artBorrar_,
+  prestar: prestar_, devolver: devolver_, prestamoBorrar: prestamoBorrar_,
+  totpStatus: totpStatus_, totpStart: totpStart_, totpConfirm: totpConfirm_, totpDisable: totpDisable_,
+  llaveNfc: llaveNfc_, llavePar: llavePar_, llaveParLeer: llaveParLeer_, llaveEstado: llaveEstado_,
+  llaves: llaves_, llaveBorrar: llaveBorrar_, llaveAnadir: llaveAnadir_,
+  licEstado: licEstado_, licAlta: licAlta_, licAltaPon: licAltaPon_, conAbrir: conAbrir_, panLista: panLista_, panCrear: panCrear_, panEstado: panEstado_,
+  panEntrar: panEntrar_, panLicPide: panLicPide_, panLicPon: panLicPon_, licVincula: licVincula_
+};
+
+/* ---------------- preparar ---------------- */
+function preparar() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(HOJAS).forEach(n => hoja_(n));
+  const t = hoja_('categorias'); if (t.getLastRow() < 2) t.getRange(2, 1, CATS_DEF.length, 4).setValues(CATS_DEF);
+  const c = hoja_('config'); if (c.getLastRow() < 2) { const f = Object.keys(CONFIG_DEF).map(k => [k, CONFIG_DEF[k]]); c.getRange(2, 1, f.length, 2).setValues(f); }
+  const P = PropertiesService.getScriptProperties();
+  if (!P.getProperty('ADMIN')) P.setProperty('ADMIN', String(Session.getEffectiveUser().getEmail()).toLowerCase());
+  if (P.getProperty('LLAVES') === null) P.setProperty('LLAVES', '[]');
+  const admin = P.getProperty('ADMIN');
+  if (!filas_('usuarios').some(u => u.email === admin)) {
+    anade_('usuarios', { id: id_(), nombre: 'Manu', email: admin, telefono: '', hash: '', sal: '', rol: 'admin', estado: 'activo', creado: new Date() });
+  }
+  const h1 = ss.getSheetByName('Hoja 1') || ss.getSheetByName('Sheet1'); if (h1 && ss.getSheets().length > 1 && h1.getLastRow() === 0) ss.deleteSheet(h1);
+  fotos_();
+  MailApp.getRemainingDailyQuota();
+  toca_();
+  return 'Listo';
+}
+
+/* ---------------- hojas ---------------- */
+let _ss = null, _memo = {}, _pan = '';      // _pan: subpanel de esta petición ('' = panel principal)
+function tab_(n) { return _pan && PROPIAS[n] ? _pan + ' · ' + n : n; }
+function ss_() { return _ss || (_ss = SpreadsheetApp.getActiveSpreadsheet()); }
+function hoja_(n) {
+  const nom = tab_(n);
+  let h = ss_().getSheetByName(nom);
+  if (!h) {
+    h = ss_().insertSheet(nom, ss_().getNumSheets());
+    h.getRange(1, 1, 1, HOJAS[n].length).setValues([HOJAS[n]]).setFontWeight('bold');
+    h.setFrozenRows(1);
+    if (TEXTO[n]) h.getRange(TEXTO[n]).setNumberFormat('@');
+    try { const sob = h.getMaxColumns() - HOJAS[n].length; if (sob > 0) h.deleteColumns(HOJAS[n].length + 1, sob); } catch (e) {}   // sin columnas vacías: el libro aguanta muchos más paneles
+  }
+  return h;
+}
+function filas_(n) {
+  const m = tab_(n);
+  if (_memo[m]) return _memo[m];
+  const h = hoja_(n), ult = h.getLastRow(), cols = HOJAS[n];
+  if (ult < 2) return (_memo[m] = []);
+  const v = h.getRange(2, 1, ult - 1, cols.length).getValues();
+  return (_memo[m] = v.map((r, i) => { const o = { _f: i + 2 }; cols.forEach((c, j) => o[c] = r[j] instanceof Date ? (c === 'desde' || c === 'previsto' || c === 'devuelto' ? ymd_(r[j]) : r[j].toISOString()) : r[j]); return o; }).filter(o => o[cols[0]] !== ''));
+}
+function anade_(n, o) { hoja_(n).appendRow(HOJAS[n].map(c => o[c] === undefined ? '' : o[c])); delete _memo[tab_(n)]; }
+function guarda_(n, o) { hoja_(n).getRange(o._f, 1, 1, HOJAS[n].length).setValues([HOJAS[n].map(c => o[c] === undefined ? '' : o[c])]); delete _memo[tab_(n)]; }
+function borra_(n, o) { hoja_(n).deleteRow(o._f); delete _memo[tab_(n)]; }
+function id_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 12); }
+function ymd_(d) { return Utilities.formatDate(d, 'Europe/Madrid', 'yyyy-MM-dd'); }
+function hoy_() { return ymd_(new Date()); }
+function esFecha_(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(new Date(s + 'T12:00:00Z')); }
+function suma_(s, n) { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function dsem_(s) { return (new Date(s + 'T12:00:00Z').getUTCDay() + 6) % 7; }   // 0 = lunes
+
+function verK_() { return _pan ? 'VER_' + _pan : 'VER'; }
+function ver_() { return Number(PropertiesService.getScriptProperties().getProperty(verK_()) || 1); }
+function toca_() { const P = PropertiesService.getScriptProperties(), k = verK_(); P.setProperty(k, String(Number(P.getProperty(k) || 1) + 1)); }
+function admin_() {
+  if (_pan) { const a = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0]; return a ? a.email : ''; }
+  return PropertiesService.getScriptProperties().getProperty('ADMIN') || '';
+}
+function conf_() {
+  const c = Object.assign({}, CONFIG_DEF);
+  filas_('config').forEach(r => c[r.clave] = r.valor);
+  return c;
+}
+/* ---------------- seguridad ---------------- */
+function sha_(t) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
+function hash_(pw, sal) { let h = sal + ':' + pw; for (let i = 0; i < 400; i++) h = sha_(h + sal); return h; }
+function freno_(clave, max) {
+  const c = CacheService.getScriptCache(), k = 'fr_' + sha_(clave).slice(0, 24), n = Number(c.get(k) || 0);
+  if (n >= max) throw new Error('Demasiados intentos. Espera 15 minutos y vuelve a probar');
+  c.put(k, String(n + 1), 900);
+  return () => c.remove(k);
+}
+function sesion_(uid) {
+  const tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  anade_('sesiones', { hash: sha_(tok), uid: _pan ? _pan + '|' + uid : uid, expira: Date.now() + SESION_DIAS * 864e5 });
+  return tok;
+}
+function yo_(d, soloAdmin) {
+  if (!d.token) throw new Error('Sesión caducada');
+  const h = sha_(d.token), c = CacheService.getScriptCache();
+  let uid = c.get('s_' + h);
+  if (!uid) {
+    const s = filas_('sesiones').filter(x => x.hash === h)[0];
+    if (!s || Number(s.expira) < Date.now()) throw new Error('Sesión caducada');
+    uid = String(s.uid); c.put('s_' + h, uid, 1800);
+  }
+  const corte = uid.indexOf('|');
+  _pan = corte > 0 ? uid.slice(0, corte) : ''; if (corte > 0) uid = uid.slice(corte + 1);
+  if (_pan && !_sinLic) licExige_();
+  const u = filas_('usuarios').filter(x => x.id === uid)[0];
+  if (!u || u.estado !== 'activo') { c.remove('s_' + h); throw new Error('Sesión caducada'); }
+  if (soloAdmin && u.rol !== 'admin') throw new Error('Solo el administrador puede hacer esto');
+  return u;
+}
+function logout_(d) {
+  if (!d.token) return {};
+  const h = sha_(d.token), s = filas_('sesiones').filter(x => x.hash === h)[0];
+  if (s) borra_('sesiones', s);
+  CacheService.getScriptCache().remove('s_' + h);
+  return {};
+}
+function limpiaSesiones_() {
+  const viejas = filas_('sesiones').filter(s => Number(s.expira) < Date.now()).sort((a, b) => b._f - a._f);
+  viejas.forEach(s => hoja_('sesiones').deleteRow(s._f)); delete _memo.sesiones;
+}
+function email_(s) { s = String(s || '').trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) throw new Error('El correo no es válido'); return s; }
+function nombre_(s) { s = String(s || '').trim().replace(/\s+/g, ' ').slice(0, 80); if (s.length < 2) throw new Error('Escribe el nombre'); return s.toLowerCase().replace(/(^|[\s\-'])([a-záéíóúüñ])/g, (m, a, b) => a + b.toUpperCase()); }
+function tel_(s) { return String(s || '').replace(/[^\d+]/g, '').slice(0, 15); }
+function pw_(s) { s = String(s || ''); if (s.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres'); return s; }
+function publico_(u) { return { id: u.id, nombre: u.nombre, email: u.email, telefono: String(u.telefono || ''), rol: u.rol, sinClave: !u.hash }; }
+function limpia_(s) { return String(s).replace(/[<>&]/g, ''); }
+function txt_(s, n) { return String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 60); }
+
+/* ---------------- acceso ---------------- */
+function login_(d) {
+  const pw = String(d.password || ''), em = String(d.email || '').trim().toLowerCase();
+  // administrador: correo vacío + código de 6 cifras de Google Authenticator
+  if (!em && /^\d{6}$/.test(pw)) {
+    const libre = freno_('totp', 6);
+    const sec = PropertiesService.getScriptProperties().getProperty('TOTP');
+    if (!sec || !totpOk_(sec, pw)) throw new Error('Código incorrecto');
+    libre();
+    const a = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
+    if (!a) throw new Error('No hay administrador');
+    return { token: sesion_(a.id) };
+  }
+  const mail = email_(em), libre = freno_('lg_' + mail, 8);
+  const u = buscaMail_(mail);
+  if (!u || !u.hash || hash_(pw, u.sal) !== u.hash) throw new Error(u && !u.hash ? 'Esta cuenta aún no tiene contraseña: pulsa «¿Olvidaste tu contraseña?» para crearla' : 'Correo o contraseña incorrectos');
+    if (u.estado !== 'activo') throw new Error('Esta cuenta está desactivada');
+  libre();
+  if (Math.random() < .05) limpiaSesiones_();
+  return { token: sesion_(u.id) };
+}
+/* Alta pública: quien se registra crea SU armario (un subpanel con licencia). */
+function register_(d) {
+  if (d.web) return { email: '' };                       // trampa para robots
+  freno_('reg', 8);
+  if (!licKey_()) throw new Error('Las altas no están disponibles en este momento');
+  const P = PropertiesService.getScriptProperties(), kd = hoy_(), reg = String(P.getProperty('ALTAS') || '').split('|'), hoy = reg[0] === kd ? Number(reg[1]) || 0 : 0;
+  if (hoy >= 40) throw new Error('Hoy ya no se pueden crear más armarios. Vuelve a intentarlo mañana');
+  const id = panNuevo_(d.nombre, d.email, d.telefono, 'fijo');
+  P.setProperty('ALTAS', kd + '|' + (hoy + 1));
+  const a = panPub_(panel_(id));
+  try { correo_(admin_(), 'Nuevo armario: ' + a.nombre, 'Se ha dado de alta el armario de <b>' + limpia_(a.nombre) + '</b> (' + a.admin + '). Empieza con ' + PRUEBA_DIAS + ' días de prueba y después 0,50 € al mes.', conf_()); } catch (e) {}
+  return { email: a.admin };
+}
+function forgot_(d) {
+  const mail = email_(d.email); freno_('fg_' + mail, 5);
+  const u = buscaMail_(mail);
+  if (u && u.estado !== 'baja') {
+    const cod = ('000000' + Math.floor(Math.random() * 1e6)).slice(-6);
+    CacheService.getScriptCache().put('rc_' + sha_(mail).slice(0, 24), cod, 900);
+    correo_(mail, 'Tu código: ' + cod, 'Tu código para crear una contraseña nueva es:<div style="font-size:34px;font-weight:800;letter-spacing:8px;margin:18px 0">' + cod + '</div>Caduca en 15 minutos. Si no lo has pedido tú, ignora este correo.', conf_());
+  }
+  return {};
+}
+function reset_(d) {
+  const mail = email_(d.email), libre = freno_('rs_' + mail, 6), c = CacheService.getScriptCache(), k = 'rc_' + sha_(mail).slice(0, 24);
+  const cod = c.get(k);
+  if (!cod || cod !== String(d.code || '').trim()) throw new Error('El código no es correcto o ha caducado');
+  const pw = pw_(d.password), u = buscaMail_(mail);
+  if (!u) throw new Error('Cuenta no encontrada');
+  u.sal = id_(); u.hash = hash_(pw, u.sal); guarda_('usuarios', u);
+  c.remove(k); libre();
+  return {};
+}
+function passCambiar_(d) {
+  const u = yo_(d), pw = pw_(d.nueva);
+  if (u.hash && hash_(String(d.actual || ''), u.sal) !== u.hash) throw new Error('La contraseña actual no es correcta');
+  u.sal = id_(); u.hash = hash_(pw, u.sal); guarda_('usuarios', u);
+  return {};
+}
+function perfil_(d) {
+  const u = yo_(d);
+  u.nombre = nombre_(d.nombre); u.telefono = tel_(d.telefono); guarda_('usuarios', u); toca_();
+  return publico_(u);
+}
+
+/* ---------------- correo ---------------- */
+function correo_(para, asunto, html, c) {
+  try {
+    c = c || conf_();
+    const cuerpo = '<div style="font-family:Georgia,serif;background:#0b0a09;padding:28px 14px"><div style="max-width:480px;margin:0 auto;background:#15130f;border:1px solid #3a3122;border-radius:18px;padding:28px;color:#efe9dc">'
+      + '<div style="font-size:20px;letter-spacing:3px;margin-bottom:16px;color:#d9b66f">MI ARMARIO</div>'
+      + '<div style="font-family:system-ui,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.6">' + html + '</div>'
+      + '<a href="' + c.appUrl + '" style="display:inline-block;margin-top:22px;padding:13px 22px;border-radius:999px;background:#d9b66f;color:#17120a;font-family:system-ui,sans-serif;font-weight:700;text-decoration:none">Abrir mi armario</a></div></div>';
+    MailApp.sendEmail({ to: para, subject: asunto, htmlBody: cuerpo, name: 'Mi Armario' });
+  } catch (e) {}
+}
+
+/* ---------------- estado general ---------------- */
+function cats_() { return filas_('categorias').map(x => ({ id: String(x.id), nombre: String(x.nombre), icono: String(x.icono || ''), orden: Number(x.orden) || 0 })).sort((a, b) => a.orden - b.orden); }
+function artPub_(a) { return { id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), notas: String(a.notas || ''), creado: a.creado }; }
+function prePub_(p) { return { id: String(p.id), art: String(p.art), persona: String(p.persona), telefono: String(p.telefono || ''), desde: String(p.desde || ''), previsto: String(p.previsto || ''), devuelto: String(p.devuelto || ''), nota: String(p.nota || '') }; }
+function me_(d) {
+  const u = yo_(d), c = conf_(), adm = u.rol === 'admin';
+  return {
+    role: adm ? 'admin' : 'usuario', user: publico_(u), v: ver_(), hoy: hoy_(), sub: !!_pan, lic: _pan && adm ? licInfo_() : null,
+    config: { empresa: c.empresa, appUrl: c.appUrl },
+    cats: cats_(), arts: filas_('articulos').map(artPub_), prestamos: filas_('prestamos').map(prePub_)
+  };
+}
+function configGuardar_(d) {
+  yo_(d, true);
+  const nom = txt_(d.empresa, 40); if (!nom) throw new Error('Pon un nombre');
+  const f = filas_('config').filter(x => x.clave === 'empresa')[0];
+  if (f) { f.valor = nom; guarda_('config', f); } else anade_('config', { clave: 'empresa', valor: nom });
+  toca_(); return {};
+}
+
+/* ---------------- categorías ---------------- */
+function catGuardar_(d) {
+  yo_(d);
+  const nom = txt_(d.nombre, 30), ico = String(d.icono || '').slice(0, 8); if (nom.length < 2) throw new Error('Escribe el nombre de la categoría');
+  const fs = filas_('categorias');
+  if (fs.some(x => String(x.id) !== String(d.id || '') && String(x.nombre).toLowerCase() === nom.toLowerCase())) throw new Error('Ya tienes una categoría con ese nombre');
+  if (d.id) { const f = fs.filter(x => String(x.id) === String(d.id))[0]; if (!f) throw new Error('Categoría no encontrada'); f.nombre = nom; f.icono = ico; guarda_('categorias', f); }
+  else { if (fs.length >= 60) throw new Error('Has llegado al máximo de categorías'); anade_('categorias', { id: id_(), nombre: nom, icono: ico || '✨', orden: fs.reduce((m, x) => Math.max(m, Number(x.orden) || 0), 0) + 1 }); }
+  toca_(); return { cats: cats_() };
+}
+function catBorrar_(d) {
+  yo_(d);
+  const f = filas_('categorias').filter(x => String(x.id) === String(d.id))[0]; if (!f) throw new Error('Categoría no encontrada');
+  if (filas_('articulos').some(a => String(a.cat) === String(d.id))) throw new Error('Esta categoría tiene prendas. Muévelas o bórralas antes');
+  borra_('categorias', f); toca_(); return { cats: cats_() };
+}
+function catOrden_(d) {
+  yo_(d);
+  const ids = Array.isArray(d.ids) ? d.ids.map(String) : [];
+  filas_('categorias').forEach(f => { const i = ids.indexOf(String(f.id)); if (i >= 0 && Number(f.orden) !== i + 1) { f.orden = i + 1; guarda_('categorias', f); } });
+  toca_(); return { cats: cats_() };
+}
+
+/* ---------------- fotos (carpeta «fotos» junto a la hoja, visible con enlace) ---------------- */
+function fotos_() {
+  const P = PropertiesService.getScriptProperties(), id = P.getProperty('FOTOS');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const padres = DriveApp.getFileById(SpreadsheetApp.getActiveSpreadsheet().getId()).getParents();
+  const base = padres.hasNext() ? padres.next() : DriveApp.getRootFolder();
+  const f = base.createFolder('fotos');
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  P.setProperty('FOTOS', f.getId());
+  return f;
+}
+const MIMES = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' };
+function fotoGuarda_(o, artId) {
+  const ext = MIMES[o && o.mime]; if (!ext || !o.b64) throw new Error('La foto no es válida');
+  if (o.b64.length > 2800000) throw new Error('La foto pesa demasiado');
+  const f = fotos_().createFile(Utilities.newBlob(Utilities.base64Decode(o.b64), o.mime, (_pan || 'yo') + '_' + artId + '_' + Date.now().toString(36) + '.' + ext));
+  return f.getId();
+}
+function fotoBorra_(id) { if (id) { try { DriveApp.getFileById(String(id)).setTrashed(true); } catch (e) {} } }
+
+/* ---------------- prendas ---------------- */
+function artGuardar_(d) {
+  yo_(d);
+  const nom = txt_(d.nombre, 60), cat = String(d.cat || '');
+  if (!filas_('categorias').some(x => String(x.id) === cat)) throw new Error('Elige una categoría');
+  const fs = filas_('articulos'), datos = { cat: cat, nombre: nom, marca: txt_(d.marca, 40), talla: txt_(d.talla, 20), color: txt_(d.color, 30), notas: txt_(d.notas, 300) };
+  let a;
+  if (d.id) {
+    a = fs.filter(x => String(x.id) === String(d.id))[0]; if (!a) throw new Error('Prenda no encontrada');
+    Object.assign(a, datos);
+    if (d.foto) { const vieja = a.foto; a.foto = fotoGuarda_(d.foto, a.id); fotoBorra_(vieja); }
+    guarda_('articulos', a);
+  } else {
+    if (fs.length >= 3000) throw new Error('Has llegado al máximo de prendas');
+    if (!d.foto) throw new Error('Añade la foto de la prenda');
+    a = Object.assign({ id: id_(), creado: new Date() }, datos);
+    a.foto = fotoGuarda_(d.foto, a.id);
+    anade_('articulos', a);
+  }
+  toca_(); return { item: artPub_(a) };
+}
+function artBorrar_(d) {
+  yo_(d);
+  const a = filas_('articulos').filter(x => String(x.id) === String(d.id))[0]; if (!a) throw new Error('Prenda no encontrada');
+  filas_('prestamos').filter(p => String(p.art) === String(a.id)).sort((x, y) => y._f - x._f).forEach(p => hoja_('prestamos').deleteRow(p._f)); delete _memo[tab_('prestamos')];
+  fotoBorra_(a.foto); borra_('articulos', a); toca_(); return {};
+}
+
+/* ---------------- préstamos ---------------- */
+function prestar_(d) {
+  yo_(d);
+  const a = filas_('articulos').filter(x => String(x.id) === String(d.art))[0]; if (!a) throw new Error('Prenda no encontrada');
+  if (filas_('prestamos').some(p => String(p.art) === String(a.id) && !p.devuelto)) throw new Error('Esta prenda ya está prestada');
+  const persona = txt_(d.persona, 50); if (persona.length < 2) throw new Error('Escribe a quién se la prestas');
+  const desde = esFecha_(d.desde) ? d.desde : hoy_(), prev = esFecha_(d.previsto) ? d.previsto : '';
+  if (prev && prev < desde) throw new Error('La fecha de devolución no puede ser anterior al préstamo');
+  const p = { id: id_(), art: a.id, persona: persona, telefono: tel_(d.telefono), desde: desde, previsto: prev, devuelto: '', nota: txt_(d.nota, 200) };
+  anade_('prestamos', p); toca_(); return { item: prePub_(p) };
+}
+function devolver_(d) {
+  yo_(d);
+  const p = filas_('prestamos').filter(x => String(x.id) === String(d.id))[0]; if (!p) throw new Error('Préstamo no encontrado');
+  let f = esFecha_(d.fecha) ? d.fecha : hoy_(); if (f < String(p.desde)) f = String(p.desde);
+  p.devuelto = f; guarda_('prestamos', p); toca_(); return { item: prePub_(p) };
+}
+function prestamoBorrar_(d) {
+  yo_(d);
+  const p = filas_('prestamos').filter(x => String(x.id) === String(d.id))[0]; if (!p) throw new Error('Préstamo no encontrado');
+  borra_('prestamos', p); toca_(); return {};
+}
+function claveTemp_() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 10; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
+
+/* ---------------- Google Authenticator ---------------- */
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32dec_(s) { let bits = '', out = []; s.replace(/=+$/, '').split('').forEach(ch => { bits += ('00000' + B32.indexOf(ch).toString(2)).slice(-5); }); for (let i = 0; i + 8 <= bits.length; i += 8) { let b = parseInt(bits.substr(i, 8), 2); out.push(b > 127 ? b - 256 : b); } return out; }
+function totpEn_(sec, paso) {
+  const msg = []; let n = paso; for (let i = 7; i >= 0; i--) { msg[i] = n & 255; if (msg[i] > 127) msg[i] -= 256; n = Math.floor(n / 256); }
+  const h = Utilities.computeHmacSignature(Utilities.MacAlgorithm.HMAC_SHA_1, msg, b32dec_(sec)).map(b => b & 255);
+  const o = h[19] & 15, bin = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return ('000000' + (bin % 1e6)).slice(-6);
+}
+function totpOk_(sec, cod) { const p = Math.floor(Date.now() / 30000); for (let i = -1; i <= 1; i++) if (totpEn_(sec, p + i) === String(cod)) return true; return false; }
+function totpStatus_(d) { yo_(d, true); soloPrincipal_(); return { activo: !!PropertiesService.getScriptProperties().getProperty('TOTP') }; }
+function totpStart_(d) {
+  yo_(d, true); soloPrincipal_();
+  let s = ''; for (let i = 0; i < 32; i++) s += B32.charAt(Math.floor(Math.random() * 32));
+  CacheService.getScriptCache().put('totp_new', s, 900);
+  const c = conf_(), et = encodeURIComponent('Mi Armario');
+  return { secret: s, uri: 'otpauth://totp/' + et + ':admin?secret=' + s + '&issuer=' + et };
+}
+function totpConfirm_(d) {
+  yo_(d, true); soloPrincipal_();
+  const s = CacheService.getScriptCache().get('totp_new');
+  if (!s) throw new Error('Ha caducado. Vuelve a empezar');
+  if (!totpOk_(s, String(d.code || '').trim())) throw new Error('El código no coincide. Revisa la hora del móvil y prueba otra vez');
+  PropertiesService.getScriptProperties().setProperty('TOTP', s); return {};
+}
+function totpDisable_(d) { yo_(d, true); soloPrincipal_(); PropertiesService.getScriptProperties().deleteProperty('TOTP'); return {}; }
+
+/* ---------------- llave NFC (la guarda esta app) ---------------- */
+function llaveN_(s) { s = String(s || '').replace(/[^0-9a-f]/gi, '').toUpperCase(); if (s.length < 8 || s.length > 20) throw new Error('Llave no válida'); return s; }
+function llavesLee_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('LLAVES') || '[]'); } catch (e) { return []; } }
+function llaveComprueba_(sn) {
+  const libre = freno_('nfc', 10), k = llaveN_(sn), ls = llavesLee_();
+  let nueva = false;
+  if (!ls.length) { PropertiesService.getScriptProperties().setProperty('LLAVES', JSON.stringify([k])); nueva = true; }   // la primera llave queda guardada
+  else if (ls.indexOf(k) < 0) throw new Error('Esta llave no está autorizada');
+  libre();
+  const a = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
+  if (!a) throw new Error('No hay administrador');
+  return { uid: a.id, nueva: nueva };
+}
+function llaveNfc_(d) { const r = llaveComprueba_(d.llave); return { token: sesion_(r.uid), nueva: r.nueva }; }
+function llavePar_(d) {
+  freno_('par', 40);
+  const cod = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 24);
+  CacheService.getScriptCache().put('par_' + cod, JSON.stringify({ estado: 'espera' }), 300);
+  return { codigo: cod };
+}
+function llaveParLeer_(d) {
+  const c = CacheService.getScriptCache(), k = 'par_' + String(d.codigo || '');
+  if (!/^par_[0-9a-f]{24}$/.test(k) || !c.get(k)) throw new Error('El código ha caducado. Genera otro en el otro dispositivo');
+  try {
+    const r = llaveComprueba_(d.llave);
+    c.put(k, JSON.stringify({ estado: 'ok', uid: r.uid, nueva: r.nueva }), 120);
+    return { nueva: r.nueva };
+  } catch (e) { c.put(k, JSON.stringify({ estado: 'denegado', motivo: e.message }), 120); throw e; }
+}
+function llaveEstado_(d) {
+  const c = CacheService.getScriptCache(), k = 'par_' + String(d.codigo || '');
+  if (!/^par_[0-9a-f]{24}$/.test(k)) throw new Error('Código no válido');
+  const v = c.get(k); if (!v) return { estado: 'caducado' };
+  const o = JSON.parse(v);
+  if (o.estado === 'ok') { c.remove(k); return { estado: 'ok', token: sesion_(o.uid), nueva: o.nueva }; }
+  return o;
+}
+function llaves_(d) { yo_(d, true); soloPrincipal_(); return { llaves: llavesLee_().map(k => '••••' + k.slice(-6)) }; }
+function llaveBorrar_(d) {
+  yo_(d, true); soloPrincipal_();
+  const ls = llavesLee_(), i = Number(d.i);
+  if (!(i >= 0 && i < ls.length)) throw new Error('Llave no encontrada');
+  ls.splice(i, 1); PropertiesService.getScriptProperties().setProperty('LLAVES', JSON.stringify(ls)); return {};
+}
+function llaveAnadir_(d) {
+  yo_(d, true); soloPrincipal_();
+  const k = llaveN_(d.llave), ls = llavesLee_();
+  if (ls.indexOf(k) >= 0) throw new Error('Esa llave ya estaba guardada');
+  ls.push(k); PropertiesService.getScriptProperties().setProperty('LLAVES', JSON.stringify(ls)); return {};
+}
+
+/* =====================================================================
+   SUBPANELES · clientes con licencia
+   Cada subpanel guarda sus datos en pestañas «id · …» de esta misma hoja.
+   A qué subpanel pertenece cada persona lo decide su correo.
+   La licencia vive en el programa de Licencias; este script no sale a
+   internet: el navegador hace de mensajero y todo va firmado (HMAC) con
+   la clave LIC_KEY, que se vincula una sola vez desde la consola.
+   ===================================================================== */
+function paneles_() { const p = _pan; _pan = ''; const r = filas_('paneles'); _pan = p; return r; }
+function panel_(id) { return paneles_().filter(x => String(x.id) === String(id))[0]; }
+function soloPrincipal_() { if (_pan) throw new Error('No disponible en este panel'); }
+/* busca el correo en el panel principal y en todos los subpaneles; deja _pan apuntando a donde esté */
+function buscaMail_(mail) {
+  const sitios = [''].concat(paneles_().map(p => String(p.id)));
+  for (let i = 0; i < sitios.length; i++) { _pan = sitios[i]; const u = filas_('usuarios').filter(x => x.email === mail)[0]; if (u) return u; }
+  _pan = ''; return null;
+}
+function mailOcupado_(mail, salvoId) {
+  const aqui = _pan, sitios = [''].concat(paneles_().map(p => String(p.id)));
+  let hay = false;
+  sitios.forEach(pn => { _pan = pn; if (filas_('usuarios').some(x => x.email === mail && !(pn === aqui && x.id === salvoId))) hay = true; });
+  _pan = aqui; return hay;
+}
+
+/* ---------------- licencia del subpanel ---------------- */
+function licKey_() { return PropertiesService.getScriptProperties().getProperty('LIC_KEY') || ''; }
+function hmac_(k, t) { return Utilities.computeHmacSha256Signature(String(t), String(k), Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
+function licOrden_(p, o) {
+  const body = JSON.stringify(Object.assign({ ts: Date.now(), subpanel: String(p.id), codigo: String(p.licencia || '') }, o));
+  return { body: body, firma: hmac_(licKey_(), body) };
+}
+const LIC_MAL = { vencida: 1, bloqueada: 1, inexistente: 1 };
+/* se llama en cada petición de un subpanel: sin un estado de licencia reciente y firmado, no se sirve nada */
+function licExige_() {
+  const p = panel_(_pan);
+  if (!p) throw new Error('Sesión caducada');
+  if (p.estado === 'suspendido') throw new Error('SUSP|');
+  if (!p.licencia && p.tipo === 'fijo' && licKey_()) throw new Error('LICNEW|');   // alta pública: falta registrar su licencia
+  if (!p.licencia || !licKey_()) return;
+  const v = CacheService.getScriptCache().get('lic_' + p.licencia);
+  if (v) { const o = JSON.parse(v); if (o.exp > Date.now()) { if (o.mal) throw new Error('LIC|' + p.licencia + '|mal'); return; } }
+  throw new Error('LIC|' + p.licencia);
+}
+/* el navegador trae el estado firmado por el programa de Licencias */
+function licEstado_(d) {
+  const k = licKey_(), e = d.est || {};
+  const base = ['estado', e.codigo, e.estado, e.vence || '', e.tipo || '', e.exp].join('|');
+  if (!k || !e.firma || hmac_(k, base) !== String(e.firma)) throw new Error('Estado de licencia no válido');
+  if (Number(e.exp) < Date.now()) throw new Error('Estado de licencia caducado');
+  const mal = !!LIC_MAL[e.estado];
+  CacheService.getScriptCache().put('lic_' + e.codigo, JSON.stringify({ exp: mal ? Date.now() + 60000 : Number(e.exp), mal: mal, estado: e.estado, vence: e.vence || '', tipo: e.tipo || '' }), mal ? 60 : 21600);
+  return { mal: mal };
+}
+/* armario recién dado de alta: el navegador registra su licencia de prueba en Licencias y trae la respuesta firmada */
+var _sinLic = false;
+function licAlta_(d) {
+  _sinLic = true; yo_(d);
+  const p = panel_(_pan); if (!p) throw new Error('Sesión caducada');
+  if (p.licencia) return { hecha: true };
+  const id = String(p.id), pub = panPub_(p); _pan = id;
+  return licOrden_(p, { cliente: pub.nombre, email: pub.admin, tipo: 'mensual', precio: PRECIO, descuento: 0, prueba: PRUEBA_DIAS });
+}
+function licAltaPon_(d) {
+  _sinLic = true; yo_(d);
+  const p = panel_(_pan), k = licKey_(), r = d.res || {}; if (!p) throw new Error('Sesión caducada');
+  if (p.licencia) return {};
+  if (!k || hmac_(k, ['crear', r.codigo, String(p.id), r.ts].join('|')) !== String(r.firma)) throw new Error('La respuesta de Licencias no es válida');
+  p.licencia = String(r.codigo); p.tipo = 'fijo'; p.precio = String(PRECIO); guarda_('paneles', p);
+  return {};
+}
+function licInfo_() {
+  const p = panel_(_pan); if (!p || !p.licencia) return null;
+  const v = CacheService.getScriptCache().get('lic_' + p.licencia), o = v ? JSON.parse(v) : {};
+  return { codigo: String(p.licencia), vence: o.vence || '', tipo: o.tipo || (p.tipo === 'vitalicia' ? 'vitalicia' : 'mensual'), precio: p.tipo === 'vitalicia' ? '' : String(p.precio || PRECIO) };
+}
+
+/* ---------------- consola (solo el administrador del panel principal) ---------------- */
+function conAbrir_(d) {
+  yo_(d, true); soloPrincipal_();
+  const libre = freno_('con', 6), sec = PropertiesService.getScriptProperties().getProperty('TOTP');
+  if (!sec) throw new Error('SIN_TOTP');
+  if (!totpOk_(sec, String(d.code || ''))) throw new Error('Código incorrecto');
+  libre();
+  CacheService.getScriptCache().put('con_' + sha_(d.token), '1', 7200);
+  return {};
+}
+function con_(d) {
+  yo_(d, true); soloPrincipal_();
+  if (!CacheService.getScriptCache().get('con_' + sha_(d.token))) throw new Error('CON_CERRADA');
+}
+function panPub_(p) {
+  _pan = String(p.id);
+  const a = filas_('usuarios').filter(u => u.rol === 'admin')[0], n = filas_('articulos').length;
+  _pan = '';
+  return { id: String(p.id), nombre: p.nombre, licencia: String(p.licencia || ''), estado: p.estado || 'activo', tipo: String(p.tipo || ''), precio: p.tipo === 'fijo' ? String(PRECIO) : String(p.precio || ''),
+           admin: a ? a.email : '', prendas: n, creado: p.creado };
+}
+function panLista_(d) { con_(d); return { paneles: paneles_().map(panPub_), vinculada: !!licKey_() }; }
+function panCrear_(d) {
+  con_(d);
+  return { item: panPub_(panel_(panNuevo_(d.nombre, d.adminEmail, d.telefono, ''))) };
+}
+/* crea el armario de un cliente; tipo 'fijo' = 0,50 €/mes con días de prueba */
+function panNuevo_(nom0, mail0, tel0, tipo) {
+  const nombre = nombre_(nom0).slice(0, 40), mail = email_(mail0);
+  _pan = '';
+  if (mailOcupado_(mail, '')) throw new Error('Ya hay una cuenta con ese correo');
+  let base = nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 16) || 'armario', id = base, n = 2;
+  while (panel_(id) || HOJAS[id]) id = base + (n++);
+  anade_('paneles', { id: id, nombre: nombre, licencia: '', estado: 'activo', creado: new Date(), tipo: tipo || '', precio: '' });
+  const url = conf0_().appUrl;
+  _pan = id;
+  Object.keys(PROPIAS).forEach(h => hoja_(h));
+  hoja_('categorias').getRange(2, 1, CATS_DEF.length, 4).setValues(CATS_DEF);
+  hoja_('config').getRange(2, 1, 2, 2).setValues([['empresa', nombre.split(' ')[0]], ['appUrl', url]]);
+  const tmp = claveTemp_(), sal = id_();
+  anade_('usuarios', { id: id_(), nombre: nombre, email: mail, telefono: tel_(tel0), hash: hash_(tmp, sal), sal: sal, rol: 'admin', estado: 'activo', creado: new Date() });
+  toca_();
+  const c = conf_(), enl = c.appUrl + '#entrar=' + Utilities.base64EncodeWebSafe(mail + '\n' + tmp).replace(/=+$/, '');
+  correo_(mail, 'Tu armario ya está listo', 'Hola ' + nombre.split(' ')[0] + ', ya tienes tu armario digital para catalogar tu ropa, tus zapatos y tus bolsos, y saber siempre a quién le has prestado cada cosa.<br><br>Correo: <b>' + mail + '</b><br>Contraseña temporal: <b style="font-family:monospace;font-size:17px">' + tmp + '</b><br><br><a href="' + enl + '" style="color:#d9b66f;font-weight:700">Entrar ahora</a><br><br>Cámbiala en <b>Ajustes</b> en cuanto entres.' + (tipo === 'fijo' ? '<br><br>Tienes <b>' + PRUEBA_DIAS + ' días de prueba gratis</b>. Después son solo <b>0,50 € al mes</b>. Lo tienes todo en <b>Ajustes › Licencia</b>.' : ''), c);
+  _pan = '';
+  return id;
+}
+function conf0_() { const p = _pan; _pan = ''; const c = conf_(); _pan = p; return c; }
+function panEstado_(d) {
+  con_(d);
+  const p = panel_(d.id); if (!p) throw new Error('Panel no encontrado');
+  if (['activo', 'suspendido'].indexOf(d.estado) < 0) throw new Error('Estado no válido');
+  p.estado = d.estado; guarda_('paneles', p);
+  return { item: panPub_(p) };
+}
+/* para verlo tal y como lo ve el cliente */
+function panEntrar_(d) {
+  con_(d);
+  const p = panel_(d.id); if (!p) throw new Error('Panel no encontrado');
+  _pan = String(p.id);
+  const a = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
+  if (!a) { _pan = ''; throw new Error('Ese panel no tiene administrador'); }
+  const t = sesion_(a.id); _pan = '';
+  return { token: t };
+}
+/* vínculo con el programa de Licencias: la clave se genera aquí y solo viaja una vez */
+function licVincula_(d) {
+  con_(d);
+  const P = PropertiesService.getScriptProperties();
+  if (d.hecho) { P.setProperty('LIC_KEY', String(P.getProperty('LIC_KEY_N') || '')); P.deleteProperty('LIC_KEY_N'); return {}; }
+  const k = (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  P.setProperty('LIC_KEY_N', k);
+  return { clave: k };
+}
+/* prepara la orden firmada para crear o cambiar la licencia de un subpanel */
+function panLicPide_(d) {
+  con_(d);
+  const p = panel_(d.id), k = licKey_(); if (!p) throw new Error('Panel no encontrado');
+  if (!k) throw new Error('SIN_VINCULO');
+  const pub = panPub_(p), o = { ts: Date.now(), subpanel: pub.id, codigo: pub.licencia, cliente: pub.nombre, email: pub.admin, tipo: d.tipo === 'vitalicia' ? 'vitalicia' : 'mensual' };
+  if (d.tipo === 'fijo') { o.precio = PRECIO; o.descuento = 0; if (!pub.licencia) o.prueba = PRUEBA_DIAS; }
+  else if (d.precio !== undefined && d.precio !== '') { o.precio = Number(String(d.precio).replace(',', '.')) || 0; o.descuento = Number(String(d.descuento || 0).replace(',', '.')) || 0; }
+  const body = JSON.stringify(o);
+  return { body: body, firma: hmac_(k, body) };
+}
+function panLicPon_(d) {
+  con_(d);
+  const p = panel_(d.id), k = licKey_(), r = d.res || {}; if (!p) throw new Error('Panel no encontrado');
+  if (!k || hmac_(k, ['crear', r.codigo, String(p.id), r.ts].join('|')) !== String(r.firma)) throw new Error('La respuesta de Licencias no es válida');
+  p.licencia = String(r.codigo); if (d.tipo) p.tipo = d.tipo; if (d.tipo === 'fijo') p.precio = String(PRECIO); else if (d.tipo === 'vitalicia') p.precio = ''; else if (d.precio !== undefined && d.precio !== '') p.precio = String(d.precio);
+  guarda_('paneles', p);
+  CacheService.getScriptCache().remove('lic_' + p.licencia);
+  return { item: panPub_(p) };
+}

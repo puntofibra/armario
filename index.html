@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi Armario</title>
+<meta name="theme-color" content="#0b0a09">
+<meta name="description" content="Tu armario en el móvil: cataloga tu ropa, zapatos y bolsos con fotos de revista y controla a quién le prestas cada cosa.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mi Armario">
+<meta property="og:description" content="Cataloga tu ropa, tus zapatos y tus bolsos con fotos de revista y no vuelvas a perder nada que hayas prestado.">
+<meta property="og:url" content="https://puntofibra.github.io/armario/">
+<meta property="og:image" content="https://puntofibra.github.io/armario/compartir.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="maskable-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Armario">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a09;--p1:#15130f;--p2:#1c1914;--bd:#3a3122;--bd2:#574a31;--a:#d9b66f;--a2:#f3dca6;--a3:#9c7b3c;--tx:#efe9dc;--mut:#a39a88;--ok:#8fcf9b;--bad:#e58a7a;--ga:linear-gradient(135deg,#f3dca6,#d9b66f 45%,#9c7b3c);--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Jost,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15.5px;line-height:1.45}
+body{overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:.3px}
+[hidden]{display:none!important}
+.bg{position:fixed;inset:0;z-index:-3;background:radial-gradient(900px 520px at 50% -160px,rgba(217,182,111,.17),transparent 70%),radial-gradient(700px 500px at 110% 110%,rgba(156,123,60,.12),transparent 70%),linear-gradient(#0d0c0a,#090807)}
+.bg::after{content:"";position:absolute;inset:0;opacity:.5;background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 90px)}
+#dust,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#dust{z-index:-2}#fx{z-index:9999}
+.mut{color:var(--mut)}.gt{background:var(--ga);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.i-llave{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%228%22 cy=%2215%22 r=%224%22/%3E%3Cpath d=%22M10.8 12.2 20 3M17 6l3 3M14 9l2 2%22/%3E%3C/svg%3E")}.i-leer{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 8.5a6 6 0 0 1 0 7M10 6a10 10 0 0 1 0 12M14 3.5a14 14 0 0 1 0 17%22/%3E%3C/svg%3E")}.i-nfc{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 8.5a6 6 0 0 1 0 7M10 6a10 10 0 0 1 0 12M14 3.5a14 14 0 0 1 0 17%22/%3E%3C/svg%3E")}.i-qr{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%223%22 width=%227%22 height=%227%22/%3E%3Crect x=%2214%22 y=%223%22 width=%227%22 height=%227%22/%3E%3Crect x=%223%22 y=%2214%22 width=%227%22 height=%227%22/%3E%3Cpath d=%22M14 14h3v3h-3zM20 14v.01M17 20.5h4M20.5 17v4%22/%3E%3C/svg%3E")}.i-arena{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 3h12M6 21h12M7 3v3a5 5 0 0 0 10 0V3M7 21v-3a5 5 0 0 1 10 0v3%22/%3E%3C/svg%3E")}.i-ok{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22m8 12.5 3 3 5-6%22/%3E%3C/svg%3E")}.i-error{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22m9 9 6 6M15 9l-6 6%22/%3E%3C/svg%3E")}.i-ojo{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E")}.i-instalar{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3v12M7 10l5 5 5-5M4 20h16%22/%3E%3C/svg%3E")}.i-auth{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12 3 8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z%22/%3E%3Cpath d=%22m9 12 2 2 4-4%22/%3E%3C/svg%3E")}.i-candado{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%225%22 y=%2211%22 width=%2214%22 height=%2210%22 rx=%222%22/%3E%3Cpath d=%22M8 11V7a4 4 0 0 1 8 0v4%22/%3E%3C/svg%3E")}.i-papelera{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6%22/%3E%3C/svg%3E")}.i-aviso{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3 22 21H2zM12 10v5M12 18v.01%22/%3E%3C/svg%3E")}.i-fiesta{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m11 3 1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z%22/%3E%3C/svg%3E")}.i-compartir{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2218%22 cy=%225%22 r=%223%22/%3E%3Ccircle cx=%226%22 cy=%2212%22 r=%223%22/%3E%3Ccircle cx=%2218%22 cy=%2219%22 r=%223%22/%3E%3Cpath d=%22m8.6 10.6 6.8-4M8.6 13.4l6.8 4%22/%3E%3C/svg%3E")}.i-percha{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 8.5c0-1.6 2-1.6 2-3a2 2 0 1 0-4 0M12 8.5l9 6.8a1.5 1.5 0 0 1-.9 2.7H3.9a1.5 1.5 0 0 1-.9-2.7z%22/%3E%3C/svg%3E")}.i-mano{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4%22/%3E%3C/svg%3E")}.i-mas{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 5v14M5 12h14%22/%3E%3C/svg%3E")}.i-lapiz{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20h4L19 9l-4-4L4 16zM13 7l4 4%22/%3E%3C/svg%3E")}.i-buscar{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%226%22/%3E%3Cpath d=%22m16 16 5 5%22/%3E%3C/svg%3E")}.i-ajustes{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2%22/%3E%3Ccircle cx=%2214%22 cy=%226%22 r=%222%22/%3E%3Ccircle cx=%228%22 cy=%2212%22 r=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2218%22 r=%222%22/%3E%3C/svg%3E")}.i-copiar{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%228%22 y=%228%22 width=%2212%22 height=%2212%22 rx=%222%22/%3E%3Cpath d=%22M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2%22/%3E%3C/svg%3E")}.i-atras{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m15 5-7 7 7 7%22/%3E%3C/svg%3E")}.i-camara{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 8h3l2-3h6l2 3h3v11H4z%22/%3E%3Ccircle cx=%2212%22 cy=%2213%22 r=%223.5%22/%3E%3C/svg%3E")}.i-salir{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 4H5v16h5M14 8l4 4-4 4M18 12H9%22/%3E%3C/svg%3E")}.i-chat{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 5h16v11H9l-5 4z%22/%3E%3C/svg%3E")}
+.glass{background:linear-gradient(180deg,rgba(33,29,23,.92),rgba(21,19,15,.94));border:1px solid var(--bd);border-radius:20px;padding:20px;position:relative}
+.glow::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--gx,-200px) var(--gy,-200px),rgba(217,182,111,.13),transparent 65%)}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;background:var(--ga);color:#17120a;font-weight:600;letter-spacing:.4px;cursor:pointer;text-decoration:none;transition:transform .15s,filter .2s,box-shadow .2s;box-shadow:0 6px 22px rgba(217,182,111,.22)}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.6;cursor:default}
+.btn.big{width:100%;padding:14px 20px;font-size:16px}
+.btn.ghost{background:rgba(255,255,255,.03);color:var(--tx);border:1px solid var(--bd2);box-shadow:none}
+.btn.red{background:rgba(229,138,122,.12);color:var(--bad);border:1px solid rgba(229,138,122,.5);box-shadow:none}
+.btn.sm{padding:7px 14px;font-size:13.5px}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(2.4);opacity:0}}
+#go.lp::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.45);transform-origin:left;animation:lpfill 3s linear forwards;pointer-events:none}
+@keyframes lpfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.link{background:none;border:0;color:var(--a);cursor:pointer;padding:6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+label{display:block;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;outline:0;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(217,182,111,.15)}
+select option{background:#15130f}textarea{resize:vertical;min-height:70px}
+.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:18px;padding:6px;color:var(--mut)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.h3{font-size:22px;margin:0 0 10px;display:flex;align-items:center;gap:10px}.h3 .ic{color:var(--a)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd2);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--a2);background:rgba(217,182,111,.07)}
+.chip.warn{color:var(--bad);border-color:rgba(229,138,122,.5);background:rgba(229,138,122,.08)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-3px}
+.btn .spin{border-color:rgba(23,18,10,.3);border-top-color:#17120a}.btn.ghost .spin,.btn.red .spin{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(5,4,3,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:end center;animation:fade .2s}
+.ov>.glass{width:min(520px,100%);background:#14120e;max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;animation:up .35s cubic-bezier(.2,.9,.2,1);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.ov h3{font-size:24px;margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
+.tt{background:#1c1914;border:1px solid var(--bd2);border-radius:14px;padding:12px 16px;box-shadow:0 12px 34px rgba(0,0,0,.6);animation:rise .3s both;font-size:14px}
+.tt.ok{border-color:var(--a)}.tt.bad{border-color:var(--bad)}
+/* acceso */
+.auth{min-height:100dvh;display:grid;gap:26px;align-content:center;padding:26px 18px calc(26px + env(safe-area-inset-bottom));max-width:1080px;margin:0 auto}
+.hero h2{font-size:clamp(38px,6vw,62px);line-height:1.02}.hero p{color:var(--mut);max-width:440px;font-size:16.5px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:20px;letter-spacing:5px;text-transform:uppercase;color:var(--a2)}
+.brand img{width:42px;height:42px;border-radius:12px}
+.authcol{display:grid;gap:14px;align-content:start}
+.authbox{padding:26px 22px}.authbox h1{font-size:32px;text-align:center}.authbox .sub{text-align:center;margin:4px 0 6px}
+.authbox .logo{width:68px;height:68px;border-radius:18px;display:block;margin:0 auto 12px;box-shadow:0 10px 30px rgba(217,182,111,.25)}
+.sharebtn{justify-self:center;background:none;border:0;color:var(--mut);cursor:pointer;display:flex;gap:8px;align-items:center;padding:8px 14px}
+.altacta{display:grid;gap:12px;padding:18px}.altacta small{letter-spacing:2px;color:var(--a);font-size:11px;display:block}.altacta b{font-family:var(--serif);font-size:21px;display:block}.altacta span{font-size:13.5px}
+.fan{position:relative;height:250px;margin-top:26px;perspective:900px}
+.fan .pc{position:absolute;left:50%;top:10px;width:150px;margin-left:-75px;transform:rotate(var(--r)) translateX(var(--x));transform-origin:50% 120%;animation:fanin 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--dl)}
+@keyframes fanin{from{transform:rotate(0) translateX(0);opacity:0}}
+.planbox{border:1px solid var(--bd2);border-radius:16px;padding:14px;margin-top:16px;background:rgba(217,182,111,.05);text-align:center}
+.planbox b{font-family:var(--serif);font-size:30px}.planbox span{display:block;font-size:13px;color:var(--mut)}
+/* tarjeta de prenda */
+.pc{position:relative;display:block;width:100%;aspect-ratio:3/4;font:inherit;border-radius:16px;border:1px solid var(--bd);overflow:hidden;cursor:pointer;padding:0;color:inherit;text-align:left;
+  background:radial-gradient(ellipse 80% 55% at 50% 12%,rgba(243,220,166,.2),transparent 70%),linear-gradient(#211d17,#100e0b);
+  transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s,border-color .25s,box-shadow .25s}
+.pc::before{content:"";position:absolute;left:12%;right:12%;bottom:15%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);filter:blur(3px)}
+.pc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.14) 50%,transparent 60%);transform:translateX(-120%);transition:transform .7s;pointer-events:none}
+.pc:hover{border-color:var(--a);box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(217,182,111,.25)}.pc:hover::after{transform:translateX(120%)}
+.pc img{position:absolute;inset:0 0 13% 0;width:100%;height:87%;object-fit:contain;padding:7%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55));opacity:0;transition:opacity .5s,filter .3s,transform .4s}
+.pc img.on{opacity:1}.pc:hover img{transform:translateY(-2%) scale(1.03)}
+.pc.opaco img{inset:0;height:100%;padding:0;object-fit:cover;filter:none}.pc.opaco::before{display:none}
+.pc .nm{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font-size:12.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgba(8,7,6,.88) 55%);letter-spacing:.3px}
+.pc.lent img{filter:grayscale(.85) brightness(.55)}
+.pc .rb{position:absolute;top:16px;right:-38px;transform:rotate(38deg);background:var(--ga);color:#17120a;font-size:10px;font-weight:700;letter-spacing:2px;padding:4px 44px;box-shadow:0 4px 12px rgba(0,0,0,.5);z-index:2}
+.pc .who{position:absolute;left:8px;top:8px;z-index:2;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(8,7,6,.75);border:1px solid var(--bd2);color:var(--a2);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc.add{display:grid;place-items:center;border-style:dashed;border-color:var(--bd2);background:rgba(217,182,111,.03);text-align:center;color:var(--a)}
+.pc.add::before,.pc.add::after{display:none}.pc.add .ic{width:34px;height:34px;display:block;margin:0 auto 8px}.pc.add small{color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}
+/* categorías */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.cat{position:relative;border:1px solid var(--bd);border-radius:20px;background:linear-gradient(180deg,#1f1b15,#12100d);padding:14px 14px 16px;cursor:pointer;text-align:center;color:inherit;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.cat:hover{transform:translateY(-4px);border-color:var(--a);box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.cat .stk{position:relative;height:150px;margin-bottom:10px}
+.cat .stk .pc{position:absolute;left:50%;top:6px;width:96px;margin-left:-48px;border-radius:12px;pointer-events:none;transform:rotate(var(--r)) translateX(var(--x));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.cat .stk .pc .nm,.cat .stk .pc .rb,.cat .stk .pc .who{display:none}.cat .stk .pc img{inset:0;height:100%}
+.cat:hover .stk .pc{transform:rotate(calc(var(--r)*1.8)) translateX(calc(var(--x)*1.7)) translateY(-4px)}
+.cat .med{width:92px;height:92px;border-radius:50%;margin:28px auto 0;display:grid;place-items:center;font-size:44px;border:1px solid var(--bd2);background:radial-gradient(circle at 50% 30%,rgba(243,220,166,.18),transparent 70%);filter:grayscale(1) sepia(.9) saturate(1.6) brightness(1.05)}
+.cat b{display:block;font-family:var(--serif);font-size:22px;font-weight:600}.cat small{color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;font-size:11px}
+.cat.add{border-style:dashed;border-color:var(--bd2);background:rgba(217,182,111,.03);display:grid;place-items:center;min-height:226px;color:var(--a)}
+/* estructura */
+.shell{max-width:1180px;margin:0 auto;padding:18px 16px calc(104px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}.top .brand{flex:1;font-size:17px}.top .brand img{width:34px;height:34px}
+.title{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0 0 4px}.title i{font-style:italic;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{border:1px solid var(--bd);border-radius:16px;padding:12px 8px;text-align:center;background:rgba(255,255,255,.02)}.stat b{font-family:var(--serif);font-size:32px;display:block;line-height:1}.stat small{color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;font-size:10.5px}
+.stat.go{cursor:pointer}.stat.hot b{color:var(--a)}
+.search{position:relative;margin:0 0 20px}.search .ic{position:absolute;left:15px;top:50%;margin-top:-.6em;color:var(--mut)}.search input{padding-left:44px;border-radius:999px}
+.sec{display:flex;align-items:center;gap:12px;margin:26px 0 14px;font-size:11.5px;letter-spacing:3px;text-transform:uppercase;color:var(--a)}.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--bd2),transparent)}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);background:rgba(255,255,255,.03);cursor:pointer;display:grid;place-items:center;flex:none;color:var(--tx);transition:border-color .2s,color .2s}.ib:hover{border-color:var(--a);color:var(--a)}
+.nav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(21,19,15,.9);border:1px solid var(--bd2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.nav button{border:0;background:none;cursor:pointer;padding:9px 13px;border-radius:999px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;letter-spacing:.8px;color:var(--mut);min-width:66px;position:relative;transition:color .2s,background .2s}
+.nav button .ic{width:21px;height:21px}.nav button.on{color:#17120a;background:var(--ga)}
+.nav .dot{position:absolute;top:4px;right:14px;min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.list{display:grid;gap:10px}
+.it{display:flex;gap:12px;align-items:center;border:1px solid var(--bd);border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.it .t{flex:1;min-width:0}.it .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .t small{color:var(--mut);font-size:12.5px;display:block}
+.it .th{width:54px;flex:none}.it .th .pc{border-radius:10px;pointer-events:none}.it .th .pc .nm,.it .th .pc .rb,.it .th .pc .who{display:none}.it .th .pc img{inset:0;height:100%}
+.it.late{border-color:rgba(229,138,122,.55)}
+.stage{position:relative;width:min(300px,78%);margin:0 auto 14px}.stage .pc{cursor:default;border-radius:20px}.stage .pc .nm{display:none}.stage .pc img{inset:0;height:100%}
+.pick{position:relative;width:min(230px,64%);margin:0 auto}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:3;height:100%}
+.emo{display:flex;flex-wrap:wrap;gap:6px}.emo button{width:42px;height:42px;border-radius:12px;border:1px solid var(--bd);background:rgba(255,255,255,.03);font-size:21px;cursor:pointer}.emo button.on{border-color:var(--a);background:rgba(217,182,111,.15)}
+.prompt{white-space:pre-wrap;font-size:13.5px;line-height:1.55;background:rgba(0,0,0,.35);border:1px solid var(--bd);border-radius:14px;padding:14px;max-height:190px;overflow:auto;color:#d8d0c0;margin:10px 0 12px;user-select:all}
+.steps{counter-reset:s;display:grid;gap:10px;padding:0;margin:0 0 6px;list-style:none}.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start}.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ga);color:#17120a;font-weight:700;display:grid;place-items:center;font-size:13px}
+.cols{display:grid;gap:14px}
+.empty{text-align:center;padding:46px 20px;color:var(--mut)}.empty .ic{width:54px;height:54px;color:var(--bd2);display:block;margin:0 auto 12px}
+/* puertas del armario */
+#doors{position:fixed;inset:0;z-index:9700;display:flex;perspective:1600px;pointer-events:none}
+#doors i{flex:1;background:linear-gradient(90deg,#1a1611,#26201a 50%,#17130f),#1a1611;border:1px solid #3a3122;position:relative;transition:transform 1.25s cubic-bezier(.7,0,.2,1),opacity .5s 1s;box-shadow:inset 0 0 0 14px #14110d,inset 0 0 0 15px #4a3d27}
+#doors i::after{content:"";position:absolute;top:50%;width:8px;height:74px;margin-top:-37px;border-radius:6px;background:var(--ga);box-shadow:0 0 18px rgba(217,182,111,.5)}
+#doors i:first-child{transform-origin:left}#doors i:first-child::after{right:22px}#doors i:last-child{transform-origin:right}#doors i:last-child::after{left:22px}
+#doors.open i:first-child{transform:rotateY(-104deg);opacity:0}#doors.open i:last-child{transform:rotateY(104deg);opacity:0}
+/* licencia y consola */
+#licov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:18px;background:rgba(5,4,3,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto}
+.licbox{position:relative;width:min(470px,100%);padding:28px 24px 22px}.licbox .lx{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+.licpl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.licpl a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:14px;border:1px solid var(--bd);background:rgba(255,255,255,.03);color:inherit;text-decoration:none;transition:transform .15s,border-color .2s}
+.licpl a:hover{transform:translateY(-2px);border-color:var(--a)}.licpl a.top{border-color:var(--a);background:rgba(217,182,111,.09)}
+.licpl span{font-size:12px;color:var(--mut)}.licpl s{font-size:11px;color:var(--mut)}.licpl b{font-family:var(--serif);font-size:23px}.licpl small{font-size:11px;font-weight:700;color:var(--a)}
+.liccod{margin-top:8px;border:1px solid var(--bd2);border-radius:10px;padding:7px 12px;background:rgba(0,0,0,.35);color:var(--a);font-family:ui-monospace,monospace;font-size:14px;letter-spacing:1px;cursor:pointer}
+#con{position:fixed;inset:0;z-index:9500;background:#020403;color:#35ff7a;font:15px/1.5 ui-monospace,Consolas,"Courier New",monospace;padding:18px;display:flex;flex-direction:column;text-shadow:0 0 6px rgba(53,255,122,.45)}
+#con::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+#conlog{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#con .cl{min-height:1.5em}#con .g{color:#7dffb0;font-weight:700}#con .d{color:#1fa34f}#con .y{color:#e9ff8a}#con .r{color:#ff6b6b;text-shadow:0 0 6px rgba(255,107,107,.45)}#con .w{color:#d6ffe4}
+#con .cr{display:flex;gap:8px;align-items:center;padding-top:6px}
+#conin{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;text-shadow:inherit;text-transform:uppercase;caret-color:#35ff7a;padding:0;width:auto;border-radius:0;box-shadow:none!important}
+#volver{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:800;border:1px solid var(--a);border-radius:999px;padding:9px 18px;background:rgba(11,10,9,.94);color:var(--a2);font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 8px 30px rgba(217,182,111,.3);max-width:calc(100% - 24px)}
+@media(min-width:900px){
+  .auth{grid-template-columns:1.1fr .9fr;align-items:center;gap:60px;padding:40px}
+  .shell{padding:34px 40px 60px 150px}
+  .nav{left:22px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;border-radius:28px;padding:8px}
+  .nav button{min-width:76px;padding:13px 8px;border-radius:22px}
+  .ov{place-items:center}.ov>.glass{border-radius:26px;padding-bottom:20px}
+  #toast{bottom:28px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}.cats{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+  .cat .stk{height:180px}.cat .stk .pc{width:116px;margin-left:-58px}
+  .cols{grid-template-columns:1fr 1fr;align-items:start}
+  .top{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<canvas id="dust"></canvas>
+<canvas id="fx"></canvas>
+<div id="app"></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+/* ═════════ CONFIGURACIÓN (config.js) ═════════ */
+const CFG = window.CFG || {};
+const API = CFG.API || '';
+const APP = 'Mi Armario';
+const SHARE_URL = CFG.SHARE_URL || (location.origin + location.pathname);
+const TK = 'arm_t';
+
+/* ═════════ UTILIDADES ═════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S = { token: localStorage.getItem(TK) || '', d: null, tab: 'inicio', cat: '', q: '', poll: null, foto: null, puertas: false };
+const dt = s => new Date(s + 'T12:00:00Z');
+const fcorta = s => s ? dt(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: s.slice(0, 4) !== String(new Date().getFullYear()) ? 'numeric' : undefined, timeZone: 'UTC' }) : '';
+const hoyL = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const HOY = () => (S.d && S.d.hoy) || hoyL();
+const diasEntre = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
+const adm = () => S.d && S.d.role === 'admin';
+const ic = n => `<i class="ic i-${n}"></i>`;
+const IC = { share: ic('compartir') };
+const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '');
+
+// El servidor a veces contesta con una página de error en vez de la respuesta: se reintenta solo.
+// Las acciones que escriben llevan un id (rid) para que el servidor no las repita.
+async function call0(action, data = {}) {
+  const rid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const body = JSON.stringify({ action, token: S.token, rid, ...data });
+  let j = null, red = false;
+  for (let i = 0; i < 4 && !j; i++) {
+    if (i) await new Promise(r => setTimeout(r, 800 * i));
+    try {
+      const ctl = new AbortController(), tmo = setTimeout(() => ctl.abort(), 25000);
+      let t;
+      try { const r = await fetch(API, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ctl.signal }); t = await r.text(); }
+      finally { clearTimeout(tmo); }
+      try { j = JSON.parse(t); } catch (e) { j = null; }
+      red = false;
+    } catch (e) { red = true; }
+  }
+  if (!j) throw new Error(red ? 'Sin conexión con el servidor' : 'El servidor está saturado en este momento. Inténtalo de nuevo en unos segundos');
+  if (!j.ok) { if (/Sesión caducada/.test(j.error) && S.token) logout(true); throw new Error(j.error); }
+  return j.data;
+}
+function toast(msg, type = '') { const d = document.createElement('div'); d.className = 'tt ' + type; d.textContent = msg; $('#toast').appendChild(d); setTimeout(() => d.remove(), 4000); }
+async function act(btn, fn) {
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try { await fn(); } catch (e) { toast(e.message, 'bad'); }
+  finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
+}
+function modal(html) {
+  closeModal();
+  const o = document.createElement('div'); o.className = 'ov'; o.id = 'modal';
+  o.innerHTML = `<div class="glass">${html}</div>`;
+  o.addEventListener('pointerdown', e => { if (e.target === o) closeModal(); });
+  document.body.appendChild(o);
+}
+function closeModal() { const m = $('#modal'); if (m) m.remove(); }
+function countUp(el, to, ms = 900) { const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(f); })(t0); }
+
+/* efectos: ondas en los botones, brillo que sigue al ratón, estrellas y confeti */
+addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn'); if (!b) return;
+  const r = b.getBoundingClientRect(), s = document.createElement('span'), z = Math.max(r.width, r.height);
+  s.className = 'rip'; s.style.cssText = `width:${z}px;height:${z}px;left:${e.clientX - r.left - z / 2}px;top:${e.clientY - r.top - z / 2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 650);
+});
+addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glow'); if (!g) return;
+  const r = g.getBoundingClientRect(); g.style.setProperty('--gx', (e.clientX - r.left) + 'px'); g.style.setProperty('--gy', (e.clientY - r.top) + 'px');
+});
+const fx = $('#fx'), cx = fx.getContext('2d'); let parts = [], running = false;
+function rsFx() { fx.width = innerWidth; fx.height = innerHeight; } addEventListener('resize', rsFx); rsFx();
+function confetti(n = 140) {
+  const cols = ['#f3dca6', '#d9b66f', '#9c7b3c', '#fff6dc', '#b8935a'];
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2, y: innerHeight * .42, vx: (Math.random() - .5) * 17, vy: Math.random() * -15 - 4, s: Math.random() * 8 + 5, c: cols[i % 5], r: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 130 });
+  if (!running) { running = true; requestAnimationFrame(loopFx); }
+}
+function loopFx() {
+  cx.clearRect(0, 0, fx.width, fx.height); parts = parts.filter(p => p.life > 0);
+  parts.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life--; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, p.life / 40); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); cx.restore(); });
+  if (parts.length) requestAnimationFrame(loopFx); else { running = false; cx.clearRect(0, 0, fx.width, fx.height); }
+}
+/* ═════════ SIN AUTORRELLENO AL ABRIR ═════════ */
+function noAutofill() {
+  const ins = $$('.authbox input[readonly]'); let tocado = false;
+  ins.forEach(i => { const on = () => { tocado = true; ins.forEach(x => x.removeAttribute('readonly')); }; i.addEventListener('pointerdown', on); i.addEventListener('focus', on); i.addEventListener('keydown', on); });
+  const limpia = () => { if (!tocado) ins.forEach(i => { if (i.id === 'pw' || !i.defaultValue) i.value = ''; }); };
+  [50, 300, 1000].forEach(ms => setTimeout(limpia, ms));
+}
+
+/* ═════════ LLAVE NFC (mantener ENTRAR 3 s) ═════════ */
+function bindLongPress(btn) {
+  let t = null;
+  const stop = () => { if (t) { clearTimeout(t); t = null; } btn.classList.remove('lp'); if (btn._lp) setTimeout(() => { btn._lp = false; }, 500); };
+  btn.addEventListener('pointerdown', e => { if (e.button > 0) return; btn.classList.add('lp'); t = setTimeout(() => { t = null; btn._lp = true; btn.classList.remove('lp'); if (navigator.vibrate) navigator.vibrate(60); llaveModal(); }, 3000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+/* modo: '' entrar · código de 24 = pasar la llave para otro dispositivo · 'add' = añadir llave desde Ajustes */
+function llaveModal(modo) {
+  const nfc = 'NDEFReader' in window, par = modo && modo !== 'add' ? modo : '';
+  if (!nfc && !modo) return llaveQr();
+  modal(`<h3><i class="ic i-llave"></i> ${par ? 'Pasa la llave para el otro dispositivo' : modo === 'add' ? 'Añadir otra llave' : 'Entrar con llave NFC'}</h3>
+    <p class="mut" style="font-size:13px">Pulsa el botón y acerca tu llave a la parte de atrás del móvil.</p>
+    <div style="display:grid;gap:10px;margin-top:16px">
+      <button class="btn big" id="lvLeer"><i class="ic i-leer"></i> Leer llave NFC</button>
+      ${modo ? '' : '<button class="btn ghost" id="lvQr"><i class="ic i-qr"></i> Pasarla con otro móvil (QR)</button>'}
+      <button class="link" onclick="closeModal()">Cancelar</button></div>
+    <p class="mut" id="lvSt" style="font-size:13px;margin-top:10px;text-align:center"></p>`);
+  if (!nfc) { $('#lvLeer').remove(); $('#lvSt').textContent = 'Este dispositivo no puede leer la llave. Hace falta un Android con Chrome.'; return; }
+  const q = $('#lvQr'); if (q) q.onclick = llaveQr;
+  $('#lvLeer').onclick = async () => {
+    const st = $('#lvSt'), b = $('#lvLeer'), ctl = new AbortController(); let lector;
+    try { lector = new NDEFReader(); await lector.scan({ signal: ctl.signal }); }
+    catch (e) { st.textContent = e.name === 'NotAllowedError' ? 'Permite el uso de NFC para leer la llave' : 'No se ha podido activar el lector NFC. ¿Tienes el NFC encendido?'; return; }
+    b.disabled = true; b.innerHTML = '<i class="ic i-nfc"></i> Acerca la llave…'; st.textContent = '';
+    let ocupado = false;
+    const vigila = setInterval(() => { if (!$('#lvLeer')) { ctl.abort(); clearInterval(vigila); } }, 500);
+    lector.onreadingerror = () => { if (!ocupado) st.textContent = 'No se ha podido leer la llave, acércala otra vez'; };
+    lector.onreading = async ev => {
+      if (ocupado) return;
+      const sn = String(ev.serialNumber || '');
+      if (!sn) { st.textContent = 'Esta llave no tiene un número legible'; return; }
+      ocupado = true; if (navigator.vibrate) navigator.vibrate(80); st.innerHTML = '<i class="ic i-arena"></i> Comprobando llave…';
+      try {
+        const r = await call(par ? 'llaveParLeer' : modo === 'add' ? 'llaveAnadir' : 'llaveNfc', { codigo: par, llave: sn });
+        ctl.abort(); clearInterval(vigila);
+        if (par) return modal(`<h3><i class="ic i-ok"></i> Llave ${r.nueva ? 'guardada' : 'correcta'}</h3><p class="mut">Ya puedes mirar el otro dispositivo: entrará solo.</p><button class="btn big" onclick="closeModal()">Cerrar</button>`);
+        if (modo === 'add') { closeModal(); toast('Llave añadida', 'ok'); llavesBox(); return; }
+        llaveEntra(r);
+      } catch (e) { ocupado = false; const s2 = $('#lvSt'); if (s2) s2.innerHTML = '<i class="ic i-error"></i> ' + esc(e.message); }
+    };
+  };
+}
+async function llaveEntra(r) { S.token = r.token; localStorage.setItem(TK, r.token); closeModal(); toast(r.nueva ? 'Llave guardada: desde ahora se pedirá siempre esta' : 'Hola, administrador', 'ok'); await boot(); }
+async function llaveQr() {
+  modal(`<h3>Escanea con el móvil de la llave</h3>
+    <div style="text-align:center;margin:12px 0"><div id="lvqr" style="background:#fff;padding:12px;border-radius:14px;display:inline-block;min-width:220px;min-height:220px"></div></div>
+    <p class="mut" style="font-size:13px">Abre el enlace en un Android con NFC, acerca tu llave por detrás del móvil y esta pantalla entrará sola.</p>
+    <p id="lvSt" class="mut" style="text-align:center;margin:14px 0 6px"><i class="ic i-arena"></i> Preparando el código…</p>
+    <button class="btn ghost big" onclick="closeModal()">Cancelar</button>`);
+  let s;
+  try { s = await call('llavePar'); } catch (e) { const st = $('#lvSt'); if (st) st.innerHTML = '<i class="ic i-error"></i> ' + esc(e.message); return; }
+  if (!$('#lvqr')) return;
+  new QRCode($('#lvqr'), { text: location.origin + location.pathname + '?llave=' + s.codigo, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  $('#lvSt').innerHTML = '<i class="ic i-arena"></i> Esperando la llave…';
+  const tick = async () => {
+    if (!$('#lvSt') || !$('#lvqr')) return;
+    try {
+      const r = await call('llaveEstado', { codigo: s.codigo });
+      const st = $('#lvSt'); if (!st || !$('#lvqr')) return;
+      if (r.estado === 'ok') return llaveEntra(r);
+      if (r.estado === 'denegado') { st.innerHTML = '<i class="ic i-error"></i> ' + esc(r.motivo || 'Llave no autorizada') + '<br><button class="link" onclick="llaveQr()">Probar otra vez</button>'; return; }
+      if (r.estado === 'caducado') { st.innerHTML = '<i class="ic i-arena"></i> El código ha caducado.<br><button class="link" onclick="llaveQr()">Generar otro</button>'; return; }
+    } catch (e) {}
+    setTimeout(tick, 1500);
+  };
+  setTimeout(tick, 1500);
+}
+/* ═════════ COMPARTIR APP ═════════ */
+async function shareApp() {
+  // solo texto + enlace: así WhatsApp muestra la tarjeta con la imagen y al pulsarla se abre la app
+  const texto = 'Tu armario en el móvil: cataloga tu ropa con fotos de revista y controla a quién le prestas cada cosa 👟🧥👜';
+  if (navigator.share) { try { await navigator.share({ title: APP, text: texto, url: SHARE_URL }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const txt = encodeURIComponent(texto + ' ' + SHARE_URL);
+  modal(`<h3>Compartir la app</h3><p class="mut" style="word-break:break-all">${esc(SHARE_URL)}</p>
+    <div style="display:grid;gap:10px;margin-top:14px">
+      <a class="btn big" style="background:#25d366;color:#fff" href="https://wa.me/?text=${txt}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn ghost big" href="mailto:?subject=${encodeURIComponent(APP)}&body=${txt}">Correo</a>
+      <button class="btn ghost big" onclick="navigator.clipboard.writeText(SHARE_URL).then(()=>{toast('Enlace copiado','ok');closeModal();})">Copiar enlace</button>
+      <button class="link" onclick="closeModal()">Cerrar</button></div>`);
+}
+
+/* ═════════ INSTALAR PWA ═════════ */
+let dip = null;
+const UA = navigator.userAgent;
+const isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const iosBrowser = !isIOS ? '' : /CriOS/i.test(UA) ? 'chrome' : /FxiOS|EdgiOS|OPiOS/i.test(UA) ? 'otro' : /FBAN|FBAV|Instagram|GSA\/|Line\/|WhatsApp|Gmail/i.test(UA) || !/Safari/i.test(UA) ? 'interno' : 'safari';
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; showInst(); });
+addEventListener('appinstalled', () => { dip = null; showInst(); toast('¡App instalada!', 'ok'); });
+function showInst() { const show = !isStandalone && (dip || isIOS); $$('.inst').forEach(b => b.hidden = !show); }
+async function install() { if (dip) { dip.prompt(); await dip.userChoice; dip = null; showInst(); } else if (isIOS) iosHelp(); }
+function iosHelp() {
+  const step = (n, t) => '<li style="display:flex;gap:12px;align-items:flex-start;margin:0 0 14px"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:var(--ga);display:grid;place-items:center;font-weight:800;color:#17120a">' + n + '</span><div style="padding-top:4px;line-height:1.45">' + t + '</div></li>';
+  const lista = pasos => '<ol style="list-style:none;padding:0;margin:16px 0 18px;text-align:left">' + pasos.map((t, i) => step(i + 1, t)).join('') + '</ol>';
+  let cuerpo;
+  if (iosBrowser === 'interno') {
+    cuerpo = '<p class="mut">Estás dentro de otra app (correo, WhatsApp…). Para instalarla tienes que abrir esta página en <b>Safari</b>:</p>' + lista(['Copia el enlace con el botón de abajo.', 'Abre <b>Safari</b>, pega el enlace en la barra de direcciones y entra.', 'Allí pulsa <b><i class="ic i-instalar"></i> Instalar la app</b> y sigue los pasos.'])
+      + '<button class="btn big" onclick="navigator.clipboard.writeText(location.origin+location.pathname).then(()=>toast(\'Enlace copiado\',\'ok\'))">Copiar enlace</button>';
+  } else {
+    const donde = iosBrowser === 'chrome' ? 'arriba a la derecha, en la barra de direcciones de Chrome' : 'en la barra de Safari (abajo en iPhone, arriba en iPad). Si no lo ves, toca <b>···</b> y luego <b>Compartir</b>';
+    cuerpo = '<p class="mut">En iPhone no hay botón automático: se instala en 3 toques.</p>' + lista([
+      'Pulsa el botón <b>Compartir</b> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg> ' + donde + '.',
+      'Desliza hacia abajo y toca <b>«Añadir a pantalla de inicio»</b>' + (iosBrowser === 'chrome' ? '' : ' (si no aparece, pulsa <b>Ver más</b>)') + '.',
+      'Deja activado <b>«Abrir como app web»</b> si te lo pregunta y pulsa <b>Añadir</b>.',
+      'Abre <b>Mi Armario</b> desde el icono nuevo de tu pantalla de inicio. ¡Ya la tienes como una app!']);
+  }
+  modal('<h3>Instalar en iPhone / iPad</h3>' + cuerpo + '<button class="btn ' + (iosBrowser === 'interno' ? 'ghost ' : '') + 'big" style="margin-top:8px" onclick="closeModal()">Entendido</button>');
+}
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+/* ═════════ SESIÓN ═════════ */
+function logout(expired) {
+  const t = S.token; S.token = ''; localStorage.removeItem(TK); clearInterval(S.poll); closeModal(); S.d = null;
+  if (t && expired !== true) fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'logout', token: t, rid: 'lo' + Date.now() }) }).catch(() => {});
+  authView('login'); if (expired === true) toast('Tu sesión ha caducado', 'bad');
+}
+async function boot() {
+  if (!API) { $('#app').innerHTML = '<div class="auth"><div class="glass authbox"><h3>Falta configurar</h3><p class="mut">Pon la URL de la web app en <b>config.js</b>.</p></div></div>'; return; }
+  if (location.hash.indexOf('#entrar=') === 0) {       // enlace «Entrar ahora» del correo de bienvenida
+    const h = location.hash.slice(8); history.replaceState(null, '', location.pathname + location.search);
+    let em = '', pw = '';
+    try { [em, pw] = atob(h.replace(/-/g, '+').replace(/_/g, '/')).split('\n'); } catch (e) {}
+    if (em && pw) {
+      try { const d = await call('login', { email: em, password: pw }); S.token = d.token; localStorage.setItem(TK, d.token); S.puertas = true; setTimeout(() => toast('¡Bienvenido! Cambia tu contraseña en Ajustes', 'ok'), 900); S.tab = 'ajustes'; }
+      catch (e) { S.token = ''; localStorage.removeItem(TK); authView('login', em); setTimeout(() => toast('Esa contraseña temporal ya no vale: entra con tu contraseña actual', 'bad'), 300); return; }
+    }
+  }
+  const par = (location.search.match(/[?&]llave=([0-9a-f]{24})/) || [])[1];
+  if (par) { history.replaceState(null, '', location.pathname); setTimeout(() => llaveModal(par), 400); }
+  if (!S.token) return authView('login');
+  $('#app').innerHTML = '<div style="min-height:100dvh;display:grid;place-items:center;padding:20px"><div class="glass authbox" style="text-align:center"><img class="logo" src="icon-192.png" alt=""><span class="spin"></span><p class="mut" style="margin-top:12px">Conectando con el servidor…</p></div></div>';
+  try {
+    S.d = await call('me');
+    render(); if (S.puertas) { S.puertas = false; puertas(); }
+    clearInterval(S.poll); S.poll = setInterval(sondea, 25000);
+  } catch (e) { if (S.token) { authView('login'); toast(e.message, 'bad'); } }
+}
+async function sondea() {
+  if (document.hidden || !S.token || !S.d) return;
+  try { const r = await call('ver'); if (r.v !== S.d.v) await recarga(true); } catch (e) {}
+}
+addEventListener('visibilitychange', () => { if (!document.hidden) sondea(); });
+async function recarga(silencio) {
+  const d = await call('me'); S.d = d;
+  if (!$('#modal') || !silencio) render();
+}
+/* ═════════ AMBIENTE: polvo dorado y puertas ═════════ */
+(function dust() {
+  const c = $('#dust'), x = c.getContext('2d'); let st = [], w, h;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  function rs() { w = c.width = innerWidth; h = c.height = innerHeight; st = Array.from({ length: Math.min(46, Math.round(w * h / 30000)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + .6, v: Math.random() * .12 + .03, d: (Math.random() - .5) * .08, p: Math.random() * 6.28 })); }
+  addEventListener('resize', rs); rs();
+  (function f(t) {
+    x.clearRect(0, 0, w, h);
+    st.forEach(s => { s.y -= s.v; s.x += s.d; if (s.y < -6) { s.y = h + 6; s.x = Math.random() * w; } x.globalAlpha = .08 + .22 * Math.abs(Math.sin(t / 2200 + s.p)); x.fillStyle = '#f3dca6'; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.28); x.fill(); });
+    if (!document.hidden) requestAnimationFrame(f); else setTimeout(() => requestAnimationFrame(f), 1000);
+  })(0);
+})();
+function puertas() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const o = document.createElement('div'); o.id = 'doors'; o.innerHTML = '<i></i><i></i>'; document.body.appendChild(o);
+  requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('open')));
+  setTimeout(() => o.remove(), 1700);
+}
+addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const c = e.target.closest && e.target.closest('.pc[data-id]'); if (!c) return;
+  const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  c.style.setProperty('--ry', ((x - .5) * 14) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 14) + 'deg');
+});
+addEventListener('pointerout', e => { const c = e.target.closest && e.target.closest('.pc[data-id]'); if (c && !c.contains(e.relatedTarget)) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
+
+/* ═════════ AUTENTICACIÓN ═════════ */
+function authView(mode, email = '') {
+  const demo = [['👟', -16, '-74px', '.15s'], ['👜', 14, '74px', '.3s'], ['🧥', 0, '0px', '.45s']].map(x => `<div class="pc" style="--r:${x[1]}deg;--x:${x[2]};--dl:${x[3]}"><div style="position:absolute;inset:0 0 12% 0;display:grid;place-items:center;font-size:74px;filter:grayscale(1) sepia(.9) saturate(1.5) drop-shadow(0 14px 12px rgba(0,0,0,.6))">${x[0]}</div></div>`).join('');
+  const forms = {
+    login: `<h1>${APP}</h1><p class="sub mut">Accede con tu correo y contraseña</p>
+      <label>Correo</label><input id="em" type="email" autocomplete="username" readonly value="${esc(email)}" placeholder="tu@correo.com">
+      <label>Contraseña</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" readonly placeholder="••••••••"><button type="button" onclick="eye()">${ic('ojo')}</button></div>
+      <button class="btn big" style="margin-top:18px" id="go">Entrar</button>
+      <div style="text-align:center;margin-top:8px"><button class="link" onclick="authView('forgot',$('#em').value)">¿Olvidaste tu contraseña?</button></div>`,
+    register: `<h1>Crea tu armario</h1><p class="sub mut">En un minuto lo tienes en el móvil</p>
+      <label>Tu nombre y apellidos</label><input id="rn" autocomplete="name" maxlength="40" placeholder="Ana Martínez">
+      <label>Tu correo</label><input id="em" type="email" autocomplete="username" value="${esc(email)}" placeholder="tu@correo.com">
+      <label>Teléfono (opcional)</label><input id="tl" type="tel" autocomplete="tel" inputmode="tel" placeholder="600 000 000">
+      <input id="rw" name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" aria-hidden="true">
+      <div class="planbox"><b class="gt">15 días gratis</b><span>Después, solo <b style="font-family:var(--sans);font-size:15px;color:var(--tx)">0,50 € al mes</b>. Sin tarjeta y sin compromiso.</span></div>
+      <button class="btn big" style="margin-top:16px" id="go">Crear mi armario gratis</button>
+      <p class="mut" style="text-align:center;font-size:12.5px;margin:10px 0 0">Te enviaremos por correo tu contraseña y un enlace para entrar.</p>
+      <div style="text-align:center;margin-top:8px"><button class="link" onclick="authView('login',$('#em').value)">← Ya tengo cuenta: iniciar sesión</button></div>`,
+    forgot: `<h1>Recuperar contraseña</h1><p class="sub mut">Te enviaremos un código por correo</p>
+      <label>Correo</label><input id="em" type="email" autocomplete="username" value="${esc(email)}" placeholder="tu@correo.com">
+      <button class="btn big" style="margin-top:18px" id="go">Enviar código</button>
+      <div style="text-align:center;margin-top:8px"><button class="link" onclick="authView('login',$('#em').value)">← Volver</button></div>`,
+    reset: `<h1>Nueva contraseña</h1><p class="sub mut">Introduce el código que te llegó al correo</p>
+      <label>Correo</label><input id="em" type="email" autocomplete="username" value="${esc(email)}">
+      <label>Código de 6 cifras</label><input id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">
+      <label>Nueva contraseña (mín. 8)</label><div class="pw"><input id="pw" type="password" autocomplete="new-password"><button type="button" onclick="eye()">${ic('ojo')}</button></div>
+      <button class="btn big" style="margin-top:18px" id="go">Guardar y entrar</button>
+      <div style="text-align:center;margin-top:8px"><button class="link" onclick="authView('login',$('#em').value)">← Volver</button></div>`
+  };
+  $('#app').innerHTML = `<main class="auth">
+    <section class="hero rise"><div class="brand" style="margin-bottom:26px"><img src="icon-192.png" alt=""><span>${APP}</span></div>
+      <h2>Todo lo que tienes, <i class="gt" style="font-style:italic">a la vista</i>.</h2><p>Cataloga tu ropa, tus zapatos y tus bolsos con fotos de revista. Y cuando prestes algo, apunta a quién: no volverás a perderle la pista.</p><div class="fan">${demo}</div></section>
+    <div class="authcol"><form class="glass glow authbox rise" style="--i:1" onsubmit="return false"><img class="logo" src="icon-192.png" alt="">${forms[mode]}
+      <div style="margin-top:12px"><button type="button" class="btn ghost inst big" hidden onclick="install()">${ic('instalar')} Instalar la app</button></div></form>
+      ${mode === 'login' ? `<div class="glass altacta rise" style="--i:2"><div><small>¿AÚN NO TIENES EL TUYO?</small><b>Tu armario, en el bolsillo</b><span class="mut">15 días gratis y después solo 0,50 € al mes.</span></div><button type="button" class="btn" onclick="authView('register')">Crear mi armario</button></div>` : ''}
+      <button class="sharebtn rise" style="--i:2" onclick="shareApp()">${IC.share}Compartir app</button></div></main>`;
+  showInst();
+  const go = $('#go');
+  if (mode === 'login') { bindLongPress(go); noAutofill(); }
+  $$('.authbox input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); }));
+  go.onclick = () => { if (go._lp) { go._lp = false; return; } act(go, async () => {
+    const em = $('#em').value.trim();
+    if (mode === 'login') { const d = await call('login', { email: em, password: $('#pw').value }); S.token = d.token; localStorage.setItem(TK, d.token); S.tab = 'inicio'; S.puertas = true; await boot(); }
+    else if (mode === 'register') {
+      const d = await call('register', { nombre: $('#rn').value, email: em, telefono: $('#tl').value, web: $('#rw').value });
+      authView('login', d.email); confetti(80);
+      modal(`<div style="text-align:center"><div style="font-size:54px;color:var(--a)">${ic('fiesta')}</div><h3>¡Tu armario está listo!</h3><p class="mut">Te hemos enviado un correo a <b style="color:#fff">${esc(d.email)}</b> con tu contraseña temporal y un botón para entrar. Tus 15 días de prueba empiezan hoy.</p><button class="btn big" style="margin-top:8px" onclick="closeModal()">Entendido</button></div>`);
+    } else if (mode === 'forgot') { await call('forgot', { email: em }); toast('Si el correo existe, te hemos enviado un código', 'ok'); authView('reset', em); }
+    else { await call('reset', { email: em, code: $('#cd').value, password: $('#pw').value }); const d = await call('login', { email: em, password: $('#pw').value }); S.token = d.token; localStorage.setItem(TK, d.token); toast('Contraseña guardada', 'ok'); S.puertas = true; await boot(); }
+  }); };
+}
+function eye() { const p = $('#pw'); p.type = p.type === 'password' ? 'text' : 'password'; }
+
+/* ═════════ DATOS ═════════ */
+const cat = id => S.d.cats.find(c => c.id === id);
+const art = id => S.d.arts.find(a => a.id === id);
+const prestamoDe = id => S.d.prestamos.find(p => p.art === id && !p.devuelto);
+const activos = () => S.d.prestamos.filter(p => !p.devuelto && art(p.art)).sort((a, b) => a.desde < b.desde ? -1 : 1);
+const nomArt = a => a.nombre || (cat(a.cat) || {}).nombre || 'Prenda';
+const fotoUrl = (id, w = 500) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w;
+function fotoErr(i) { if (i.dataset.f) return; i.dataset.f = 1; const id = (i.src.match(/\/d\/([^=]+)/) || [])[1]; if (id) i.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w600'; }
+function pc(a, o = {}) {
+  const p = prestamoDe(a.id);
+  const tag = o.sinClick ? 'div' : 'button';
+  return `<${tag} class="pc ${p ? 'lent' : ''}" ${o.sinClick ? '' : `data-id="${esc(a.id)}" onclick="artVer('${esc(a.id)}')"`} style="${o.style || ''}">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, o.w || 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${p ? `<span class="rb">PRESTADO</span><span class="who">${esc(p.persona)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></${tag}>`;
+}
+
+/* ═════════ ESTRUCTURA ═════════ */
+function go(tab) { S.tab = tab; S.cat = ''; S.q = ''; render(); scrollTo(0, 0); }
+function render() {
+  if (!S.d) return;
+  const n = activos().length;
+  const tabs = [['inicio', 'percha', 'Armario'], ['prestados', 'mano', 'Prestados'], ['prompts', 'fiesta', 'Fotos pro'], ['ajustes', 'ajustes', 'Ajustes']];
+  const v = S.tab === 'prestados' ? vPrestados() : S.tab === 'prompts' ? vPrompts() : S.tab === 'ajustes' ? vAjustes() : S.cat && cat(S.cat) ? vCat() : vInicio();
+  $('#app').innerHTML = `<div class="shell"><div class="top"><div class="brand"><img src="icon-192.png" alt=""><span>${APP}</span></div><button class="ib" onclick="shareApp()" title="Compartir">${IC.share}</button></div>${v}</div>
+    <nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${ic(t[1])}<span>${t[2]}</span>${t[0] === 'prestados' && n ? `<span class="dot">${n}</span>` : ''}</button>`).join('')}</nav>`;
+  showInst(); volverPill();
+  if (S.tab === 'inicio' && !S.cat) { pintaInicio(); const q = $('#q'); q.oninput = () => { S.q = q.value; pintaInicio(); }; }
+  if (S.tab === 'ajustes') { totpBox(); llavesBox(); }
+}
+
+/* ═════════ ARMARIO ═════════ */
+function vInicio() {
+  const d = S.d, n = activos().length;
+  return `<h1 class="title rise">El armario de <i class="gt">${esc(d.config.empresa)}</i></h1>
+    <div class="stats rise" style="--i:1"><div class="stat"><b id="st1">${d.arts.length}</b><small>Prendas</small></div><div class="stat"><b>${d.cats.length}</b><small>Categorías</small></div><div class="stat go ${n ? 'hot' : ''}" onclick="go('prestados')"><b>${n}</b><small>Prestadas</small></div></div>
+    <div class="search rise" style="--i:2">${ic('buscar')}<input id="q" type="search" placeholder="Buscar por nombre, marca, color…" value="${esc(S.q)}" autocomplete="off"></div>
+    <div id="res"></div>`;
+}
+function pintaInicio() {
+  const el = $('#res'), d = S.d, q = norm(S.q).trim(); if (!el) return;
+  if (q) {
+    const r = d.arts.filter(a => norm([a.nombre, a.marca, a.color, a.talla, a.notas, (cat(a.cat) || {}).nombre, (prestamoDe(a.id) || {}).persona].join(' ')).includes(q));
+    el.innerHTML = `<div class="sec">${r.length} resultado${r.length === 1 ? '' : 's'}</div>` + (r.length ? `<div class="grid">${r.map(a => pc(a)).join('')}</div>` : `<div class="empty">${ic('buscar')}No hay nada con ese nombre en tu armario.</div>`);
+    return;
+  }
+  el.innerHTML = `<div class="sec">Categorías</div><div class="cats">${d.cats.map((c, i) => {
+    const as = d.arts.filter(a => a.cat === c.id), tres = as.slice(-3), pos = [[-13, '-34px'], [13, '34px'], [0, '0px']].slice(3 - tres.length);
+    return `<button class="cat rise" style="--i:${Math.min(i, 8) + 3}" onclick="abreCat('${esc(c.id)}')"><div class="stk">${tres.length ? tres.map((a, j) => pc(a, { sinClick: 1, w: 300, style: `--r:${pos[j][0]}deg;--x:${pos[j][1]}` })).join('') : `<div class="med">${esc(c.icono || '✨')}</div>`}</div><b>${esc(c.nombre)}</b><small>${as.length} prenda${as.length === 1 ? '' : 's'}</small></button>`;
+  }).join('')}<button class="cat add" onclick="catForm()"><div>${ic('mas')}<br><small style="display:block;margin-top:8px">Nueva categoría</small></div></button></div>
+  ${d.arts.length ? '' : `<p class="mut" style="text-align:center;margin-top:26px">Tu armario está vacío. Entra en una categoría y añade tu primera prenda.<br>En <b style="color:var(--a)">Fotos pro</b> tienes los textos para pedirle a ChatGPT fotos de revista.</p>`}`;
+}
+function abreCat(id) { S.cat = id; render(); scrollTo(0, 0); }
+function vCat() {
+  const c = cat(S.cat), as = S.d.arts.filter(a => a.cat === c.id).slice().reverse();
+  return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px" class="rise"><button class="ib" onclick="go('inicio')" title="Volver">${ic('atras')}</button><h1 class="title" style="flex:1;margin:0">${esc(c.nombre)}</h1><button class="ib" onclick="catForm('${esc(c.id)}')" title="Editar categoría">${ic('lapiz')}</button></div>
+    <p class="mut rise" style="--i:1;margin:0 0 18px 52px;letter-spacing:1.5px;text-transform:uppercase;font-size:11.5px">${as.length} prenda${as.length === 1 ? '' : 's'}</p>
+    <div class="grid"><button class="pc add rise" onclick="artForm('', '${esc(c.id)}')"><div>${ic('mas')}<small>Añadir</small></div></button>${as.map(a => pc(a)).join('')}</div>`;
+}
+const EMOJIS = ['👟', '👠', '🥾', '🧥', '👜', '🎒', '👕', '👔', '👚', '👖', '🩳', '👗', '🧢', '🎩', '⌚', '🕶️', '💍', '🧣', '🧤', '🧦', '👙', '🥋', '⚽', '✨'];
+function catForm(id) {
+  const c = id ? cat(id) : { nombre: '', icono: '✨' }; let emo = c.icono || '✨';
+  modal(`<h3>${id ? 'Editar categoría' : 'Nueva categoría'}</h3>
+    <label>Nombre</label><input id="cn" maxlength="30" value="${esc(c.nombre)}" placeholder="Relojes, gorras, vestidos…">
+    <label>Icono</label><div class="emo">${EMOJIS.map(e => `<button type="button" class="${e === emo ? 'on' : ''}">${e}</button>`).join('')}</div>
+    <div class="row" style="margin-top:18px">${id ? `<button class="btn red" id="cdel">${ic('papelera')} Borrar</button>` : '<button class="btn ghost" onclick="closeModal()">Cancelar</button>'}<button class="btn" id="cok">Guardar</button></div>`);
+  $$('.emo button').forEach(b => b.onclick = () => { emo = b.textContent; $$('.emo button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#cok').onclick = e => act(e.currentTarget, async () => { const r = await call('catGuardar', { id: id || '', nombre: $('#cn').value, icono: emo }); S.d.cats = r.cats; closeModal(); toast('Categoría guardada', 'ok'); render(); });
+  const del = $('#cdel'); if (del) del.onclick = e => act(e.currentTarget, async () => { const r = await call('catBorrar', { id }); S.d.cats = r.cats; S.cat = ''; closeModal(); toast('Categoría borrada'); render(); });
+  if (!id) setTimeout(() => $('#cn') && $('#cn').focus(), 100);
+}
+
+/* ═════════ FOTO: todas en el mismo formato (3:4), recortando el aire sobrante ═════════ */
+async function fotoPrepara(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('No se ha podido abrir esa imagen')); i.src = url; });
+    const k = Math.min(1, 1500 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+    const c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const x0 = c0.getContext('2d', { willReadFrequently: true }); x0.drawImage(img, 0, 0, w, h);
+    const px = x0.getImageData(0, 0, w, h).data; let x1 = w, y1 = h, x2 = -1, y2 = -1, transp = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = px[(y * w + x) * 4 + 3]; if (a < 250) transp++; if (a > 18) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; } }
+    const W = 900, H = 1200, out = document.createElement('canvas'); out.width = W; out.height = H; const xo = out.getContext('2d'); xo.imageSmoothingQuality = 'high';
+    const alfa = transp > w * h * .02 && x2 > x1 && y2 > y1;
+    if (alfa) {           // PNG sin fondo: la prenda centrada y ocupando siempre lo mismo
+      const bw = x2 - x1 + 1, bh = y2 - y1 + 1, s = Math.min(W * .9 / bw, H * .9 / bh);
+      xo.drawImage(c0, x1, y1, bw, bh, (W - bw * s) / 2, (H - bh * s) / 2, bw * s, bh * s);
+    } else {              // foto normal: se recorta al centro
+      const s = Math.max(W / w, H / h); xo.fillStyle = '#fff'; xo.fillRect(0, 0, W, H); xo.drawImage(c0, (W - w * s) / 2, (H - h * s) / 2, w * s, h * s);
+    }
+    let data = out.toDataURL('image/webp', .88);
+    if (data.indexOf('data:image/webp') !== 0) data = alfa ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', .88);
+    const m = data.match(/^data:(image\/\w+);base64,(.+)$/);
+    return { mime: m[1], b64: m[2], url: data };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ═════════ PRENDAS ═════════ */
+function artForm(id, catPre) {
+  const a = id ? art(id) : { cat: catPre || S.cat || (S.d.cats[0] || {}).id, nombre: '', marca: '', talla: '', color: '', notas: '', foto: '' };
+  S.foto = null;
+  modal(`<h3>${id ? 'Editar prenda' : 'Nueva prenda'}</h3>
+    <div class="pick"><input type="file" id="af" accept="image/*"><div class="pc" style="cursor:pointer">${a.foto ? `<img id="apv" class="on" style="inset:0;height:100%" src="${fotoUrl(a.foto, 600)}" onerror="fotoErr(this)" alt="">` : `<img id="apv" style="inset:0;height:100%" alt="">`}<div id="aph" style="position:absolute;inset:0;display:${a.foto ? 'none' : 'grid'};place-items:center;text-align:center;color:var(--a)"><div><i class="ic i-camara" style="width:40px;height:40px"></i><br><small class="mut" style="letter-spacing:1.5px;text-transform:uppercase;font-size:11px">Toca para<br>elegir la foto</small></div></div></div></div>
+    <p class="mut" style="text-align:center;font-size:12.5px;margin:8px 0 0">${a.foto ? 'Toca la foto para cambiarla. ' : ''}Sube el PNG sin fondo de ChatGPT: la app lo centra y lo deja igual que las demás.</p>
+    <label>Nombre</label><input id="an" maxlength="60" value="${esc(a.nombre)}" placeholder="Air Max blancas, bómber negra…">
+    <label>Categoría</label><select id="ac">${S.d.cats.map(c => `<option value="${esc(c.id)}" ${c.id === a.cat ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+    <div class="row"><div><label>Marca</label><input id="am" maxlength="40" value="${esc(a.marca)}"></div><div><label>Talla</label><input id="at" maxlength="20" value="${esc(a.talla)}"></div></div>
+    <label>Color</label><input id="acl" maxlength="30" value="${esc(a.color)}">
+    <label>Notas</label><textarea id="ano" maxlength="300" placeholder="Dónde la guardas, cuándo la compraste…">${esc(a.notas)}</textarea>
+    <div class="row" style="margin-top:18px"><button class="btn ghost" onclick="${id ? `artVer('${esc(id)}')` : 'closeModal()'}">Cancelar</button><button class="btn" id="aok">Guardar</button></div>
+    ${id ? `<div style="text-align:center;margin-top:10px"><button class="link" style="color:var(--bad)" id="adel">Borrar esta prenda</button></div>` : ''}`);
+  $('#af').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { S.foto = await fotoPrepara(f); const i = $('#apv'); i.src = S.foto.url; i.classList.add('on'); $('#aph').style.display = 'none'; }
+    catch (x) { toast(x.message, 'bad'); }
+  };
+  $('#aok').onclick = e => act(e.currentTarget, async () => {
+    if (!id && !S.foto) throw new Error('Añade la foto de la prenda');
+    const r = await call('artGuardar', { id: id || '', cat: $('#ac').value, nombre: $('#an').value, marca: $('#am').value, talla: $('#at').value, color: $('#acl').value, notas: $('#ano').value, foto: S.foto ? { mime: S.foto.mime, b64: S.foto.b64 } : null });
+    const i = S.d.arts.findIndex(x => x.id === r.item.id); if (i >= 0) S.d.arts[i] = r.item; else S.d.arts.push(r.item);
+    S.foto = null; closeModal(); toast(id ? 'Prenda guardada' : 'Ya está en tu armario', 'ok'); if (!id) confetti(50);
+    if (S.tab === 'inicio' && S.cat && S.cat !== r.item.cat) S.cat = r.item.cat;
+    render();
+  });
+  const del = $('#adel'); if (del) del.onclick = () => {
+    modal(`<h3>¿Borrar esta prenda?</h3><p class="mut">Se borrará <b style="color:#fff">${esc(nomArt(a))}</b> con su foto y su historial de préstamos. No se puede deshacer.</p><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="artVer('${esc(id)}')">Cancelar</button><button class="btn red" id="dok">Borrar</button></div>`);
+    $('#dok').onclick = e => act(e.currentTarget, async () => { await call('artBorrar', { id }); S.d.arts = S.d.arts.filter(x => x.id !== id); S.d.prestamos = S.d.prestamos.filter(p => p.art !== id); closeModal(); toast('Prenda borrada'); render(); });
+  };
+}
+function txtPrestamo(p) {
+  const n = diasEntre(p.desde, HOY()), tarde = p.previsto && p.previsto < HOY();
+  return { dias: n === 0 ? 'hoy' : n === 1 ? 'hace 1 día' : 'hace ' + n + ' días', tarde, vuelve: p.previsto ? (tarde ? 'Tenía que volver el ' + fcorta(p.previsto) : 'Vuelve el ' + fcorta(p.previsto)) : '' };
+}
+function waUrl(p, a) {
+  const t = String(p.telefono || '').replace(/\D/g, ''); if (!t) return '';
+  return 'https://wa.me/' + (t.length === 9 ? '34' + t : t) + '?text=' + encodeURIComponent('¡Hola ' + p.persona.split(' ')[0] + '! ¿Te acuerdas de que te presté ' + nomArt(a) + ' el ' + fcorta(p.desde) + '? Cuando puedas me lo devuelves 😊');
+}
+function artVer(id) {
+  const a = art(id); if (!a) return closeModal();
+  const p = prestamoDe(id), c = cat(a.cat), hist = S.d.prestamos.filter(x => x.art === id && x.devuelto).sort((x, y) => x.desde < y.desde ? 1 : -1), t = p ? txtPrestamo(p) : null, wa = p ? waUrl(p, a) : '';
+  modal(`<div class="stage">${pc(a, { sinClick: 1, w: 800 })}</div>
+    <h3 style="text-align:center;font-size:30px;margin:0">${esc(nomArt(a))}</h3>
+    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
+    ${a.notas ? `<p class="mut" style="text-align:center;font-size:14px;margin:10px 0 0">${esc(a.notas)}</p>` : ''}
+    ${p ? `<div class="it ${t.tarde ? 'late' : ''}" style="margin-top:16px"><span style="color:var(--a);font-size:22px">${ic('mano')}</span><div class="t"><b>Prestado a ${esc(p.persona)}</b><small>Desde el ${fcorta(p.desde)} · ${t.dias}${t.vuelve ? ' · ' + t.vuelve : ''}</small>${p.nota ? `<small>${esc(p.nota)}</small>` : ''}</div>${wa ? `<a class="ib" href="${wa}" target="_blank" rel="noopener" title="Recordárselo por WhatsApp">${ic('chat')}</a>` : ''}</div>
+      <button class="btn big" style="margin-top:12px" id="vdev">${ic('ok')} Me lo ha devuelto</button>`
+      : `<button class="btn big" style="margin-top:16px" onclick="prestarForm('${esc(id)}')">${ic('mano')} Prestar</button>`}
+    <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn ghost" onclick="artForm('${esc(id)}')">${ic('lapiz')} Editar</button></div>
+    ${hist.length ? `<div class="sec">Historial de préstamos</div><div class="list">${hist.map(h => `<div class="it"><div class="t"><b>${esc(h.persona)}</b><small>${fcorta(h.desde)} → ${fcorta(h.devuelto)}${h.nota ? ' · ' + esc(h.nota) : ''}</small></div><button class="ib" onclick="histDel('${esc(h.id)}','${esc(id)}')" title="Borrar del historial">${ic('papelera')}</button></div>`).join('')}</div>` : ''}`);
+  const dv = $('#vdev'); if (dv) dv.onclick = e => act(e.currentTarget, () => devolver(p.id, id));
+}
+async function histDel(pid, aid) { try { await call('prestamoBorrar', { id: pid }); S.d.prestamos = S.d.prestamos.filter(x => x.id !== pid); artVer(aid); } catch (e) { toast(e.message, 'bad'); } }
+
+/* ═════════ PRÉSTAMOS ═════════ */
+function prestarForm(id) {
+  const a = art(id), gente = {}; S.d.prestamos.forEach(p => { gente[p.persona] = p.telefono || gente[p.persona] || ''; });
+  modal(`<h3>Prestar ${esc(nomArt(a))}</h3>
+    <label>¿A quién se lo prestas?</label><input id="pp" maxlength="50" list="ppl" autocomplete="off" placeholder="Nombre"><datalist id="ppl">${Object.keys(gente).map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+    <label>Su teléfono (opcional, para recordárselo por WhatsApp)</label><input id="pt" type="tel" inputmode="tel" maxlength="15" autocomplete="off">
+    <div class="row"><div><label>Desde</label><input id="pd" type="date" value="${HOY()}" max="${HOY()}"></div><div><label>Devolución prevista</label><input id="pv" type="date" min="${HOY()}"></div></div>
+    <label>Nota (opcional)</label><input id="pn" maxlength="200" placeholder="Para la boda de Laura…">
+    <div class="row" style="margin-top:18px"><button class="btn ghost" onclick="artVer('${esc(id)}')">Cancelar</button><button class="btn" id="pok">Prestar</button></div>`);
+  $('#pp').oninput = () => { const t = gente[$('#pp').value]; if (t && !$('#pt').value) $('#pt').value = t; };
+  $('#pok').onclick = e => act(e.currentTarget, async () => {
+    const r = await call('prestar', { art: id, persona: $('#pp').value, telefono: $('#pt').value, desde: $('#pd').value, previsto: $('#pv').value, nota: $('#pn').value });
+    S.d.prestamos.push(r.item); closeModal(); toast('Apuntado: lo tiene ' + r.item.persona, 'ok'); render();
+  });
+  setTimeout(() => $('#pp') && $('#pp').focus(), 100);
+}
+async function devolver(pid, aid) {
+  const r = await call('devolver', { id: pid });
+  const i = S.d.prestamos.findIndex(x => x.id === pid); if (i >= 0) S.d.prestamos[i] = r.item;
+  closeModal(); confetti(60); toast('De vuelta en tu armario', 'ok'); render();
+}
+function vPrestados() {
+  const ac = activos(), hist = S.d.prestamos.filter(p => p.devuelto && art(p.art)).sort((a, b) => a.devuelto < b.devuelto ? 1 : -1).slice(0, 40);
+  const fila = p => { const a = art(p.art), t = txtPrestamo(p), wa = waUrl(p, a);
+    return `<div class="it ${t.tarde ? 'late' : ''}"><div class="th" onclick="artVer('${esc(a.id)}')" style="cursor:pointer">${pc(a, { sinClick: 1, w: 200 })}</div><div class="t" onclick="artVer('${esc(a.id)}')" style="cursor:pointer"><b>${esc(nomArt(a))}</b><small>Lo tiene <b style="display:inline;color:var(--a2)">${esc(p.persona)}</b> · ${t.dias}</small>${t.vuelve ? `<small style="${t.tarde ? 'color:var(--bad)' : ''}">${t.vuelve}</small>` : ''}</div>${wa ? `<a class="ib" href="${wa}" target="_blank" rel="noopener" title="Recordárselo por WhatsApp">${ic('chat')}</a>` : ''}<button class="ib" title="Me lo ha devuelto" onclick="act(this,()=>devolver('${esc(p.id)}'))">${ic('ok')}</button></div>`; };
+  return `<h1 class="title rise">Prestados</h1><p class="mut rise" style="--i:1;margin:0 0 6px">Lo que ahora mismo está fuera de tu armario.</p>
+    ${ac.length ? `<div class="sec">Fuera de casa · ${ac.length}</div><div class="list">${ac.map(fila).join('')}</div>` : `<div class="empty">${ic('percha')}Todo está en su sitio.<br>Para prestar algo, abre la prenda y pulsa <b style="color:var(--a)">Prestar</b>.</div>`}
+    ${hist.length ? `<div class="sec">Ya devueltos</div><div class="list">${hist.map(p => { const a = art(p.art); return `<div class="it" onclick="artVer('${esc(a.id)}')" style="cursor:pointer;opacity:.82"><div class="th">${pc(a, { sinClick: 1, w: 200 })}</div><div class="t"><b>${esc(nomArt(a))}</b><small>${esc(p.persona)} · ${fcorta(p.desde)} → ${fcorta(p.devuelto)}</small></div></div>`; }).join('')}</div>` : ''}`;
+}
+
+/* ═════════ FOTOS PRO: textos para ChatGPT ═════════ */
+const PR = {
+  zapato: ['un par de zapatos o zapatillas', 'el par completo, los dos juntos, vistos en tres cuartos desde un lateral, con las puntas hacia la izquierda y ligeramente hacia la cámara, apoyados como si estuvieran en el suelo y con los cordones bien colocados.'],
+  chaqueta: ['una chaqueta o abrigo', 'de frente, cerrada, con efecto «maniquí invisible» (con volumen, como si alguien la llevara puesta, pero sin que se vea a nadie), mangas rectas hacia abajo y ligeramente separadas del cuerpo, cuello bien colocado.'],
+  bolso: ['un bolso', 'de pie, de frente con un ligero giro de tres cuartos, con las asas levantadas y bien colocadas, cerrado y con su forma llena, como si estuviera relleno.'],
+  camiseta: ['una camiseta', 'de frente, con efecto «maniquí invisible» (con volumen, como si alguien la llevara puesta, pero sin que se vea a nadie), mangas ligeramente abiertas, totalmente lisa y simétrica.'],
+  sudadera: ['una sudadera', 'de frente, con efecto «maniquí invisible» (con volumen, como si alguien la llevara puesta, pero sin que se vea a nadie), mangas rectas hacia abajo y ligeramente separadas del cuerpo; si tiene capucha, colocada detrás del cuello y con los cordones simétricos.'],
+  pantalon: ['unos pantalones', 'de frente, con efecto «maniquí invisible» (con volumen, como si alguien los llevara puestos, pero sin que se vea a nadie), completamente estirados y rectos, cintura arriba y cerrada, las dos perneras paralelas y ligeramente separadas.']
+};
+function promptDe(nombre) {
+  const n = norm(nombre), k = Object.keys(PR).find(k => n.includes(k)) || (/(zapatill|bota|tacon|sandalia|deportiva)/.test(n) ? 'zapato' : /(abrigo|cazadora|americana|blazer|chaleco|parka)/.test(n) ? 'chaqueta' : /(mochila|cartera|rinonera)/.test(n) ? 'bolso' : /(camisa|polo|top|blusa)/.test(n) ? 'camiseta' : /(jersey|sueter)/.test(n) ? 'sudadera' : /(vaquero|jean|short|bermuda|falda)/.test(n) ? 'pantalon' : '');
+  const p = PR[k] || ['una prenda o accesorio de la categoría «' + nombre + '»', 'de frente, bien colocada, simétrica y con su forma natural; si es una prenda de vestir, con efecto «maniquí invisible» (con volumen, como si alguien la llevara puesta, pero sin que se vea a nadie).'];
+  return `Adjunto una foto mía de ${p[0]}. Conviértela en una fotografía de producto profesional, como las de una tienda online de lujo.
+
+PIEZA: reproduce exactamente la misma de mi foto: mismo modelo, colores, tejido, costuras, logotipos, estampados y detalles. No inventes ni cambies nada. Quita arrugas, pelusas y manchas.
+POSICIÓN: ${p[1]}
+ENCUADRE: imagen vertical 2:3 (1024 × 1536 px), la pieza perfectamente centrada, completa y sin cortar, ocupando aproximadamente el 85 % del alto, con el mismo margen por todos los lados.
+LUZ: iluminación de estudio suave y uniforme, colores reales y mucha nitidez.
+FONDO: PNG con fondo totalmente transparente (canal alfa). Sin suelo, sin sombra proyectada, sin reflejos y sin brillos, halos ni luminiscencias fuera del contorno de la pieza.
+NO INCLUYAS: personas, manos, maniquí visible, perchas, etiquetas colgando, texto, marcos ni marcas de agua.
+Entrégame solo la imagen en PNG transparente.`;
+}
+function vPrompts() {
+  return `<h1 class="title rise">Fotos <i class="gt">pro</i></h1><p class="mut rise" style="--i:1;margin:0 0 16px">Así salen todas tus prendas iguales, como en un catálogo.</p>
+    <div class="glass rise" style="--i:2"><ol class="steps"><li><div>Hazle una foto a la prenda con el móvil, como salga.</div></li><li><div>Abre <b>ChatGPT</b>, adjunta tu foto y pega el texto de su categoría.</div></li><li><div>Descarga el PNG que te devuelve y súbelo aquí con <b>Añadir</b>. La app lo centra y lo deja en el mismo formato que las demás.</div></li></ol></div>
+    <div class="sec">Un texto por categoría</div><div class="cols">${S.d.cats.map((c, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${esc(c.icono || '✨')}</span> ${esc(c.nombre)}</h3><div class="prompt" id="pr${i}">${esc(promptDe(c.nombre))}</div><button class="btn sm" onclick="copia('pr${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>`;
+}
+function copia(id, b) { navigator.clipboard.writeText($('#' + id).textContent).then(() => { toast('Texto copiado: pégalo en ChatGPT con tu foto', 'ok'); }).catch(() => toast('No se ha podido copiar. Mantén pulsado el texto y cópialo', 'bad')); }
+
+/* ═════════ AJUSTES ═════════ */
+function vAjustes() {
+  const d = S.d, u = d.user;
+  return `<h1 class="title rise">Ajustes</h1><div class="cols" style="margin-top:18px">
+    <div class="glass glow rise" style="--i:1"><h3 class="h3">${ic('percha')} Tu armario</h3>
+      <label>Nombre del armario («El armario de…»)</label><input id="jn" maxlength="40" value="${esc(d.config.empresa)}">
+      <label>Tu nombre</label><input id="ju" maxlength="80" autocomplete="name" value="${esc(u.nombre)}">
+      <label>Teléfono</label><input id="jt" type="tel" autocomplete="tel" value="${esc(u.telefono)}">
+      <p class="mut" style="font-size:13px">${esc(u.email)}</p>
+      <button class="btn" onclick="act(this,guardaPerfil)">Guardar</button></div>
+    <div class="glass glow rise" style="--i:2"><h3 class="h3">${ic('candado')} Contraseña</h3>
+      <form onsubmit="return false"><input type="email" autocomplete="username" value="${esc(u.email)}" hidden>
+      ${u.sinClave ? '<p class="mut" style="font-size:13px;margin-top:0">Todavía no tienes contraseña. Crea una y tu navegador la guardará.</p>' : '<label>Contraseña actual</label><input id="ka" type="password" autocomplete="current-password">'}
+      <label>Nueva contraseña (mín. 8)</label><input id="kn" type="password" autocomplete="new-password">
+      <button class="btn" style="margin-top:14px" onclick="act(this,guardaClave)">Cambiar contraseña</button></form></div>
+    ${d.sub ? '' : '<div class="glass glow rise" style="--i:3" id="llavesbox"><span class="spin"></span></div><div class="glass glow rise" style="--i:4" id="totpbox"><span class="spin"></span></div>'}
+    ${licCard()}
+    <div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('fiesta')} La app</h3>
+      <div style="display:grid;gap:10px"><button class="btn ghost inst" hidden onclick="install()">${ic('instalar')} Instalar la app</button><button class="btn ghost" onclick="shareApp()">${IC.share} Compartir la app</button><button class="btn red" onclick="logout()">${ic('salir')} Cerrar sesión</button></div></div></div>`;
+}
+async function guardaPerfil() {
+  const nom = $('#jn').value.trim();
+  S.d.user = await call('perfil', { nombre: $('#ju').value, telefono: $('#jt').value });
+  if (nom && nom !== S.d.config.empresa) { await call('configGuardar', { empresa: nom }); S.d.config.empresa = nom; }
+  toast('Guardado', 'ok');
+}
+async function guardaClave() {
+  await call('passCambiar', { actual: $('#ka') ? $('#ka').value : '', nueva: $('#kn').value });
+  S.d.user.sinClave = false; toast('Contraseña cambiada', 'ok'); render();
+}
+function licCard() {
+  const l = S.d.lic; if (!l) return '';
+  return `<div class="glass glow rise" style="--i:4"><h3 class="h3">${ic('auth')} Licencia</h3><p class="mut" style="font-size:13px;margin-top:0">${l.tipo === 'vitalicia' ? 'Licencia vitalicia: no tienes ningún pago pendiente.' : (l.vence ? 'Suscripción activa hasta el ' + fEs(l.vence) + '.' : 'Suscripción mensual.') + (l.precio ? ' Tu armario cuesta <b style="color:var(--a2)">' + eur(l.precio) + ' al mes</b>.' : '')} Código: <b style="font-family:ui-monospace,monospace">${esc(l.codigo)}</b></p><button class="btn ghost" onclick="act(this,async()=>{const f=await licFresca('${esc(l.codigo)}');licPantalla(f.e,true)})">Ver o renovar la licencia</button></div>`;
+}
+
+async function totpBox() {
+  const el = $('#totpbox'); if (!el) return; let st;
+  try { st = await call('totpStatus'); } catch (e) { return; }
+  if (!$('#totpbox')) return;
+  $('#totpbox').innerHTML = '<h3 class="h3"><i class="ic i-auth"></i> Google Authenticator</h3>' + (st.activo
+    ? '<p class="mut" style="font-size:13px"><i class="ic i-ok"></i> <b>Activado.</b> Para entrar deja el <b>correo vacío</b> y escribe en la contraseña el <b>código de 6 cifras</b>.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="tre">Vincular otro móvil</button><button class="btn ghost" id="toff">Desactivar</button></div>'
+    : '<p class="mut" style="font-size:13px">Entra como administrador sin escribir el correo: solo con el código de 6 cifras de Google Authenticator.</p><button class="btn" id="ton">Configurar</button>');
+  const b = $('#ton') || $('#tre'); if (b) b.onclick = e => act(e.currentTarget, totpSetup);
+  const off = $('#toff'); if (off) off.onclick = e => act(e.currentTarget, async () => { await call('totpDisable'); toast('Desactivado', 'ok'); totpBox(); });
+}
+async function totpSetup() {
+  const d = await call('totpStart');
+  modal(`<h3>Vincular Google Authenticator</h3>
+    <p class="mut">1. En Google Authenticator pulsa <b>+</b> y luego <b>Escanear un código QR</b>:</p>
+    <div style="text-align:center"><div id="tqr" style="background:#fff;padding:12px;border-radius:14px;display:inline-block"></div></div>
+    <p class="mut" style="font-size:12px;margin-top:10px">¿Estás en el mismo móvil? Pulsa <a href="${d.uri}" style="color:var(--a)">abrir en Authenticator</a> o pega esta clave (toca para copiar):<br><code id="tsec" style="display:block;margin-top:6px;padding:8px;border-radius:8px;background:rgba(255,255,255,.08);word-break:break-all;cursor:pointer">${d.secret}</code></p>
+    <p class="mut">2. Escribe el código de 6 cifras que aparece:</p>
+    <input id="tcd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="text-align:center;font-size:22px;letter-spacing:6px">
+    <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" id="tok2">Activar</button></div>`);
+  new QRCode($('#tqr'), { text: d.uri, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  $('#tsec').onclick = () => navigator.clipboard.writeText(d.secret).then(() => toast('Clave copiada', 'ok'));
+  $('#tok2').onclick = e => act(e.currentTarget, async () => { await call('totpConfirm', { code: $('#tcd').value.trim() }); closeModal(); toast('Google Authenticator activado', 'ok'); totpBox(); });
+}
+async function llavesBox() {
+  const el = $('#llavesbox'); if (!el) return; let r;
+  try { r = await call('llaves'); } catch (e) { return; }
+  if (!$('#llavesbox')) return;
+  $('#llavesbox').innerHTML = `<h3 class="h3"><i class="ic i-llave"></i> Llaves NFC</h3><p class="mut" style="font-size:13px;margin-top:0">Para entrar con llave, mantén pulsado <b>Entrar</b> 3 segundos en la pantalla de acceso.</p>
+    <div class="list">${r.llaves.length ? r.llaves.map((k, i) => `<div class="it"><span style="font-size:22px"><i class="ic i-llave"></i></span><div class="t"><b style="font-family:ui-monospace,monospace">${esc(k)}</b><small>Llave ${i + 1}</small></div><button class="ib" onclick="llaveDel(${i})"><i class="ic i-papelera"></i></button></div>`).join('') : '<p class="mut" style="font-size:13px">No hay ninguna guardada: la primera llave que se pase en la pantalla de acceso quedará como llave de administrador.</p>'}</div>
+    <button class="btn ghost" style="margin-top:12px" onclick="llaveModal('add')">＋ Añadir llave</button>`;
+}
+function llaveDel(i) {
+  modal(`<h3>¿Borrar esta llave?</h3><p class="mut">Dejará de servir para entrar en esta app.</p><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn red" id="kok">Borrar</button></div>`);
+  $('#kok').onclick = e => act(e.currentTarget, async () => { await call('llaveBorrar', { i }); closeModal(); toast('Llave borrada'); llavesBox(); });
+}
+/* ═════════ LICENCIA DEL PANEL (clientes) ═════════ */
+// El estado lo da el programa de Licencias, firmado; el servidor de la app lo verifica.
+let LICD = null, licT = null;
+async function call(action, data = {}) {
+  try { return await call0(action, data); }
+  catch (e) {
+    const m = String(e.message || '');
+    if (m.indexOf('SUSP|') === 0) { licPantalla({ estado: 'suspendido' }); throw new Error('Armario suspendido'); }
+    if (m.indexOf('LICNEW|') === 0) { await licNueva(); return await call(action, data); }
+    if (m.indexOf('LIC|') !== 0) throw e;
+    const r = await licTrae(m.split('|')[1]);
+    if (r.mal) throw new Error('La licencia de este armario no está activa');
+    return await call0(action, data);
+  }
+}
+// panel recién dado de alta: se registra su licencia de prueba en el programa de Licencias
+async function licNueva() {
+  const o = await call0('licAlta'); if (o.hecha) return;
+  let r; try { r = await licApi({ op: 'crear', body: o.body, firma: o.firma }); } catch (x) { throw new Error('No se ha podido activar tu periodo de prueba. Revisa tu conexión y vuelve a entrar'); }
+  if (!r || !r.ok) throw new Error('No se ha podido activar tu periodo de prueba. Vuelve a intentarlo en unos minutos');
+  await call0('licAltaPon', { res: { codigo: r.codigo, ts: r.ts, firma: r.firma } });
+}
+async function licApi(o) {
+  const r = await fetch(CFG.LIC_API, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ a: 'sub', app: CFG.APP_ID || 'armario' }, o)) });
+  return r.json();
+}
+// trae el estado de la licencia y, si la cuota por empleado ha cambiado, la pone al día antes de enseñarla
+async function licFresca(cod) {
+  const pide = async () => { let e; try { e = await licApi({ op: 'estado', codigo: cod }); } catch (x) { throw new Error('No se ha podido comprobar la licencia. Revisa tu conexión'); } if (!e || !e.ok) throw new Error('No se ha podido comprobar la licencia'); return e; };
+  const manda = e => call0('licEstado', { est: { codigo: e.codigo, estado: e.estado, vence: e.vence, tipo: e.tipo, exp: e.exp, firma: e.firma, precio: e.precio } });
+  let e = await pide(), r = await manda(e);
+  if (r.sync) { try { const x = await licApi({ op: 'crear', body: r.sync.body, firma: r.sync.firma }); if (x && x.ok) { e = await pide(); r = await manda(e); } } catch (x) {} }
+  return { e, r };
+}
+async function licTrae(cod) {
+  const f = await licFresca(cod), e = f.e, r = f.r;
+  LICD = e;
+  if (r.mal) licPantalla(e); else if ($('#licov') && !$('#licov .lx')) { $('#licov').remove(); location.reload(); }
+  return r;
+}
+const eur = n => { n = Math.round(Number(n || 0) * 100) / 100; return (n % 1 ? n.toFixed(2).replace('.', ',') : String(n)) + ' €'; };
+const fEs = f => String(f || '').split('-').reverse().join('/');
+function licPantalla(L, cerrable) {
+  const v = $('#licov'); if (v) v.remove(); clearTimeout(licT);
+  const est = L.estado, mal = est === 'vencida' || est === 'bloqueada' || est === 'inexistente' || est === 'suspendido';
+  const tit = est === 'vencida' ? 'Licencia pendiente de pago' : est === 'bloqueada' || est === 'suspendido' ? 'Armario suspendido' : est === 'inexistente' ? 'Licencia no válida' : 'Licencia de tu armario';
+  const d = L.dias;
+  const txt = est === 'vencida' ? `La suscripción de este armario venció el ${fEs(L.vence)}. Renuévala para seguir usándolo: en cuanto llegue el pago se reactiva automáticamente.`
+    : est === 'bloqueada' || est === 'suspendido' ? 'Este armario está suspendido temporalmente. Ponte en contacto con soporte para reactivarlo.'
+    : est === 'inexistente' ? 'La licencia de este armario ya no está registrada. Ponte en contacto con soporte.'
+    : L.tipo === 'vitalicia' ? 'Tu licencia es vitalicia: no tienes ningún pago pendiente.'
+    : L.enGracia ? `Tu suscripción venció el ${fEs(L.vence)}. Renuévala cuanto antes para evitar la suspensión de tu armario.`
+    : `Suscripción activa hasta el ${fEs(L.vence)}${d != null ? ' · ' + (d === 0 ? 'vence hoy' : d === 1 ? 'queda 1 día' : 'quedan ' + d + ' días') : ''}. Puedes adelantar pagos: se suman a tu fecha de vencimiento.`;
+  const sop = String(L.soporte || '').replace(/\D/g, ''), wa = sop ? 'https://wa.me/' + (sop.length === 9 ? '34' + sop : sop) + '?text=' + encodeURIComponent('Hola, te escribo por la licencia de Mi Armario' + (L.codigo ? ' (' + L.codigo + ')' : '') + '.') : '';
+  const pagos = est !== 'bloqueada' && est !== 'suspendido' && est !== 'inexistente' && L.pagos && L.pagos.length;
+  const o = document.createElement('div'); o.id = 'licov';
+  o.innerHTML = `<div class="glass licbox">${cerrable ? '<button class="lx" title="Cerrar">✕</button>' : ''}
+    <i class="ic i-${mal ? 'candado' : 'auth'}" style="width:60px;height:60px;display:block;margin:0 auto 10px;color:var(--a)"></i>
+    <h3 style="text-align:center;font-size:21px">${tit}</h3><p class="mut" style="text-align:center;font-size:14px">${txt}</p>
+    ${pagos ? `${L.descuento > 0 ? `<p style="text-align:center;margin:0 0 10px"><span class="chip">Descuento aplicado: ${eur(L.descuento)} menos cada mes</span></p>` : ''}
+      <div class="licpl">${L.pagos.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="${p.meses === 3 ? 'top' : ''}"><span>${p.meses === 12 ? '1 año' : p.meses === 1 ? '1 mes' : p.meses + ' meses'}</span>${L.descuento > 0 ? `<s>${eur((L.precio + L.descuento) * p.meses)}</s>` : ''}<b>${eur(p.importe)}</b><small>Pagar</small></a>`).join('')}</div>
+      <p class="mut" style="text-align:center;font-size:13px">Al pagar, escribe en el <b>motivo del pago</b> este código y la licencia se renovará sola en unos minutos:<br><button class="liccod" id="liccp">${esc(L.codigo)} · Copiar</button></p>` : ''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px">${wa ? `<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp de soporte</a>` : ''}${mal && L.codigo ? '<button class="btn" id="licok">Ya he pagado · comprobar</button>' : ''}${mal ? '<button class="btn ghost" id="licout">Cerrar sesión</button>' : ''}</div></div>`;
+  document.body.appendChild(o);
+  const x = o.querySelector('.lx'); if (x) x.onclick = () => o.remove();
+  const cp = $('#liccp'); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(L.codigo); cp.textContent = L.codigo + ' · ¡Copiado!'; } catch (e) {} };
+  const ok = $('#licok'); if (ok) ok.onclick = () => act(ok, async () => { const r = await licTrae(L.codigo); if (r.mal) toast('El pago todavía no ha llegado. Vuelve a probar en un minuto', 'bad'); });
+  const out = $('#licout'); if (out) out.onclick = () => { o.remove(); logout(); };
+  if (mal && L.codigo) licT = setTimeout(() => { if ($('#licov')) licTrae(L.codigo).catch(() => {}); }, 60000);
+}
+/* ═════════ CONSOLA ═════════ */
+const TKM = TK + '_m';
+const CON = { el: null, paso: '', sel: null, tmp: {}, lista: [], buf: '' };
+const conTxt = t => String(t).toUpperCase();
+function conDi(t, c = '') { const d = document.createElement('div'); d.className = 'cl ' + c; d.textContent = t; $('#conlog').appendChild(d); $('#conlog').scrollTop = 1e9; }
+function conPide(etq, paso) { CON.paso = paso; $('#conpr').textContent = etq + '>'; $('#conin').value = ''; $('#conin').focus(); }
+function conCierra() { if (CON.el) CON.el.remove(); CON.el = null; CON.paso = ''; }
+function conAbre() {
+  const dentro = !!(S.d && S.d.sub && localStorage.getItem(TKM));
+  if (CON.el || !S.d || !adm() || (S.d.sub && !dentro)) return;
+  const o = document.createElement('div'); o.id = 'con'; CON.el = o;
+  o.innerHTML = '<div id="conlog"></div><div class="cr"><span id="conpr">C:\\></span><input id="conin" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>';
+  document.body.appendChild(o);
+  // la tecla que abre la consola no debe colarse en la línea de comandos
+  CON.t0 = Date.now(); CON.held = true;
+  const suelta = () => { CON.held = false; removeEventListener('keyup', suelta, true); }; addEventListener('keyup', suelta, true);
+  o.addEventListener('beforeinput', e => { if (CON.held || Date.now() - CON.t0 < 350) e.preventDefault(); }, true);
+  o.addEventListener('input', e => { if ((CON.held || Date.now() - CON.t0 < 350) && e.target.id === 'conin') e.target.value = ''; }, true);
+  setTimeout(() => { CON.held = false; }, 1500);
+  o.addEventListener('pointerdown', e => { if (e.target.id !== 'conin') setTimeout(() => $('#conin') && $('#conin').focus(), 0); });
+  $('#conin').addEventListener('keydown', e => { if (e.key === 'Enter') { const v = $('#conin').value.trim(); $('#conin').value = ''; conEntra(v); } else if (e.key === 'Escape') conCierra(); });
+  conDi('FUTURMOVIL OS [VERSIÓN 5.2]', 'g'); conDi('(C) FUTURMOVIL. SISTEMA DE GESTIÓN DE PANELES Y LICENCIAS.', 'd'); conDi('');
+  if (dentro) { const mio = localStorage.getItem(TKM + 'n') || ''; conDi('ESTÁS VIENDO EL PANEL DE ' + conTxt(S.d.config.empresa) + ' COMO SU ADMINISTRADOR.', 'y'); conDi('ESCRIBE «' + conTxt(mio || 'VOLVER') + '» PARA VOLVER A TU PANEL.', 'd'); return conPide('C:\\' + conTxt(S.d.config.empresa), 'sub'); }
+  conDi('ACCESO RESTRINGIDO. IDENTIFÍCATE CON TU CÓDIGO DE AUTENTICACIÓN.', 'y');
+  conPide('PASSWORD', 'pass');
+}
+const CON_NO = ['ACCESO DENEGADO. CÓDIGO NO VÁLIDO.', 'CREDENCIALES RECHAZADAS. INTÉNTALO DE NUEVO.', 'CÓDIGO INCORRECTO. ACCESO NO AUTORIZADO.', 'VERIFICACIÓN FALLIDA. EL SISTEMA PERMANECE BLOQUEADO.'];
+async function conApi(a, d) {
+  try { return await call(a, d || {}); }
+  catch (e) { if (/CON_CERRADA/.test(e.message)) { conDi('LA SESIÓN DE CONSOLA HA CADUCADO. IDENTIFÍCATE DE NUEVO.', 'r'); conPide('PASSWORD', 'pass'); throw new Error(''); } throw e; }
+}
+function conMenu() { CON.sel = null; conPide('C:\\', 'cmd'); }
+function conAyuda() {
+  conDi('COMANDOS DISPONIBLES', 'g');
+  [['PANEL', 'LISTA LOS ARMARIOS DE CLIENTE: CREAR, ENTRAR, LICENCIA Y SUSPENSIÓN'], ['<NOMBRE>', 'ESCRIBE EL NOMBRE DE UN PANEL PARA ENTRAR EN ÉL COMO SU ADMINISTRADOR'], ['VINCULAR', 'ENLAZA ESTA APP CON EL PROGRAMA DE LICENCIAS (SOLO LA PRIMERA VEZ)'], ['LICENCIAS', 'ABRE EL PROGRAMA DE LICENCIAS'], ['CLS', 'LIMPIA LA PANTALLA'], ['SALIR', 'CIERRA LA CONSOLA']].forEach(c => conDi('   ' + (c[0] + '          ').slice(0, 11) + c[1], 'd'));
+}
+const conClave = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+async function conEntraPanel(x) {
+  conDi('ABRIENDO EL PANEL DE ' + conTxt(x.nombre) + '…', 'd');
+  const r = await conApi('panEntrar', { id: x.id });
+  localStorage.setItem(TKM, S.token); localStorage.setItem(TKM + 'n', S.d.config.empresa); S.token = r.token; localStorage.setItem(TK, r.token);
+  conCierra(); S.d = null; S.tr = null; S.tab = 'inicio'; return boot();
+}
+async function conPaneles() {
+  conDi('CONSULTANDO PANELES…', 'd');
+  const r = await conApi('panLista'); CON.lista = r.paneles; CON.vinc = r.vinculada;
+  conDi('ARMARIOS DE CLIENTE', 'g');
+  if (!r.paneles.length) conDi('   TODAVÍA NO HAY NINGÚN PANEL CREADO.', 'd');
+  r.paneles.forEach((x, i) => conDi('   ' + (i + 1) + ' - ' + conTxt(x.nombre) + '  ·  ' + x.admin + '  ·  ' + x.prendas + ' PRENDA' + (x.prendas === 1 ? '' : 'S') + '  ·  LICENCIA: ' + (x.licencia ? x.licencia + (x.tipo === 'vitalicia' ? ' (VITALICIA)' : x.tipo === 'fijo' ? ' (ESTÁNDAR: ' + eur(x.precio) + '/MES)' : x.precio ? ' (' + eur(x.precio) + '/MES)' : '') : 'SIN CREAR') + (x.estado === 'suspendido' ? '  ·  SUSPENDIDO' : ''), x.estado === 'suspendido' ? 'r' : 'y'));
+  conDi('   N - NUEVO ARMARIO', 'y'); conDi('   0 - VOLVER', 'd');
+  if (!r.vinculada) conDi('AVISO: ESTA APP AÚN NO ESTÁ VINCULADA AL PROGRAMA DE LICENCIAS. EJECUTA «VINCULAR» ANTES DE CREAR LICENCIAS.', 'r');
+  conPide('PANEL', 'lista');
+}
+function conPanel(x) {
+  CON.sel = x;
+  conDi('PANEL ' + conTxt(x.nombre), 'g');
+  conDi('   ADMINISTRADOR: ' + x.admin + '  ·  ESTADO: ' + (x.estado === 'suspendido' ? 'SUSPENDIDO' : 'ACTIVO') + '  ·  LICENCIA: ' + (x.licencia || 'SIN CREAR'), 'd');
+  conDi('   1 - ENTRAR EN SU PANEL (VERLO COMO EL CLIENTE)', 'y');
+  conDi('   2 - ' + (x.licencia ? 'CAMBIAR SU LICENCIA (PRECIO, MENSUAL O VITALICIA)' : 'CREAR SU LICENCIA (MENSUAL O VITALICIA)'), 'y');
+  conDi('   3 - ' + (x.estado === 'suspendido' ? 'REACTIVAR EL PANEL' : 'SUSPENDER EL PANEL'), 'y');
+  conDi('   0 - VOLVER', 'd');
+  conPide(conTxt(x.id), 'panel');
+}
+async function conLicGuarda() {
+  const x = CON.sel, t = CON.tmp;
+  conDi('REGISTRANDO LA LICENCIA EN EL PROGRAMA DE LICENCIAS…', 'd');
+  const o = await conApi('panLicPide', { id: x.id, tipo: t.tipo, precio: t.tipo === 'mensual' ? t.precio : '', descuento: t.dto || 0 }), prueba = t.tipo === 'fijo' && !x.licencia;
+  const r = await licApi({ op: 'crear', body: o.body, firma: o.firma });
+  if (!r || !r.ok) throw new Error(r && r.error === 'SIN_VINCULO' ? 'SIN_VINCULO' : (r && r.error) || 'El programa de Licencias no responde');
+  const g = await conApi('panLicPon', { id: x.id, res: { codigo: r.codigo, ts: r.ts, firma: r.firma }, tipo: t.tipo, precio: t.tipo === 'mensual' ? t.precio : '' });
+  conDi('LICENCIA ' + (r.nueva ? 'CREADA' : 'ACTUALIZADA') + ': ' + r.codigo + (t.tipo === 'vitalicia' ? '  ·  VITALICIA' : t.tipo === 'fijo' ? '  ·  ESTÁNDAR: 0,50 € AL MES' + (prueba ? '  ·  15 DÍAS GRATIS' : '') : '  ·  ' + eur(t.precio) + ' AL MES' + (t.dto ? ' (DESCUENTO DE ' + eur(t.dto) + ' YA APLICADO)' : '')), 'g');
+  conDi(t.tipo === 'vitalicia' ? 'LA TIENES EN TU PROGRAMA DE LICENCIAS › APLICACIONES › MI ARMARIO. PUEDES PASARLA A MENSUAL CUANDO QUIERAS.' : 'LA TIENES EN TU PROGRAMA DE LICENCIAS › APLICACIONES › MI ARMARIO. SI EL CLIENTE NO PAGA POR MYPOS, SU ARMARIO SE BLOQUEA CON UNA PANTALLA DE PAGO Y SE REACTIVA SOLO AL RECIBIR EL PAGO CON SU CÓDIGO.', 'd');
+  conPanel(g.item);
+}
+async function conEntra(v) {
+  const V = v.toUpperCase(), paso = CON.paso;
+  conDi($('#conpr').textContent + ' ' + (paso === 'pass' ? '••••••' : v), 'w');
+  if (paso !== 'pass' && (V === 'SALIR' || V === 'EXIT')) return conCierra();
+  if (paso !== 'pass' && V === 'CLS') { $('#conlog').innerHTML = ''; return; }
+  try {
+    if (paso === 'pass') {
+      if (V === 'SALIR' || V === 'EXIT' || !v) return conCierra();
+      try { await call('conAbrir', { code: v.replace(/\s/g, '') }); }
+      catch (e) { conDi(/SIN_TOTP/.test(e.message) ? 'ESTE SISTEMA EXIGE GOOGLE AUTHENTICATOR. ACTÍVALO EN AJUSTES Y VUELVE A ENTRAR.' : /Demasiados/.test(e.message) ? conTxt(e.message) : CON_NO[Math.floor(Math.random() * CON_NO.length)], 'r'); return conPide('PASSWORD', 'pass'); }
+      conDi('ACCESO CONCEDIDO. BIENVENIDO, ADMINISTRADOR.', 'g'); conDi('ESCRIBE «AYUDA» PARA VER LOS COMANDOS.', 'd');
+      return conMenu();
+    }
+    if (paso === 'sub') {
+      if (!V) return;
+      const mio = localStorage.getItem(TKM + 'n') || '';
+      if (V === 'VOLVER' || V === 'PRINCIPAL' || (mio && conClave(v) === conClave(mio))) { conDi('VOLVIENDO A TU PANEL…', 'd'); return conVuelve(); }
+      return conDi('ESTÁS DENTRO DEL PANEL DE UN CLIENTE. ESCRIBE «' + conTxt(mio || 'VOLVER') + '» PARA VOLVER AL TUYO.', 'r');
+    }
+    if (paso === 'cmd') {
+      if (!V) return;
+      if (V === 'AYUDA' || V === 'HELP' || V === '?') return conAyuda();
+      if (V === 'PANEL' || V === 'PANELES') return await conPaneles();
+      if (V === 'LICENCIAS') { window.open('https://puntofibra.github.io/licencias/', '_blank'); return; }
+      if (V === 'VINCULAR') {
+        conDi('GENERANDO LA CLAVE DE ENLACE Y CONTACTANDO CON EL PROGRAMA DE LICENCIAS…', 'd');
+        const k = await conApi('licVincula'), r = await licApi({ op: 'vincular', clave: k.clave });
+        if (!r || !r.ok) { conDi(r && r.error === 'VINCULO_CERRADO' ? 'EL PROGRAMA DE LICENCIAS NO TIENE EL VÍNCULO ABIERTO. ÁBRELO (FUNCIÓN «ABRIRVINCULO» DE SU SCRIPT) Y REPITE EL COMANDO ANTES DE 15 MINUTOS.' : 'VÍNCULO RECHAZADO: ' + conTxt((r && r.error) || 'SIN RESPUESTA'), 'r'); return; }
+        await conApi('licVincula', { hecho: true });
+        conDi('VÍNCULO ESTABLECIDO. YA PUEDES CREAR LICENCIAS DESDE EL COMANDO «PANEL».', 'g'); return;
+      }
+      { const k = conClave(v), ps = k ? (await conApi('panLista')).paneles : [], x = ps.filter(q => conClave(q.nombre) === k || conClave(q.id) === k)[0] || (ps.filter(q => conClave(q.nombre).indexOf(k) === 0).length === 1 ? ps.filter(q => conClave(q.nombre).indexOf(k) === 0)[0] : null); if (x) return await conEntraPanel(x); }
+      return conDi('«' + V + '» NO SE RECONOCE COMO UN COMANDO NI COMO UN PANEL. ESCRIBE «AYUDA».', 'r');
+    }
+    if (paso === 'lista') {
+      if (V === '0' || V === 'VOLVER' || !V) return conMenu();
+      if (V === 'N' || V === 'NUEVO') { CON.tmp = {}; conDi('NUEVO ARMARIO DE CLIENTE', 'g'); conDi('ESCRIBE «CANCELAR» EN CUALQUIER MOMENTO PARA ANULAR.', 'd'); return conPide('NOMBRE Y APELLIDOS DEL CLIENTE', 'n1'); }
+      const x = CON.lista[Number(V) - 1]; if (!x) return conDi('ESE PANEL NO EXISTE. ELIGE UN NÚMERO DE LA LISTA.', 'r');
+      return conPanel(x);
+    }
+    if (/^n\d$|^l\d$/.test(paso) && V === 'CANCELAR') { conDi('OPERACIÓN CANCELADA.', 'd'); return CON.sel ? conPanel(CON.sel) : conMenu(); }
+    if (paso === 'n1') { if (v.length < 2) return conDi('ESCRIBE EL NOMBRE DEL CLIENTE.', 'r'); CON.tmp.nombre = v; return conPide('CORREO DEL CLIENTE', 'n3'); }
+    if (paso === 'n2') { if (v.length < 2) return conDi('ESCRIBE EL NOMBRE DE LA PERSONA QUE LO ADMINISTRARÁ.', 'r'); CON.tmp.adminNombre = v; return conPide('CORREO DEL ADMINISTRADOR', 'n3'); }
+    if (paso === 'n3') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return conDi('ESE CORREO NO ES VÁLIDO.', 'r');
+      CON.tmp.adminEmail = v.toLowerCase();
+      conDi('   CLIENTE: ' + conTxt(CON.tmp.nombre) + '  ·  ' + CON.tmp.adminEmail, 'y');
+      conDi('SE CREARÁ SU ARMARIO Y RECIBIRÁ UN CORREO CON SU ACCESO.', 'd');
+      return conPide('¿CONFIRMAR? (S/N)', 'n4');
+    }
+    if (paso === 'n4') {
+      if (V !== 'S' && V !== 'SI' && V !== 'SÍ') { conDi('OPERACIÓN CANCELADA.', 'd'); return conMenu(); }
+      conDi('CREANDO EL PANEL Y ENVIANDO SU ACCESO…', 'd');
+      const r = await conApi('panCrear', CON.tmp);
+      conDi('PANEL ' + conTxt(r.item.nombre) + ' CREADO. ACCESO ENVIADO A ' + r.item.admin + '.', 'g');
+      CON.sel = r.item; CON.tmp = {};
+      conDi('AHORA, SU LICENCIA (SE GUARDA EN TU PROGRAMA DE LICENCIAS).', 'w');
+      conDi('   1 - MENSUAL DE PRECIO FIJO', 'y'); conDi('   2 - VITALICIA', 'y'); conDi('   3 - ESTÁNDAR: 0,50 € AL MES, CON 15 DÍAS GRATIS (RECOMENDADA)', 'y'); conDi('   0 - DEJARLA PARA MÁS TARDE', 'd');
+      return conPide('TIPO DE LICENCIA', 'l1');
+    }
+    if (paso === 'panel') {
+      const x = CON.sel;
+      if (V === '0' || V === 'VOLVER' || !V) return await conPaneles();
+      if (V === '1') {
+        return await conEntraPanel(x);
+      }
+      if (V === '2') { CON.tmp = {}; conDi('LICENCIA DE ' + conTxt(x.nombre), 'g'); conDi('   1 - MENSUAL DE PRECIO FIJO', 'y'); conDi('   2 - VITALICIA', 'y'); conDi('   3 - ESTÁNDAR: 0,50 € AL MES' + (x.licencia ? '' : ', CON 15 DÍAS GRATIS'), 'y'); conDi('   0 - VOLVER', 'd'); return conPide('TIPO DE LICENCIA', 'l1'); }
+      if (V === '3') { const r = await conApi('panEstado', { id: x.id, estado: x.estado === 'suspendido' ? 'activo' : 'suspendido' }); conDi(r.item.estado === 'suspendido' ? 'PANEL SUSPENDIDO. SUS USUARIOS VERÁN EL AVISO DE SUSPENSIÓN HASTA QUE LO REACTIVES.' : 'PANEL REACTIVADO.', r.item.estado === 'suspendido' ? 'r' : 'g'); return conPanel(r.item); }
+      return conDi('OPCIÓN NO VÁLIDA.', 'r');
+    }
+    if (paso === 'l1') {
+      if (V === '0' || !V) return conPanel(CON.sel);
+      if (V === '2' || V === 'VITALICIA') { CON.tmp = { tipo: 'vitalicia' }; return await conLicGuarda(); }
+      if (V === '1' || V === 'MENSUAL') { CON.tmp = { tipo: 'mensual' }; return conPide('PRECIO AL MES EN EUROS (EJ.: 0,50)', 'l2'); }
+      if (V === '3' || V === 'ESTANDAR' || V === 'ESTÁNDAR') { CON.tmp = { tipo: 'fijo' }; return await conLicGuarda(); }
+      return conDi('ELIGE 1 (PRECIO FIJO), 2 (VITALICIA) O 3 (ESTÁNDAR).', 'r');
+    }
+    if (paso === 'l2') { const n = Number(v.replace(',', '.')); if (!(n > 0)) return conDi('ESCRIBE UN PRECIO VÁLIDO, POR EJEMPLO 0,50.', 'r'); CON.tmp.precio = n; conDi('SI QUIERES MOSTRARLE UN DESCUENTO, ESCRIBE CUÁNTOS EUROS SE DESCUENTAN DE ESE PRECIO. PULSA INTRO PARA NO APLICAR NINGUNO.', 'd'); return conPide('DESCUENTO', 'l3'); }
+    if (paso === 'l3') { const n = v ? Number(v.replace(',', '.')) : 0; if (!(n >= 0) || n >= CON.tmp.precio) return conDi('EL DESCUENTO DEBE SER MENOR QUE EL PRECIO.', 'r'); CON.tmp.dto = n; return await conLicGuarda(); }
+  } catch (e) {
+    if (!e.message) return;
+    conDi(/SIN_VINCULO/.test(e.message) ? 'ESTA APP NO ESTÁ VINCULADA AL PROGRAMA DE LICENCIAS. VUELVE AL INICIO Y EJECUTA «VINCULAR».' : 'ERROR: ' + conTxt(e.message), 'r');
+    if (/^l\d$/.test(paso) && CON.sel) conPanel(CON.sel);
+  }
+}
+// se abre escribiendo la palabra clave, en cualquier parte
+addEventListener('keydown', e => {
+  if (CON.el || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+  CON.buf = (CON.buf + e.key.toLowerCase()).slice(-7);
+  if (CON.buf === 'consola' && S.d && adm() && (!S.d.sub || localStorage.getItem(TKM))) { CON.buf = ''; e.preventDefault(); const t = e.target; if (t && t.value !== undefined && /consol$/i.test(t.value)) { e.preventDefault(); t.value = t.value.slice(0, -6); } conAbre(); }
+});
+addEventListener('input', e => { const t = e.target; if (CON.el || !S.d || !adm() || (S.d.sub && !localStorage.getItem(TKM)) || !t || typeof t.value !== 'string' || !/consola$/i.test(t.value)) return; t.value = t.value.slice(0, -7); conAbre(); });
+// de vuelta al panel propio después de entrar en el de un cliente
+function conVuelve() {
+  const mine = localStorage.getItem(TKM), suyo = S.token, b = $('#volver'); if (!mine) return;
+  localStorage.removeItem(TKM); localStorage.removeItem(TKM + 'n');
+  fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'logout', token: suyo, rid: 'lo' + Date.now() }) }).catch(() => {});
+  S.token = mine; localStorage.setItem(TK, mine); if (b) b.remove(); conCierra(); S.d = null; S.tr = null; S.tab = 'inicio'; boot();
+}
+function volverPill() {
+  const m = localStorage.getItem(TKM), v = $('#volver');
+  if (!m || !S.d || !S.d.sub) { if (v) v.remove(); if (m && S.d && !S.d.sub) localStorage.removeItem(TKM); return; }
+  if (v) return;
+  const b = document.createElement('button'); b.id = 'volver'; b.textContent = 'Viendo el armario de ' + S.d.config.empresa + ' · Volver al mío';
+  b.onclick = conVuelve;
+  document.body.appendChild(b);
+}
+boot();
+</script>
+</body>
+</html>
