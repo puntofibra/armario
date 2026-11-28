@@ -602,9 +602,10 @@ function panEntrar_(d) {
 }
 /* vínculo con el programa de Licencias: la clave se genera aquí y solo viaja una vez */
 function licVincula_(d) {
-  con_(d);
   const P = PropertiesService.getScriptProperties();
-  if (d.hecho) { P.setProperty('LIC_KEY', String(P.getProperty('LIC_KEY_N') || '')); P.deleteProperty('LIC_KEY_N'); return {}; }
+  yo_(d, true); soloPrincipal_();
+  if (!(Number(P.getProperty('VINC_HASTA') || 0) > Date.now())) con_(d);     // sin consola solo vale si se ha abierto el vínculo desde el editor
+  if (d.hecho) { P.setProperty('LIC_KEY', String(P.getProperty('LIC_KEY_N') || '')); P.deleteProperty('LIC_KEY_N'); P.deleteProperty('VINC_HASTA'); return {}; }
   const k = (Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
   P.setProperty('LIC_KEY_N', k);
   return { clave: k };
@@ -628,4 +629,15 @@ function panLicPon_(d) {
   guarda_('paneles', p);
   CacheService.getScriptCache().remove('lic_' + p.licencia);
   return { item: panPub_(p) };
+}
+
+/* ---------------- ayudas para ejecutar a mano desde el editor ---------------- */
+/* abre 15 minutos la posibilidad de vincular con Licencias sin pasar por la consola */
+function abrirVinculo() { PropertiesService.getScriptProperties().setProperty('VINC_HASTA', String(Date.now() + 15 * 60000)); return 'Vínculo abierto durante 15 minutos'; }
+/* acceso de emergencia del administrador: deja en el registro un código de un solo uso (10 minutos) */
+function accesoEditor() {
+  const a = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0]; if (!a) throw new Error('No hay administrador');
+  const cod = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 24);
+  CacheService.getScriptCache().put('par_' + cod, JSON.stringify({ estado: 'ok', uid: a.id, nueva: false }), 600);
+  console.log(cod); return cod;
 }
