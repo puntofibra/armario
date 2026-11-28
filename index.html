@@ -817,24 +817,32 @@ async function mideVarias(as, cada) {
   await Promise.all([uno(), uno(), uno()]); return n;
 }
 
-/* colocación: el look se monta por filas [y, alto máx, ancho máx por pieza, capa] en % del escenario (3:4);
-   si en una fila hay varias prendas (dos chaquetas, tres pantalones…) se ponen una al lado de otra y encogen lo justo para caber */
+/* colocación en % del escenario (3:4). Con una sola prenda de cada tipo se monta el look «de revista»: cada una en su sitio
+   [x, y, ancho máx, alto máx, capa, giro] y, si hay chaqueta y parte de arriba, la chaqueta se abre a un lado.
+   Con varias del mismo tipo (dos chaquetas, tres pantalones…) se ponen en fila, solapadas lo justo para que quepan grandes. */
 const FILAS = { cabeza: [7.5, 11, 26, 6], arriba: [30, 36, 62, 4], abajo: [63, 43, 46, 3], pies: [90.5, 13, 40, 5] };
 function colocar(pz) {
-  const G = {}, fila = { cabeza: [], arriba: [], abajo: [], pies: [], extra: [] };
-  pzLista(pz).forEach(p => fila[p.s === 'abrigo' ? 'arriba' : fila[p.s] ? p.s : 'extra'].push(p));
+  const G = {}, l = pzLista(pz), por = {}; l.forEach(p => { (por[p.s] || (por[p.s] = [])).push(p); });
   const med = p => { const m = PX[art(p.a).foto], b = m ? m.b : [.05, .05, .9, .9]; return { b, op: m && m.o, ar: b[2] * (m ? m.q : .75) / b[3] * (4 / 3) }; };
   const pon = (p, m, x, y, w, h, z, r, n) => { const k = p.k || 1, c = p.z || z; G[p.a] = { x: x + (p.dx || 0), y: y + (p.dy || 0), w: w * k, h: h * k, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op }; };
-  const ne = fila.extra.length, cx = ne ? 39 : 50, an = ne ? 72 : 92;      // los complementos van en una columna a la derecha
+  if (Object.keys(por).every(s => por[s].length === 1)) {
+    const dos = por.abrigo && por.arriba;
+    const B = { cabeza: [dos ? 61 : 50, 7.5, 26, 11, 6, 0], abrigo: dos ? [28, 31.5, 46, 37, 2, -7] : [50, 30, 66, 38, 4, 0], arriba: dos ? [61, 30, 52, 35, 4, 0] : [50, 30, 62, 36, 4, 0], abajo: [dos ? 56 : 50, 63, 46, 43, 3, 0], pies: [dos ? 56 : 50, 90.5, 40, 13, 5, 0], extra: dos ? [20, 72, 24, 22, 5, -6] : [86, 64, 24, 22, 5, 7] };
+    l.forEach(p => { const m = med(p), b = B[p.s] || B.extra, h = Math.min(b[3], b[2] / m.ar); pon(p, m, b[0], b[1], h * m.ar, h, b[4], b[5], 0); });
+    return G;
+  }
+  const fila = { cabeza: por.cabeza || [], arriba: (por.abrigo || []).concat(por.arriba || []), abajo: por.abajo || [], pies: por.pies || [] }, ex = por.extra || [];
+  const ne = ex.length, cx = ne ? 39 : 50, an = ne ? 72 : 92;      // los complementos van en una columna a la derecha
   Object.keys(FILAS).forEach(f => {
-    const F = FILAS[f], it = fila[f].map(p => { const m = med(p), h = Math.min(F[1], F[2] / m.ar); return { p, m, h, w: h * m.ar }; });
-    if (!it.length) return;
-    const sep = 2, tot = it.reduce((s, i) => s + i.w, 0) + sep * (it.length - 1), e = Math.min(1, an / tot);
-    let x = cx - tot * e / 2;
-    it.forEach((i, n) => { pon(i.p, i.m, x + i.w * e / 2, F[0], i.w * e, i.h * e, F[3], 0, n); x += (i.w + sep) * e; });
+    const F = FILAS[f], it = fila[f].map(p => { const m = med(p), h = Math.min(F[1], F[2] / m.ar); return { p, m, h, w: h * m.ar }; }), n = it.length;
+    if (!n) return;
+    const suma = it.reduce((t, i) => t + i.w, 0), sep = n > 1 ? Math.max(-.3 * suma / n, Math.min(2, (an - suma) / (n - 1))) : 0;      // primero se solapan; solo si aun así no caben, encogen
+    const e = Math.min(1, an / (suma + sep * (n - 1)));
+    let x = cx - (suma + sep * (n - 1)) * e / 2;
+    it.forEach((i, k) => { pon(i.p, i.m, x + i.w * e / 2, F[0] + (sep < 0 ? (k % 2 ? 1.2 : -1.2) : 0), i.w * e, i.h * e, F[3], sep < 0 ? (k - (n - 1) / 2) * 3 : 0, k); x += (i.w + sep) * e; });
   });
   const hm = ne ? Math.min(22, 76 / ne - 2) : 0;
-  fila.extra.forEach((p, i) => { const m = med(p), h = Math.min(hm, 22 / m.ar); pon(p, m, 87, 55 + (i - (ne - 1) / 2) * (hm + 2), h * m.ar, h, 5, ne === 1 ? 7 : 0, i); });
+  ex.forEach((p, i) => { const m = med(p), h = Math.min(hm, 22 / m.ar); pon(p, m, 87, 55 + (i - (ne - 1) / 2) * (hm + 2), h * m.ar, h, 5, ne === 1 ? 7 : 0, i); });
   return G;
 }
 function escHtml(pz, vivo) {
