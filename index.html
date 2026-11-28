@@ -212,6 +212,14 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .th2.on{border-color:var(--a);box-shadow:0 0 0 2px rgba(217,182,111,.35),0 8px 20px rgba(0,0,0,.5)}.th2.lent img{filter:grayscale(.85) brightness(.55)}
 .th2 small{position:absolute;left:0;right:0;bottom:0;font-size:9px;letter-spacing:.8px;text-transform:uppercase;padding:2px 2px 5px;text-align:center;color:var(--a2);line-height:1.15}
 .th2.no{display:grid;place-items:center;border-style:dashed;background:rgba(217,182,111,.03)}.th2.no .ic{width:24px;height:24px;margin-bottom:16px}.th2.no small{color:var(--mut)}
+.acc{display:flex;flex-direction:column;gap:6px;overflow-y:auto;height:33dvh;scrollbar-width:thin;scrollbar-color:var(--bd2) transparent}
+.ac{flex:none;border:1px solid var(--bd);border-radius:14px;background:rgba(255,255,255,.02);transition:border-color .2s}.ac.ab{border-color:var(--bd2);background:rgba(217,182,111,.04)}
+.ach{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;padding:10px 12px;color:var(--tx);font-size:14.5px;text-align:left}
+.ach span{filter:grayscale(1) sepia(.9) saturate(1.6);font-size:17px}.ach b{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ach em{font-style:normal;font-size:11.5px;font-weight:700;min-width:20px;height:20px;border-radius:10px;background:var(--ga);color:#17120a;display:grid;place-items:center;padding:0 6px}
+.ach small{color:var(--mut);font-size:12px}.ach .ic{color:var(--mut);width:16px;height:16px;transform:rotate(-90deg);transition:transform .25s}.ac.ab .ach .ic{transform:rotate(90deg)}
+.ac .strip{padding:0 10px 8px;min-height:0;animation:rise .3s both}
+.th2.on::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--ga);color:#17120a;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .pbact{display:grid;grid-template-columns:1.4fr 1fr 1.15fr;gap:6px}.pbact .btn{padding:11px 4px;font-size:13px;gap:6px;white-space:nowrap;letter-spacing:0}
 @media(max-width:899px){.nav button{min-width:60px;padding:9px 5px;font-size:10px;letter-spacing:.4px;white-space:nowrap}.nav .dot{right:9px}}
 @media(max-width:560px){.crea{grid-template-columns:1fr auto;padding:16px}.crea p{font-size:13px}}
@@ -220,7 +228,7 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
   .pbh{padding:18px 34px 10px}.pbh h2{font-size:34px}
   .pbm{flex-direction:row;gap:30px;padding:0 34px 30px;max-width:1240px;width:100%;margin:0 auto}
   .pbp{width:430px;flex:none;justify-content:center;gap:12px}
-  .strip{flex-wrap:wrap;overflow-y:auto;max-height:44vh;align-content:flex-start}.th2{width:84px;height:112px}
+  .acc{height:auto;max-height:58vh}.ac .strip{flex-wrap:wrap}.th2{width:84px;height:112px}
 }
 .pc .pv{position:absolute;left:8px;top:8px;z-index:2;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--ga);color:#17120a;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .cat .stk .pc .pv,.it .th .pc .pv,.fan .pc .pv{display:none}
@@ -572,7 +580,8 @@ const art = id => S.d.arts.find(a => a.id === id);
 const prestamoDe = id => S.d.prestamos.find(p => p.art === id && !p.devuelto);
 const activos = () => S.d.prestamos.filter(p => !p.devuelto && art(p.art)).sort((a, b) => a.desde < b.desde ? -1 : 1);
 const nomArt = a => a.nombre || (cat(a.cat) || {}).nombre || 'Prenda';
-const fotoUrl = (id, w = 500) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w;
+// por debajo de 500 px Google devuelve la foto sin transparencia (con fondo negro)
+const fotoUrl = (id, w = 500) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + Math.max(500, w);
 function fotoErr(i) { if (i.dataset.f) return; i.dataset.f = 1; const id = (i.src.match(/\/d\/([^=]+)/) || [])[1]; if (id) i.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w600'; }
 function pc(a, o = {}) {
   const p = prestamoDe(a.id);
@@ -761,9 +770,10 @@ const HUECOS = [
 ];
 const huecoDeCat = c => { const n = norm(c && c.nombre); return (['pies', 'abrigo', 'abajo', 'arriba', 'cabeza'].map(s => HUECOS.find(H => H[0] === s)).find(H => H[3].test(n)) || HUECOS[5])[0]; };
 const outs = () => S.d.outfits || (S.d.outfits = []);
-const pzNueva = id => ({ a: id, dx: 0, dy: 0, k: 1, z: 0 });
-const pzMapa = arr => { const m = {}; (arr || []).forEach(p => { if (art(p.a) && HUECOS.some(H => H[0] === p.s)) m[p.s] = { a: p.a, dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, k: Number(p.k) || 1, z: Number(p.z) || 0 }; }); return m; };
-const pzLista = pz => HUECOS.filter(H => pz[H[0]] && art(pz[H[0]].a)).map(H => Object.assign({ s: H[0] }, pz[H[0]]));
+// un look es una lista de piezas, tantas como se quiera; el sitio de cada una (s) sale de su categoría
+const pzNueva = id => ({ s: huecoDeCat(cat(art(id).cat)), a: id, dx: 0, dy: 0, k: 1, z: 0 });
+const pzMapa = arr => { const v = {}; return (arr || []).filter(p => p && art(p.a) && !v[p.a] && (v[p.a] = 1)).map(p => Object.assign(pzNueva(p.a), { dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, k: Number(p.k) || 1, z: Number(p.z) || 0 })); };
+const pzLista = pz => (pz || []).filter(p => art(p.a) && art(p.a).foto);
 
 /* medidas de cada foto (contorno real de la prenda y sus colores): se calculan una vez y se guardan en el móvil */
 let PX = {}; try { PX = JSON.parse(localStorage.getItem('arm_px') || '{}') || {}; } catch (e) {}
@@ -807,21 +817,31 @@ async function mideVarias(as, cada) {
   await Promise.all([uno(), uno(), uno()]); return n;
 }
 
-/* colocación: cada hueco tiene su sitio [x, y, ancho máx, alto máx, capa, giro] en % del escenario (3:4) */
-function basePz(s, pz) {
-  const dos = pz.abrigo && pz.arriba;      // chaqueta y parte de arriba a la vez: la chaqueta se abre a un lado
-  return ({ cabeza: [dos ? 61 : 50, 7.5, 26, 11, 6, 0], abrigo: dos ? [28, 31.5, 46, 37, 2, -7] : [50, 30, 66, 38, 4, 0], arriba: dos ? [61, 30, 52, 35, 4, 0] : [50, 30, 62, 36, 4, 0], abajo: [dos ? 56 : 50, 63, 46, 43, 3, 0], pies: [dos ? 56 : 50, 90.5, 40, 13, 5, 0], extra: dos ? [20, 72, 24, 22, 5, -6] : [86, 64, 24, 22, 5, 7] })[s];
-}
-function geoPz(s, p, pz) {
-  const a = art(p.a), m = PX[a.foto], b = m ? m.b : [.05, .05, .9, .9], q = m ? m.q : .75, B = basePz(s, pz);
-  const ar = b[2] * q / b[3] * (4 / 3), h = Math.min(B[3], B[2] / ar) * (p.k || 1), w = h * ar;
-  return { x: B[0] + (p.dx || 0), y: B[1] + (p.dy || 0), w, h, z: p.z || B[4], r: B[5], b, a, op: m && m.o };
+/* colocación: el look se monta por filas [y, alto máx, ancho máx por pieza, capa] en % del escenario (3:4);
+   si en una fila hay varias prendas (dos chaquetas, tres pantalones…) se ponen una al lado de otra y encogen lo justo para caber */
+const FILAS = { cabeza: [7.5, 11, 26, 6], arriba: [30, 36, 62, 4], abajo: [63, 43, 46, 3], pies: [90.5, 13, 40, 5] };
+function colocar(pz) {
+  const G = {}, fila = { cabeza: [], arriba: [], abajo: [], pies: [], extra: [] };
+  pzLista(pz).forEach(p => fila[p.s === 'abrigo' ? 'arriba' : fila[p.s] ? p.s : 'extra'].push(p));
+  const med = p => { const m = PX[art(p.a).foto], b = m ? m.b : [.05, .05, .9, .9]; return { b, op: m && m.o, ar: b[2] * (m ? m.q : .75) / b[3] * (4 / 3) }; };
+  const pon = (p, m, x, y, w, h, z, r, n) => { const k = p.k || 1, c = p.z || z; G[p.a] = { x: x + (p.dx || 0), y: y + (p.dy || 0), w: w * k, h: h * k, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op }; };
+  const ne = fila.extra.length, cx = ne ? 39 : 50, an = ne ? 72 : 92;      // los complementos van en una columna a la derecha
+  Object.keys(FILAS).forEach(f => {
+    const F = FILAS[f], it = fila[f].map(p => { const m = med(p), h = Math.min(F[1], F[2] / m.ar); return { p, m, h, w: h * m.ar }; });
+    if (!it.length) return;
+    const sep = 2, tot = it.reduce((s, i) => s + i.w, 0) + sep * (it.length - 1), e = Math.min(1, an / tot);
+    let x = cx - tot * e / 2;
+    it.forEach((i, n) => { pon(i.p, i.m, x + i.w * e / 2, F[0], i.w * e, i.h * e, F[3], 0, n); x += (i.w + sep) * e; });
+  });
+  const hm = ne ? Math.min(22, 76 / ne - 2) : 0;
+  fila.extra.forEach((p, i) => { const m = med(p), h = Math.min(hm, 22 / m.ar); pon(p, m, 87, 55 + (i - (ne - 1) / 2) * (hm + 2), h * m.ar, h, 5, ne === 1 ? 7 : 0, i); });
+  return G;
 }
 function escHtml(pz, vivo) {
-  return HUECOS.map(H => {
-    const s = H[0], p = pz[s]; if (!p || !art(p.a) || !art(p.a).foto) return '';
-    const g = geoPz(s, p, pz), f = n => n.toFixed(2);
-    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}" data-s="${s}" style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.z + 1};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(g.a.foto, vivo ? 700 : 300)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%"></div>`;
+  const G = colocar(pz), f = n => n.toFixed(2);
+  return pzLista(pz).map(p => {
+    const g = G[p.a];
+    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}" data-a="${esc(p.a)}" style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(g.a.foto, vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%"></div>`;
   }).join('');
 }
 
@@ -851,15 +871,15 @@ function armHtml(pz) {
 // un look al azar con lo que hay en casa; entre varios intentos se queda con el que mejor combina
 function lookAzar(distintoDe) {
   const pool = {}; HUECOS.forEach(H => { pool[H[0]] = S.d.arts.filter(a => a.foto && !prestamoDe(a.id) && huecoDeCat(cat(a.cat)) === H[0]); });
-  const rnd = l => l[Math.floor(Math.random() * l.length)], firma = pz => pzLista(pz).map(p => p.a).join();
+  const rnd = l => l[Math.floor(Math.random() * l.length)], firma = pz => pzLista(pz).map(p => p.a).sort().join();
   let mejor = null;
   for (let i = 0; i < 16; i++) {
-    const pz = {};
-    ['arriba', 'abajo', 'pies'].forEach(s => { if (pool[s].length) pz[s] = pzNueva(rnd(pool[s]).id); });
-    if (pool.abrigo.length && (!pz.arriba || Math.random() < .45)) pz.abrigo = pzNueva(rnd(pool.abrigo).id);
-    if (pool.cabeza.length && Math.random() < .3) pz.cabeza = pzNueva(rnd(pool.cabeza).id);
-    if (pool.extra.length && Math.random() < .4) pz.extra = pzNueva(rnd(pool.extra).id);
-    if (pzLista(pz).length < 2 || (distintoDe && firma(pz) === firma(distintoDe))) continue;
+    const pz = [], una = s => pz.push(pzNueva(rnd(pool[s]).id));
+    ['arriba', 'abajo', 'pies'].forEach(s => { if (pool[s].length) una(s); });
+    if (pool.abrigo.length && (!pool.arriba.length || Math.random() < .45)) una('abrigo');
+    if (pool.cabeza.length && Math.random() < .3) una('cabeza');
+    if (pool.extra.length && Math.random() < .4) una('extra');
+    if (pz.length < 2 || (distintoDe && firma(pz) === firma(distintoDe))) continue;
     const n = armonia(pz).n + Math.random() * 8;
     if (!mejor || n > mejor.n) mejor = { pz, n };
   }
@@ -875,7 +895,7 @@ function vOutfits() {
     <div class="crea rise" style="--i:1;margin-top:16px"><div><h2>El <i class="gt">probador</i></h2><p>Junta unos zapatos, un pantalón, una sudadera… y mira cómo quedan y si combinan antes de sacarlos del armario.</p><button class="btn" onclick="probador()">${ic('look')} Crear mi outfit</button></div>
       ${sug ? `<div class="esc mini" onclick="probador('', '', S.sug)" title="Probármelo">${escHtml(sug)}<em>Idea de hoy</em></div>` : ''}</div>
     ${os.length ? `<div class="sec">Guardados · ${os.length}</div><div class="looks">${os.map((o, i) => { const l = pzLista(pzMapa(o.piezas)), fuera = l.filter(p => prestamoDe(p.a)).length;
-      return `<button class="lk rise" style="--i:${Math.min(i, 8) + 2}" onclick="probador('${esc(o.id)}')"><div class="esc">${escHtml(pzMapa(o.piezas))}</div><b>${esc(o.nombre)}</b><small>${l.length} prenda${l.length === 1 ? '' : 's'}${fuera ? ` · <u>${fuera} prestada${fuera === 1 ? '' : 's'}</u>` : ''}</small></button>`; }).join('')}</div>`
+      return `<button class="lk rise" style="--i:${Math.min(i, 8) + 2}" onclick="probador('${esc(o.id)}')"><div class="esc">${escHtml(l)}</div><b>${esc(o.nombre)}</b><small>${l.length} prenda${l.length === 1 ? '' : 's'}${fuera ? ` · <u>${fuera} prestada${fuera === 1 ? '' : 's'}</u>` : ''}</small></button>`; }).join('')}</div>`
       : `<div class="empty">${ic('look')}${hay ? 'Todavía no has guardado ningún outfit.<br>Crea el primero en el probador.' : 'Tu armario está vacío.<br>Añade primero tus prendas y vuelve para combinarlas.'}</div>`}`;
 }
 function outfitsMide() {     // al medir las fotos, las miniaturas quedan mejor colocadas
@@ -883,25 +903,26 @@ function outfitsMide() {     // al medir las fotos, las miniaturas quedan mejor 
   mideVarias(Object.keys(ids).map(art)).then(n => { if (n && S.tab === 'outfits' && !P && !$('#modal')) render(); });
 }
 
-/* el probador */
+/* el probador: a la izquierda el escenario; a la derecha, las categorías plegadas para marcar y desmarcar prendas */
 let P = null, pbZ = 10;
+const pbDe = id => P.pz.find(p => p.a === id);
 function probador(id, artPre, pzPre) {
   if (!S.d.arts.some(a => a.foto)) return toast('Añade primero alguna prenda a tu armario', 'bad');
   const o = id && outs().find(x => x.id === id);
   closeModal(); pbFuera();
-  P = { id: o ? o.id : '', nombre: o ? o.nombre : '', pz: o ? pzMapa(o.piezas) : pzPre ? pzMapa(pzLista(pzPre)) : {}, hueco: 'arriba', sel: '', todo: false, sucio: !!pzPre, mv: null };
-  if (artPre && art(artPre)) { const s = huecoDeCat(cat(art(artPre).cat)); P.pz[s] = pzNueva(artPre); P.hueco = s; P.sucio = true; }
+  P = { id: o ? o.id : '', nombre: o ? o.nombre : '', pz: pzMapa(o ? o.piezas : pzPre || []), abre: {}, sel: '', sucio: !!pzPre, mv: null };
+  if (artPre && art(artPre)) { if (!pbDe(artPre)) P.pz.push(pzNueva(artPre)); P.abre[art(artPre).cat] = 1; P.sucio = true; }
   const el = document.createElement('div'); el.id = 'prob';
   el.innerHTML = `<div class="pbh"><button class="ib" onclick="pbCierra()" title="Volver">${ic('atras')}</button><h2>${o ? esc(o.nombre) : 'El <i class="gt">probador</i>'}</h2>${o ? `<button class="ib" onclick="pbBorra()" title="Borrar este outfit">${ic('papelera')}</button>` : ''}</div>
     <div class="pbm"><div class="pbs"><div class="esc" id="pbesc"><div class="luz"></div><div id="pbpz"></div></div><div class="pbtool" id="pbtool" hidden><button class="ib" onclick="pbTam(1/1.08)" title="Más pequeña">−</button><button class="ib" onclick="pbTam(1.08)" title="Más grande">+</button><button class="ib" onclick="pbFrente()" title="Traer al frente">${ic('frente')}</button><button class="ib" onclick="pbReset()" title="Recolocar">${ic('centro')}</button><button class="ib" onclick="pbQuita()" title="Quitar">${ic('papelera')}</button></div></div>
-    <div class="pbp"><div class="arm" id="pbarm"></div><div class="pills" id="pbpills"></div><div class="strip" id="pbstrip"></div>
+    <div class="pbp"><div class="arm" id="pbarm"></div><div class="acc" id="pbacc"></div>
       <div class="pbact"><button class="btn ghost" onclick="pbSorpresa()">${ic('dado')} Sorpréndeme</button><button class="btn ghost" onclick="act(this,pbImagen)">${ic('foto')} Imagen</button><button class="btn" onclick="pbGuardar()">${ic('ok')} Guardar</button></div></div></div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   const e = $('#pbesc');
   e.addEventListener('pointerdown', pbDown); e.addEventListener('pointermove', pbMove); e.addEventListener('pointerup', pbUp); e.addEventListener('pointercancel', pbUp);
   e.addEventListener('pointerleave', () => { e.style.setProperty('--px', 0); e.style.setProperty('--py', 0); });
   pbEsc('in'); pbTray(); pbArm();
-  mideVarias(S.d.arts, a => { if (!P) return; if (pzLista(P.pz).some(p => p.a === a.id) && !P.mv) pbEsc(); pbArm(); });
+  mideVarias(S.d.arts, a => { if (!P) return; if (pbDe(a.id) && !P.mv) pbEsc(); pbArm(); });
 }
 function pbFuera() { const el = $('#prob'); if (el) el.remove(); P = null; document.body.style.overflow = ''; }
 function pbCierra() {
@@ -910,26 +931,29 @@ function pbCierra() {
 }
 function pbEsc(anim, solo) {
   const c = $('#pbpz'); if (!c) return;
-  c.innerHTML = escHtml(P.pz, true) || `<div class="pbvac"><div>${ic('percha')}Elige tus prendas y mira<br>cómo quedan juntas</div></div>`;
-  let i = 0; $$('#pbpz .pz').forEach(z => { if (z.dataset.s === P.sel) z.classList.add('sel'); if (anim && (!solo || solo === z.dataset.s)) { z.classList.add(anim); z.style.setProperty('--i', i++); } });
-  if (P.sel && !P.pz[P.sel]) P.sel = '';
+  if (P.sel && !pbDe(P.sel)) P.sel = '';
+  c.innerHTML = escHtml(P.pz, true) || `<div class="pbvac"><div>${ic('percha')}Abre una categoría y marca<br>las prendas que quieras ver juntas</div></div>`;
+  let i = 0; $$('#pbpz .pz').forEach(z => { if (z.dataset.a === P.sel) z.classList.add('sel'); if (anim && (!solo || solo === z.dataset.a)) { z.classList.add(anim); z.style.setProperty('--i', i++); } });
   $('#pbtool').hidden = !P.sel;
 }
 function pbArm() { const el = $('#pbarm'); if (el) el.innerHTML = armHtml(P.pz); }
+// todas las categorías del armario, plegadas: se despliega la que se quiera y cada prenda se pone o se quita con su ✓
 function pbTray() {
-  $('#pbpills').innerHTML = HUECOS.map(H => `<button class="pill ${P.hueco === H[0] ? 'on' : ''} ${P.pz[H[0]] ? 'ok' : ''}" onclick="pbHueco('${H[0]}')"><span>${H[2]}</span>${H[1]}</button>`).join('');
-  const s = P.hueco, H = HUECOS.find(x => x[0] === s), cur = P.pz[s], as = S.d.arts.filter(a => a.foto && (P.todo || huecoDeCat(cat(a.cat)) === s)).reverse();
-  $('#pbstrip').innerHTML = (cur ? `<button class="th2 no" onclick="pbPon('')">${ic('error')}<small>Quitar</small></button>` : '')
-    + as.map(a => { const l = prestamoDe(a.id); return `<button class="th2 ${cur && cur.a === a.id ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbPon('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 200)}" onerror="fotoErr(this)">${l ? '<small>Prestado</small>' : ''}</button>`; }).join('')
-    + `<button class="th2 no" onclick="pbTodo()">${ic(P.todo ? 'atras' : 'percha')}<small>${P.todo ? 'Solo ' + H[1].toLowerCase() : as.length ? 'Todo el armario' : 'Nada aquí: ver todo'}</small></button>`;
+  const el = $('#pbacc'), sc = {}; $$('#pbacc .strip').forEach(s => { sc[s.dataset.c] = s.scrollLeft; });
+  const cs = S.d.cats.filter(c => S.d.arts.some(a => a.cat === c.id && a.foto));
+  el.innerHTML = cs.map(c => {
+    const as = S.d.arts.filter(a => a.cat === c.id && a.foto).reverse(), n = as.filter(a => pbDe(a.id)).length, ab = P.abre[c.id];
+    return `<div class="ac ${ab ? 'ab' : ''}"><button class="ach" onclick="pbAbre('${esc(c.id)}')"><span>${esc(c.icono || '✨')}</span><b>${esc(c.nombre)}</b>${n ? `<em>${n}</em>` : ''}<small>${as.length}</small>${ic('atras')}</button>${ab ? `<div class="strip" data-c="${esc(c.id)}">${as.map(a => { const l = prestamoDe(a.id); return `<button class="th2 ${pbDe(a.id) ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbTog('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onerror="fotoErr(this)">${l ? '<small>Prestado</small>' : ''}</button>`; }).join('')}</div>` : ''}</div>`;
+  }).join('');
+  $$('#pbacc .strip').forEach(s => { if (sc[s.dataset.c]) s.scrollLeft = sc[s.dataset.c]; });
 }
-function pbHueco(s) { P.hueco = s; P.todo = false; pbTray(); $('#pbstrip').scrollLeft = 0; }
-function pbTodo() { P.todo = !P.todo; pbTray(); }
-function pbPon(id) {
-  const s = P.hueco;
-  if (!id) delete P.pz[s]; else if (P.pz[s] && P.pz[s].a === id) return; else P.pz[s] = pzNueva(id);
-  P.sucio = true; P.sel = ''; pbEsc(id ? 'in' : '', s); pbTray(); pbArm();
-  if (id && !PX[art(id).foto]) mide(art(id)).then(() => { if (P && P.pz[s] && P.pz[s].a === id) { pbEsc(); pbArm(); } }).catch(() => {});
+function pbAbre(id) { P.abre[id] = !P.abre[id]; pbTray(); }
+function pbTog(id) {
+  const i = P.pz.findIndex(p => p.a === id);
+  if (i >= 0) P.pz.splice(i, 1);
+  else { if (P.pz.length >= 30) return toast('Ya hay muchas prendas: quita alguna antes', 'bad'); P.pz.push(pzNueva(id)); }
+  P.sucio = true; P.sel = ''; pbEsc(i < 0 ? 'in' : '', id); pbTray(); pbArm();
+  if (i < 0 && !PX[art(id).foto]) mide(art(id)).then(() => { if (P && pbDe(id)) { pbEsc(); pbArm(); } }).catch(() => {});
 }
 function pbSorpresa() {
   const pz = lookAzar(P.pz); if (!pz) return toast('Añade más prendas a tu armario para que pueda sorprenderte');
@@ -939,8 +963,8 @@ function pbSorpresa() {
 function pbDown(e) {
   const z = e.target.closest('.pz');
   if (!z) { if (P.sel) { P.sel = ''; pbEsc(); } return; }
-  const r = $('#pbesc').getBoundingClientRect(), p = P.pz[z.dataset.s];
-  P.mv = { s: z.dataset.s, el: z, x: e.clientX, y: e.clientY, dx: p.dx, dy: p.dy, w: r.width, h: r.height, l: parseFloat(z.style.left), t: parseFloat(z.style.top), ok: false };
+  const r = $('#pbesc').getBoundingClientRect(), p = pbDe(z.dataset.a);
+  P.mv = { a: z.dataset.a, el: z, x: e.clientX, y: e.clientY, dx: p.dx, dy: p.dy, w: r.width, h: r.height, l: parseFloat(z.style.left), t: parseFloat(z.style.top), ok: false };
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
 }
 function pbMove(e) {
@@ -949,19 +973,19 @@ function pbMove(e) {
   const ax = e.clientX - m.x, ay = e.clientY - m.y;
   if (!m.ok && Math.hypot(ax, ay) < 5) return;
   m.ok = true; m.el.classList.add('mv');
-  const p = P.pz[m.s], cl = v => Math.max(-90, Math.min(90, v));
+  const p = pbDe(m.a), cl = v => Math.max(-90, Math.min(90, v));
   p.dx = cl(m.dx + ax / m.w * 100); p.dy = cl(m.dy + ay / m.h * 100);
   m.el.style.left = (m.l + p.dx - m.dx) + '%'; m.el.style.top = (m.t + p.dy - m.dy) + '%';
 }
 function pbUp() {
   const m = P && P.mv; if (!m) return; P.mv = null; m.el.classList.remove('mv');
-  if (m.ok) P.sucio = true; else { P.sel = P.sel === m.s ? '' : m.s; if (P.sel) { P.hueco = m.s; P.todo = false; pbTray(); } }
+  if (m.ok) P.sucio = true; else P.sel = P.sel === m.a ? '' : m.a;
   pbEsc();
 }
-function pbTam(f) { const p = P.pz[P.sel]; if (!p) return; p.k = Math.max(.4, Math.min(2.5, p.k * f)); P.sucio = true; pbEsc(); }
-function pbFrente() { const p = P.pz[P.sel]; if (!p) return; p.z = ++pbZ; P.sucio = true; pbEsc(); }
-function pbReset() { const p = P.pz[P.sel]; if (!p) return; Object.assign(p, pzNueva(p.a)); P.sucio = true; pbEsc('in', P.sel); }
-function pbQuita() { if (!P.sel) return; P.hueco = P.sel; pbPon(''); }
+function pbTam(f) { const p = pbDe(P.sel); if (!p) return; p.k = Math.max(.4, Math.min(2.5, p.k * f)); P.sucio = true; pbEsc(); }
+function pbFrente() { const p = pbDe(P.sel); if (!p) return; p.z = ++pbZ; P.sucio = true; pbEsc(); }
+function pbReset() { const p = pbDe(P.sel); if (!p) return; Object.assign(p, pzNueva(p.a)); P.sucio = true; pbEsc('in', P.sel); }
+function pbQuita() { if (P.sel) pbTog(P.sel); }
 function pbGuardar() {
   const l = pzLista(P.pz); if (!l.length) return toast('Elige al menos una prenda', 'bad');
   modal(`<h3>${P.id ? 'Guardar outfit' : 'Ponle nombre a tu outfit'}</h3><label>Nombre</label><input id="on" maxlength="40" value="${esc(P.nombre)}" placeholder="Cena del sábado, oficina, finde…">
@@ -984,7 +1008,8 @@ async function lookBlob(pz, nombre) {
   try { await Promise.all([document.fonts.load('600 60px "Cormorant Garamond"'), document.fonts.load('500 22px Jost')]); } catch (e) {}
   let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1f1b15'); g.addColorStop(1, '#0b0a09'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   g = x.createRadialGradient(W / 2, -60, 0, W / 2, -60, 900); g.addColorStop(0, 'rgba(243,220,166,.3)'); g.addColorStop(1, 'rgba(243,220,166,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  l.map((p, i) => ({ g: geoPz(p.s, p, pz), im: ims[i] })).sort((a, b) => a.g.z - b.g.z).forEach(({ g, im }) => {
+  const G = colocar(pz);
+  l.map((p, i) => ({ g: G[p.a], im: ims[i] })).sort((a, b) => a.g.zi - b.g.zi).forEach(({ g, im }) => {
     const w = g.w / 100 * W, h = g.h / 100 * HE, nw = im.naturalWidth, nh = im.naturalHeight;
     x.save(); x.translate(g.x / 100 * W, g.y / 100 * HE); x.rotate(g.r * Math.PI / 180); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 36; x.shadowOffsetY = 22;
     x.drawImage(im, g.b[0] * nw, g.b[1] * nh, g.b[2] * nw, g.b[3] * nh, -w / 2, -h / 2, w, h); x.restore();
