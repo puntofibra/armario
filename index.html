@@ -1578,9 +1578,9 @@ function pbBorra() {
 }
 /* el look en una imagen, para guardarla o enviarla */
 async function lookBlob(pz, nombre) {
-  const l = pzLista(pz), W = 1080, HE = 1440, H = HE + 170, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const l = pzLista(pz), W = 1080, HE = 1440, H = HE + 300, c = document.createElement('canvas');      // debajo del look: su nombre y la invitación a crear tu propio armario c.width = W; c.height = H; const x = c.getContext('2d');
   const ims = await Promise.all(l.map(p => imgPix(art(p.a), fotoCara(art(p.a), p.c)))); await mideVarias(l.map(p => art(p.a)));
-  try { await Promise.all([document.fonts.load('600 60px "Cormorant Garamond"'), document.fonts.load('500 22px Jost')]); } catch (e) {}
+  try { await Promise.all([document.fonts.load('600 60px "Cormorant Garamond"'), document.fonts.load('italic 500 38px "Cormorant Garamond"'), document.fonts.load('500 22px Jost'), document.fonts.load('600 30px Jost')]); } catch (e) {}
   let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1f1b15'); g.addColorStop(1, '#0b0a09'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   g = x.createRadialGradient(W / 2, -60, 0, W / 2, -60, 900); g.addColorStop(0, 'rgba(243,220,166,.3)'); g.addColorStop(1, 'rgba(243,220,166,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const G = colocar(pz);
@@ -1596,8 +1596,16 @@ async function lookBlob(pz, nombre) {
     if (cuelloAlto(g.m) && !esCorb(g.a)) { const m = g.m; y.save(); y.translate(m.x / 100 * W, m.y / 100 * HE); y.rotate(m.r * Math.PI / 180); y.clearRect(-W, -HE * 2, W * 2, HE * 2 + (PX[m.f].ca - .5) * m.h / 100 * HE); y.restore(); } x.drawImage(c2, 0, 0);
   });
   x.strokeStyle = 'rgba(217,182,111,.45)'; x.lineWidth = 2; x.strokeRect(24, 24, W - 48, H - 48);
-  x.textAlign = 'center'; x.fillStyle = '#f3dca6'; x.font = '600 60px "Cormorant Garamond", Georgia, serif'; x.fillText(nombre || 'Mi outfit', W / 2, H - 104, W - 120);
-  x.fillStyle = '#a39a88'; x.font = '500 22px Jost, sans-serif'; try { x.letterSpacing = '7px'; } catch (e) {} x.fillText('MI ARMARIO', W / 2, H - 58);
+  x.textAlign = 'center'; x.fillStyle = '#f3dca6'; x.font = '600 60px "Cormorant Garamond", Georgia, serif'; x.fillText(nombre || 'Mi outfit', W / 2, HE + 62, W - 120);
+  x.fillStyle = '#a39a88'; x.font = '500 20px Jost, sans-serif'; try { x.letterSpacing = '7px'; } catch (e) {} x.fillText('HECHO CON MI ARMARIO', W / 2, HE + 104);
+  // la invitación: quien vea la imagen sabe dónde hacerse el suyo
+  try { x.letterSpacing = '0px'; } catch (e) {}
+  x.strokeStyle = 'rgba(217,182,111,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(W / 2 - 150, HE + 128); x.lineTo(W / 2 + 150, HE + 128); x.stroke();
+  x.fillStyle = '#e9dcc0'; x.font = 'italic 500 38px "Cormorant Garamond", Georgia, serif'; x.fillText('¿Quieres tu propio armario virtual? Créalo en', W / 2, HE + 176, W - 140);
+  const url = SHARE_URL.replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/$/, ''); x.font = '600 30px Jost, sans-serif'; try { x.letterSpacing = '1px'; } catch (e) {}
+  const cw = Math.min(W - 160, x.measureText(url).width + 96), ch = 60, cx = (W - cw) / 2, cy = HE + 198, gp = x.createLinearGradient(0, cy, 0, cy + ch); gp.addColorStop(0, '#f3dca6'); gp.addColorStop(1, '#d1a95c');
+  x.beginPath(); x.moveTo(cx + ch / 2, cy); x.lineTo(cx + cw - ch / 2, cy); x.arc(cx + cw - ch / 2, cy + ch / 2, ch / 2, -Math.PI / 2, Math.PI / 2); x.lineTo(cx + ch / 2, cy + ch); x.arc(cx + ch / 2, cy + ch / 2, ch / 2, Math.PI / 2, Math.PI * 1.5); x.closePath(); x.fillStyle = gp; x.fill();
+  x.fillStyle = '#17120a'; x.textBaseline = 'middle'; x.fillText(url, W / 2, cy + ch / 2 + 2, cw - 50); x.textBaseline = 'alphabetic';
   return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('No se ha podido crear la imagen')), 'image/png'));
 }
 async function pbImagen() {
