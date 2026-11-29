@@ -915,12 +915,14 @@ const ES_COLLAR = /collar|cadena|cordon|colgante|gargantilla|choker|medalla|rosa
 const esCollar = a => { const t = tipoDe(a); return !!t && t[1] === 'joya' && ES_COLLAR.test(norm(((cat(a.cat) || {}).nombre || '') + ' ' + (a.nombre || ''))); };
 function colocar(pz) { const G = colocar0(pz), l = pzLista(pz);
   l.forEach(p => { const g = G[p.a]; if (!g || g.op || !esCollar(g.a)) return; let m = null;
-    l.forEach(q => { const h = G[q.a]; if (!h || q === p || h.r || (q.s !== 'arriba' && q.s !== 'abrigo')) return; if (Math.abs(g.x - h.x) < h.w / 2 && Math.abs(g.y - h.y) < h.h / 2 && (!m || h.zi > m.zi)) m = h; });
-    if (m) { g.m = m; g.r = 0; g.zi = Math.max(g.zi, m.zi + 1); } });
+    l.forEach(q => { const h = G[q.a]; if (!h || q === p || (q.s !== 'arriba' && q.s !== 'abrigo')) return; if (Math.abs(g.x - h.x) < h.w / 2 && Math.abs(g.y - h.y) < h.h / 2 && (!m || h.zi > m.zi)) m = h; });
+    if (m) { g.m = m; g.r = m.r; g.zi = Math.max(g.zi, m.zi + 1); } });
   return G; }
 // máscara del collar puesto, en % de su propia foto: [tamaño, posición]
 function mascDe(g) {
-  if (!g.m) return null; const m = g.m, eje = (c, t, i) => { const iL = g[c] - g[t] / 2 - g.b[i] / g.b[i + 2] * g[t], iW = g[t] / g.b[i + 2], fL = m[c] - m[t] / 2 - m.b[i] / m.b[i + 2] * m[t], fW = m[t] / m.b[i + 2], d = Math.abs(iW - fW) < .01 ? .01 : iW - fW; return [(fW / iW * 100).toFixed(2) + '%', ((fL - iL) / d * 100).toFixed(2) + '%']; };
+  if (!g.m) return null;
+  // la prenda puede estar algo girada (cuando hay varias en fila): el collar gira con ella y la máscara se calcula en su mismo giro
+  const t = g.m.r * Math.PI / 180, vx = (g.m.x - g.x) * 3, vy = (g.m.y - g.y) * 4, m = Object.assign({}, g.m, { x: g.x + (vx * Math.cos(t) + vy * Math.sin(t)) / 3, y: g.y + (vy * Math.cos(t) - vx * Math.sin(t)) / 4 }), eje = (c, t, i) => { const iL = g[c] - g[t] / 2 - g.b[i] / g.b[i + 2] * g[t], iW = g[t] / g.b[i + 2], fL = m[c] - m[t] / 2 - m.b[i] / m.b[i + 2] * m[t], fW = m[t] / m.b[i + 2], d = Math.abs(iW - fW) < .01 ? .01 : iW - fW; return [(fW / iW * 100).toFixed(2) + '%', ((fL - iL) / d * 100).toFixed(2) + '%']; };
   const X = eje('x', 'w', 0), Y = eje('y', 'h', 1); return [X[0] + ' ' + Y[0], X[1] + ' ' + Y[1]];
 }
 const mascCss = (g, w) => { const k = mascDe(g); if (!k) return ''; const u = `url(${fotoUrl(g.m.f, w)})`; return `;-webkit-mask:${u} ${k[1]}/${k[0]} no-repeat;mask:${u} ${k[1]}/${k[0]} no-repeat`; };
@@ -1246,7 +1248,7 @@ function pbMove(e) {
   p.dx = cl(m.dx + ax / m.w * 100); p.dy = cl(m.dy + ay / m.h * 100);
   m.el.style.left = (m.l + p.dx - m.dx) + '%'; m.el.style.top = (m.t + p.dy - m.dy) + '%';
   // mientras se arrastra, el collar se va recortando en vivo al pasar por encima de la prenda
-  const G = colocar(P.pz); $$('#pbpz .pz').forEach(z => { const g = G[z.dataset.a], i = z.querySelector('img'); if (!g || !i || !esCollar(g.a)) return; const c = mascCss(g, 700).split(';mask:')[1] || 'none'; i.style.webkitMask = c; i.style.mask = c; });
+  const G = colocar(P.pz); $$('#pbpz .pz').forEach(z => { const g = G[z.dataset.a], i = z.querySelector('img'); if (!g || !i || !esCollar(g.a)) return; const c = mascCss(g, 700).split(';mask:')[1] || 'none'; i.style.webkitMask = c; i.style.mask = c; z.style.setProperty('--r', g.r + 'deg'); });
 }
 function pbUp() {
   const m = P && P.mv; if (!m) return; P.mv = null; m.el.classList.remove('mv');
