@@ -262,6 +262,10 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .mas{position:relative;width:74px;height:74px;align-self:center;flex:none;border:1px dashed var(--a);border-radius:18px;background:rgba(217,182,111,.05);color:var(--a2);display:grid;place-items:center;text-align:center;cursor:pointer;transition:background .2s}.mas:hover{background:rgba(217,182,111,.12)}
 .mas input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;width:100%}.mas b{display:block;font-size:28px;font-weight:400;line-height:1}.mas small{display:block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin-top:4px;line-height:1.25}
 .genx{margin-top:14px;font-size:13px;color:var(--mut);line-height:1.5}.genx p{margin:0 0 8px}.genx b{color:var(--a2);font-weight:600}.genx i{color:var(--tx)}.genx ul{margin:0;padding-left:18px}.genx li{margin-bottom:5px}
+/* cabecera de la categoría: se queda fija arriba al bajar por las prendas, para poder volver atrás en cualquier momento */
+.cathd{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;margin:0 -16px 16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(rgba(11,10,9,.96),rgba(11,10,9,.86));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.cathd .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(24px,6vw,36px);line-height:1.1}.cathd small{display:block;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;font-size:11px}
+@media(min-width:900px){.cathd{margin:-34px -40px 20px;padding:14px 40px}}
 .compbar{display:flex;gap:8px;margin:0 0 16px}.compbar .btn{flex:1;white-space:nowrap;padding:8px 8px;font-size:13px;letter-spacing:0;max-width:240px}
 @media(min-width:900px){
   .auth{grid-template-columns:1.1fr .9fr;align-items:center;gap:60px;padding:40px}
@@ -667,8 +671,7 @@ function pintaInicio() {
 function abreCat(id) { S.cat = id; render(); scrollTo(0, 0); }
 function vCat() {
   const c = cat(S.cat), as = S.d.arts.filter(a => a.cat === c.id).slice().reverse();
-  return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px" class="rise"><button class="ib" onclick="go('inicio')" title="Volver">${ic('atras')}</button><h1 class="title" style="flex:1;margin:0">${esc(c.nombre)}</h1><button class="ib" onclick="catForm('${esc(c.id)}')" title="Editar categoría">${ic('lapiz')}</button></div>
-    <p class="mut rise" style="--i:1;margin:0 0 18px 52px;letter-spacing:1.5px;text-transform:uppercase;font-size:11.5px">${as.length} prenda${as.length === 1 ? '' : 's'}</p>
+  return `<div class="cathd"><button class="ib" onclick="go('inicio')" title="Volver">${ic('atras')}</button><div style="flex:1;min-width:0"><h1 class="title" style="margin:0">${esc(c.nombre)}</h1><small>${as.length} prenda${as.length === 1 ? '' : 's'}</small></div><button class="ib" onclick="catForm('${esc(c.id)}')" title="Editar categoría">${ic('lapiz')}</button></div>
     <div class="grid"><button class="pc add rise" onclick="artForm('', '${esc(c.id)}')"><div>${ic('mas')}<small>Añadir</small></div></button>${as.map(a => pc(a)).join('')}</div>`;
 }
 const EMOJIS = ['👟', '👞', '👠', '🥾', '👢', '🩴', '🧥', '🥼', '🧶', '👕', '👔', '👚', '🎽', '👖', '🩳', '🩲', '👗', '👘', '🧢', '🎩', '👒', '👜', '👛', '🎒', '⌚', '🕶️', '👓', '💍', '📿', '💎', '🧣', '🧤', '🧦', '👙', '🧴', '🥋', '⚽', '✨'];
