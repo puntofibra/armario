@@ -895,7 +895,7 @@ function armHtml(pz) {
    bañador con vaqueros ni tacones con chándal. Lo que no esté en la lista (o esté marcado «nunca») no se sugiere.
    El orden importa: va de lo más concreto a lo más general. */
 const PRENDAS = [
-  [/cordones de|cordoneras|plantilla|braguita|sosten|brasier|\bbras?\b|\bfajas?\b|liguero|picardias|camiseta interior|leotardo|batin|pelele|babucha|bolsa de aseo|neceser|maleta|pijama|camison|\bbatas?\b|albornoz|ropa interior|calzoncillo|\bboxers?\b|\bslips?\b|\bbragas?\b(?! de cuello)|\btangas?\b|sujetador|lenceria|\bmedias\b|pantys?\b|zapatillas? de casa|pantufla|disfraz|uniforme|\bepis?\b/, null],
+  [/cordones de|cordoneras|plantilla|\bfajas?\b|liguero|picardias|camiseta interior|leotardo|batin|pelele|babucha|bolsa de aseo|neceser|maleta|pijama|camison|\bbatas?\b|albornoz|lenceria|\bmedias\b|pantys?\b|zapatillas? de casa|pantufla|disfraz|uniforme|\bepis?\b/, null],
   [/banador|bikini|biquini|trikini|traje de bano|(short|bermuda|pantalon(es)?) de bano|neopreno/, 'abajo', 'p', 'V'],
   [/pareo|kaftan|caftan/, 'abrigo', 'p', 'V'],
   // abrigo y capas de fuera
@@ -921,7 +921,7 @@ const PRENDAS = [
   [/pantalon(es)? (de )?(chandal|deporte|deportivos?)|jogger|leggin|\bmallas?\b|ciclista|\bbuzos? de (deporte|chandal)/, 'abajo', 'du', 'IMV'],
   [/\bshorts?\b|bermuda|pantalon(es)? cortos?|pantaloneta|\bcalzonas?\b/, 'abajo', 'dup', 'V'],
   // parte de arriba
-  [/tirantes|\btops?\b|\bcrop\b|\bbodys?\b|bralette/, 'arriba', 'dup', 'V'],
+  [/tirantes|\btops?\b|\bcrop\b|\bbodys?\b/, 'arriba', 'dup', 'V'],
   [/manga larga|termica/, 'arriba', 'ua', 'IM'],
   [/manga corta/, 'arriba', 'uap', 'MV'],
   [/camiseta|t ?shirt|\btees?\b|remera|polera|franela/, 'arriba', 'duap', 'IMV'],
@@ -943,6 +943,9 @@ const PRENDAS = [
   [/bolso|\bbolsas?\b|bandolera|cartera|clutch|\btote\b|maletin|capazo|monedero|billetera|\bcesta\b|\bbolsito/, 'bolso', 'uaf', 'IMV'],
   // complementos: cada uno con su papel, así una idea puede llevar reloj y collar, pero nunca dos relojes
   [/maquillaje|llavero|funda|cargador|paraguas/, null],
+  // ropa interior: como mucho una pieza de abajo y un sujetador por idea (nunca bragas y calzoncillo a la vez)
+  [/sujetador|sosten|brasier|\bbras?\b|bralette/, 'sujetador', 'duaf', 'IMV'],
+  [/ropa interior|calzoncillo|\bboxers?\b|\bslips?\b|\bbragas?\b(?! de cuello)|braguita|\btangas?\b|culotte interior/, 'interior', 'duaf', 'IMV'],
   [/calcetin|\bcalcetas?\b|\bsocks?\b|pinkies|tobilleros/, 'calcetin', 'duaf', 'IMV'],
   [/perfume|colonia|fragancia|\beau de (toilette|parfum|cologne)\b|\bparfum\b|locion|after ?shave|body ?mist|desodorante/, 'perfume', 'duafp', 'IMV'],
   [/bufanda|braga de cuello|\bcuellos?\b/, 'cuello', 'uaf', 'I'],
@@ -950,12 +953,12 @@ const PRENDAS = [
   [/corbata|pajarita|corbatin/, 'cuello', 'f', 'IMV'],
   [/guante|manopla/, 'manos', 'uaf', 'I'],
   [/gafas|\blentes\b|anteojos/, 'ojos', 'duafp', 'IMV'],
-  [/reloj|smartwatch|\bwatch\b/, 'muneca', 'duaf', 'IMV'],
+  [/reloj|smartwatch|\bwatch\b/, 'muneca', 'duafp', 'IMV'],
   [/pulsera|brazalete|esclava|manilla/, 'pulsera', 'uafp', 'IMV'],
   [/tobillera/, 'tobillo', 'up', 'V'],
-  [/pendiente|\baros?\b|\baretes?\b|zarcillo|argolla|criollas|piercing/, 'oreja', 'uaf', 'IMV'],
-  [/anillo|sortija|alianza|\bsellos?\b|solitario/, 'dedo', 'uaf', 'IMV'],
-  [/collar|cadena|cordon|colgante|\bdijes?\b|rosario|gargantilla|choker|medalla|broche|\bpins?\b|gemelos|\bjoyas?\b|joyeria|bisuteria/, 'joya', 'uaf', 'IMV'],
+  [/pendiente|\baros?\b|\baretes?\b|zarcillo|argolla|criollas|piercing/, 'oreja', 'uafp', 'IMV'],
+  [/anillo|sortija|alianza|\bsellos?\b|solitario/, 'dedo', 'uafp', 'IMV'],
+  [/collar|cadena|cordon|colgante|\bdijes?\b|rosario|gargantilla|choker|medalla|broche|\bpins?\b|gemelos|\bjoyas?\b|joyeria|bisuteria/, 'joya', 'uafp', 'IMV'],
   [/cinturon|\bcintos?\b|\bfajin\b|\bcorreas?\b/, 'cintura', 'uaf', 'IMV'],
   [/diadema|coletero|\bpinzas?\b|turbante|\blazos?\b|horquilla|pasador|felpa/, 'pelo', 'uaf', 'IMV'],
   [/complemento|accesorio/, 'joya', 'uaf', 'IMV']
@@ -964,7 +967,7 @@ const PRENDAS = [
 // En julio no saldrán sudaderas ni chaquetas, y en enero no saldrán chanclas ni bañadores.
 const CLIMA = [[8, 2, 0], [7, 3, 0], [3, 7, 0], [1, 8, 1], [0, 6, 4], [0, 2, 8], [0, 0, 10], [0, 0, 10], [0, 3, 7], [0, 8, 2], [4, 6, 0], [8, 2, 0]];
 const COMPLEMENTOS = ['cuello', 'manos', 'ojos', 'muneca', 'pulsera', 'tobillo', 'oreja', 'dedo', 'joya', 'cintura', 'pelo'];
-const SIN_COLOR = { perfume: 1, calcetin: 1, ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
+const SIN_COLOR = { perfume: 1, calcetin: 1, interior: 1, sujetador: 1, ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
 const MARCAS = /polo ralph lauren|ralph lauren|us polo assn|us polo|polo club|la martina polo|(pepe|tommy|armani|versace|guess|trussardi|calvin klein|liu jo|ck|cross|lois) jeans|the north face|north face|top ?shop|\bboss\b|new balance|capa ?bomber/g;
 const AMB = { d: 'deportivo', u: 'urbano', a: 'arreglado', f: 'formal', p: 'playa' };
 const PAPEL_HUECO = { pies: 'pies', abajo: 'abajo', arriba: 'arriba', entero: 'arriba', abrigo: 'abrigo', cabeza: 'cabeza' };      // el resto, a la columna de complementos
@@ -1016,7 +1019,8 @@ function sugerir() {
     if (e !== 'V' && !rol.abrigo && !rol.arriba && !rol.entero) pon('abrigo');
     if (Math.random() < .25) pon('cabeza'); if (Math.random() < .3) pon('bolso');
     if (rol.pies && Math.random() < .5) pon('calcetin');      // calcetines solo si hay calzado (y nunca en ambiente de playa)
-    if (Math.random() < .65) pon('perfume');      // el perfume va aparte: no cuenta como complemento ni para el color
+    if (Math.random() < .35) pon('interior'); if (Math.random() < .35) pon('sujetador');
+    pon('perfume');      // el perfume va aparte: no cuenta como complemento ni para el color
     let nc = 0; COMPLEMENTOS.slice().sort(() => Math.random() - .5).forEach(r => { if (nc < 3 && pool[r] && Math.random() < .2 && pon(r)) nc++; });
     if (pz.length < 2 || !(rol.arriba || rol.abajo || rol.entero || rol.abrigo)) continue;
     const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
@@ -1300,7 +1304,7 @@ function vAjustes() {
 /* privacidad al compartir: secciones que no salen en el enlace */
 function catSensible(c) {
   const n = norm(c.nombre), P = PRENDAS.find(P => P[0].test(n));
-  return !!P && (P[1] ? !!{ joya: 1, dedo: 1, pulsera: 1, oreja: 1, muneca: 1, tobillo: 1 }[P[1]] : /interior|calzon|boxer|slip|braga|tanga|sujetador|lencer|sosten|brasier/.test(n));
+  return !!P && (P[1] ? !!{ joya: 1, dedo: 1, pulsera: 1, oreja: 1, muneca: 1, tobillo: 1, interior: 1, sujetador: 1 }[P[1]] : /lencer|picardias|liguero/.test(n));
 }
 function privCard() {
   const oc = S.d.ocultas || [], nOc = S.d.cats.filter(c => oc.includes(c.id)).length;
