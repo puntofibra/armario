@@ -453,9 +453,11 @@ async function llaveQr() {
 async function shareApp() {
   // solo texto + enlace: así WhatsApp muestra la tarjeta con la imagen y al pulsarla se abre la app
   const texto = 'Tu armario en el móvil: cataloga tu ropa con fotos de revista y controla a quién le prestas cada cosa 👟🧥👜';
-  if (navigator.share) { try { await navigator.share({ title: APP, text: texto, url: SHARE_URL }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  const txt = encodeURIComponent(texto + ' ' + SHARE_URL);
-  modal(`<h3>Compartir la app</h3><p class="mut" style="word-break:break-all">${esc(SHARE_URL)}</p>
+  // WhatsApp guarda la tarjeta de cada dirección: con «?i=2» la trata como nueva y coge la imagen actual
+  const URLC = SHARE_URL + '?i=2';
+  if (navigator.share) { try { await navigator.share({ title: APP, text: texto, url: URLC }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const txt = encodeURIComponent(texto + ' ' + URLC);
+  modal(`<h3>Compartir la app</h3><p class="mut" style="word-break:break-all">${esc(URLC)}</p>
     <div style="display:grid;gap:10px;margin-top:14px">
       <a class="btn big" style="background:#25d366;color:#fff" href="https://wa.me/?text=${txt}" target="_blank" rel="noopener">WhatsApp</a>
       <a class="btn ghost big" href="mailto:?subject=${encodeURIComponent(APP)}&body=${txt}">Correo</a>
