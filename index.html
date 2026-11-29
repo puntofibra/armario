@@ -191,7 +191,7 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .desn{display:flex;gap:10px;align-items:center;border:1px dashed var(--bd2);border-radius:14px;padding:10px 14px;margin:0 0 16px;color:var(--mut);font-size:13.5px}.desn .ic{flex:none;color:var(--a2);width:20px;height:20px}.desn b{color:var(--tx);font-weight:500}
 .pc.des{border-style:dashed}
 /* etiqueta «Lo deseo · aún no lo tengo»: va en el borde de la prenda, media encima y media fuera (dtgPon la coloca según la silueta de cada foto) */
-.pc img.dtg{position:absolute;inset:auto;left:52%;top:55%;width:46%;height:auto;padding:0;z-index:3;object-fit:contain;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));transition:opacity .35s;transform:none!important}.pc img.dtg.on{opacity:1}
+.pc img.dtg{position:absolute;inset:auto;left:46%;top:55%;width:52%;height:auto;padding:0;z-index:3;object-fit:contain;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));transition:opacity .35s;transform:none!important}.pc img.dtg.on{opacity:1}
 .cat .stk .pc .dtg,.it .th .pc .dtg,.fan .pc .dtg{display:none}
 .deam.fj{left:auto;right:-3%}.deam.fj svg{width:62%;height:62%}
 .pbtool .ib.on{background:var(--ga);color:#17120a;border-color:transparent}.pbtool #pbfij:not(.on) .arco{transform:translate(3px,-1px) rotate(18deg);transform-origin:16px 11px}
@@ -698,7 +698,7 @@ const nomArt = a => a.nombre || (catDe(a) || {}).nombre || 'Prenda';
 const fotoUrl = (id, w = 500) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + Math.max(500, w);
 function fotoErr(i) { if (i.dataset.f) return; i.dataset.f = 1; const id = (i.src.match(/\/d\/([^=]+)/) || [])[1]; if (id) i.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w600'; }
 // etiqueta de la lista de deseos sobre una prenda
-const dtg = a => `<img class="dtg" alt="Lo deseo: aún no lo tengo" src="deseo.png" data-f="${esc(a.foto)}" data-id="${esc(a.id)}" data-am="${esc(a._am || '')}">`;
+const dtg = a => `<img class="dtg" alt="Aún no lo tengo" src="deseo2.png" data-f="${esc(a.foto)}" data-id="${esc(a.id)}" data-am="${esc(a._am || '')}">`;
 // la coloca en el borde derecho de la prenda (por la parte baja, donde ya no hay mangas): media etiqueta pisa la prenda y la otra media queda fuera
 function dtgPon() {
   $$('.dtg').forEach(async t => {
@@ -708,7 +708,7 @@ function dtgPon() {
     const R = c.getBoundingClientRect(), I = im.getBoundingClientRect(); if (!R.width || !I.width) { t.classList.add('on'); return; }
     const pad = R.width * .07, bw = I.width - 2 * pad, bh = I.height - 2 * pad, q = m ? m.q : .75, e = Math.min(bw / q, bh), dw = q * e, dh = e;
     const ox = I.left - R.left + pad + (bw - dw) / 2, oy = I.top - R.top + pad + (bh - dh) / 2, b = m && !m.o ? m.b : [.12, .06, .76, .88];
-    const borde = ox + (b[0] + b[2] / 2) * dw + (m && m.ba > .15 ? m.ba : 1) * b[2] * dw / 2, Tw = R.width * .46, Th = Tw / 3;
+    const borde = ox + (b[0] + b[2] / 2) * dw + (m && m.ba > .15 ? m.ba : 1) * b[2] * dw / 2, Tw = R.width * .52, Th = Tw / 3;
     const cx = Math.max(Tw / 2 + 2, Math.min(borde, R.width - Tw / 2 - R.width * .02)), cy = Math.min(oy + (b[1] + b[3] * .72) * dh, I.bottom - R.top - Th * .7);
     t.style.left = ((cx - Tw / 2) / R.width * 100).toFixed(2) + '%'; t.style.top = ((cy - Th / 2) / R.height * 100).toFixed(2) + '%'; t.classList.add('on');
   });
