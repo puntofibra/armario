@@ -183,6 +183,14 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .pbsrc{flex:none}.pbsrc:empty,#pbped:empty{display:none}.pbsrc .pill{padding:5px 12px 5px 6px}.pbsrc .pill.on .avt{background:#17120a;color:var(--a2)}.pbsrc .pill.yo{padding-left:12px}
 .pbpd{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--bd2);border-radius:14px;background:rgba(217,182,111,.07);color:var(--mut);padding:8px 12px;font-size:13px;cursor:pointer;text-align:left;animation:rise .3s both}.pbpd .ic{flex:none;color:var(--a2);width:18px;height:18px}.pbpd span{flex:1;min-width:0}.pbpd b{color:var(--tx);font-weight:500}.pbpd u{flex:none;color:#17120a;background:var(--ga);border-radius:999px;padding:4px 11px;font-weight:600;text-decoration:none;font-size:12px}
 #amc{text-align:center;font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:10px;text-transform:uppercase;color:var(--a2);padding:10px 6px}
+/* menú admin */
+.adst{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:0 0 14px}.adst .stat{cursor:default}
+.adav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.adav .chip.mal{color:var(--bad);border-color:rgba(229,138,122,.5);background:rgba(229,138,122,.08)}.adav .chip.bien{color:var(--ok);border-color:rgba(143,207,155,.4);background:rgba(143,207,155,.07)}
+.adu{cursor:pointer;width:100%;text-align:left;color:inherit;font:inherit;transition:border-color .2s,background .2s}.adu:hover{border-color:var(--a);background:rgba(217,182,111,.05)}
+.adu .t small u{text-decoration:none;color:var(--a2)}.adu .r{flex:none;text-align:right;font-size:12px;color:var(--mut);line-height:1.35}.adu .r b{display:block;color:var(--tx);font-weight:500;font-size:13.5px;white-space:nowrap}.adu .r .mal{color:var(--bad)}.adu .r .bien{color:var(--ok)}
+.adu .on{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid #15130f}.adu .avt{position:relative}
+.adtb{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14px;margin:14px 0 0}.adtb span{color:var(--mut)}.adtb b{font-weight:500;text-align:right;word-break:break-word}
+@media(max-width:560px){.adu .t small.x{display:none}}
 /* outfits y probador */
 .i-look{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8.5 3.5 3 6.5l2 4 2.5-1.2v11.2h9V9.3l2.5 1.2 2-4-5.5-3a3.5 3.5 0 0 1-7 0z%22/%3E%3C/svg%3E")}.i-dado{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%223.5%22/%3E%3Ccircle cx=%228.7%22 cy=%228.7%22 r=%22.8%22/%3E%3Ccircle cx=%2215.3%22 cy=%228.7%22 r=%22.8%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%22.8%22/%3E%3Ccircle cx=%228.7%22 cy=%2215.3%22 r=%22.8%22/%3E%3Ccircle cx=%2215.3%22 cy=%2215.3%22 r=%22.8%22/%3E%3C/svg%3E")}.i-frente{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12 4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4%22/%3E%3C/svg%3E")}.i-foto{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%225%22 width=%2218%22 height=%2214%22 rx=%222%22/%3E%3Ccircle cx=%228.5%22 cy=%2210%22 r=%221.5%22/%3E%3Cpath d=%22m4 18 5-5 4 4 3-3 4 4%22/%3E%3C/svg%3E")}.i-centro{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4%22/%3E%3C/svg%3E")}
 .esc{position:relative;aspect-ratio:3/4;overflow:hidden;background:radial-gradient(ellipse 75% 48% at 50% -4%,rgba(243,220,166,.26),transparent 70%),linear-gradient(#1f1b15,#0d0b09)}
@@ -569,7 +577,7 @@ async function boot() {
   if (!S.token) return authView('login');
   $('#app').innerHTML = '<div style="min-height:100dvh;display:grid;place-items:center;padding:20px"><div class="glass authbox" style="text-align:center"><img class="logo" src="icon-192.png" alt=""><span class="spin"></span><p class="mut" style="margin-top:12px">Conectando con el servidor…</p></div></div>';
   try {
-    S.d = await call('me'); trasMe();
+    S.d = await call('me', { ini: 1 }); trasMe();
     render(); if (S.puertas) { S.puertas = false; puertas(); }
     clearInterval(S.poll); S.poll = setInterval(sondea, 25000);
     setTimeout(limpiezaMira, 3000);
@@ -690,9 +698,9 @@ function render() {
   if (!S.d) return;
   const n = activos().length, nAm = (S.d.amigos || []).filter(a => a.estado === 'recibida').length;
   const tabs = [['inicio', 'percha', 'Armario'], ['outfits', 'look', 'Outfits'], ['prestados', 'mano', 'Prestados'], ['amigos', 'amigos', 'Amigos'], ['prompts', 'fiesta', 'Fotos pro'], ['ajustes', 'ajustes', 'Ajustes']];
-  const v = S.tab === 'amigos' ? (S.am && AM[S.am] ? vAmigo() : vAmigos()) : S.tab === 'outfits' ? vOutfits() : S.tab === 'prestados' ? vPrestados() : S.tab === 'prompts' ? vPrompts() : S.tab === 'ajustes' ? vAjustes() : S.cat && cat(S.cat) ? vCat() : vInicio();
+  const v = S.tab === 'admin' && adm() && !S.d.sub ? vAdmin() : S.tab === 'amigos' ? (S.am && AM[S.am] ? vAmigo() : vAmigos()) : S.tab === 'outfits' ? vOutfits() : S.tab === 'prestados' ? vPrestados() : S.tab === 'prompts' ? vPrompts() : S.tab === 'ajustes' ? vAjustes() : S.cat && cat(S.cat) ? vCat() : vInicio();
   $('#app').innerHTML = `<div class="shell"><div class="top"><div class="brand"><img src="icon-192.png" alt=""><span>${APP}</span></div><button class="ib" onclick="shareApp()" title="Compartir">${IC.share}</button></div>${v}</div>
-    <nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${ic(t[1])}<span>${t[2]}</span>${t[0] === 'prestados' && n ? `<span class="dot">${n}</span>` : t[0] === 'amigos' && nAm ? `<span class="dot">${nAm}</span>` : ''}</button>`).join('')}</nav>`;
+    <nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] || (S.tab === 'admin' && t[0] === 'ajustes') ? 'on' : ''}" onclick="go('${t[0]}')">${ic(t[1])}<span>${t[2]}</span>${t[0] === 'prestados' && n ? `<span class="dot">${n}</span>` : t[0] === 'amigos' && nAm ? `<span class="dot">${nAm}</span>` : ''}</button>`).join('')}</nav>`;
   showInst(); volverPill();
   if (S.tab === 'inicio' && !S.cat) { pintaInicio(); const q = $('#q'); q.oninput = () => { S.q = q.value; pintaInicio(); }; }
   if (S.tab === 'ajustes') { totpBox(); llavesBox(); }
@@ -1590,6 +1598,51 @@ async function amPide(am, ids) {
     <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn ghost" onclick="navigator.clipboard.writeText($('#ampt').textContent).then(()=>toast('Mensaje copiado','ok'))">${ic('copiar')} Copiar</button></div>`);
 }
 
+/* ═════════ MENÚ ADMIN (solo el administrador del panel principal): usuarios, uso, licencias y amistades ═════════ */
+const hace = (ms, ahora) => { if (!ms) return 'Sin datos aún'; const m = Math.max(0, Math.round(((ahora || Date.now()) - ms) / 60000)); return m < 2 ? 'Ahora mismo' : m < 60 ? 'Hace ' + m + ' min' : m < 1440 ? 'Hace ' + Math.round(m / 60) + ' h' : m < 2880 ? 'Ayer' : 'Hace ' + Math.round(m / 1440) + ' días'; };
+function admLic(u, hoy) {
+  if (u.yo) return ['Administrador', ''];
+  if (u.estado === 'suspendido') return ['Suspendido', 'mal'];
+  if (u.tipo === 'vitalicia' || u.vence === 'vitalicia') return ['Vitalicia', 'bien'];
+  if (!/^\d{4}-/.test(u.vence)) return [u.licencia ? 'Licencia ' + u.licencia : 'Sin licencia', ''];
+  const dd = diasEntre(hoy, u.vence), prueba = u.alta && diasEntre(u.alta, u.vence) <= 32;
+  return dd >= 0 ? [(prueba ? 'Prueba' : 'Pagado') + ' hasta ' + fEs(u.vence), 'bien'] : ['Sin pagar hace ' + (-dd) + ' día' + (dd === -1 ? '' : 's'), 'mal'];
+}
+async function admCarga() { S.admErr = ''; try { S.adm = await call('adminPanel'); } catch (e) { S.adm = null; S.admErr = e.message; } if (S.tab === 'admin') render(); }
+function vAdmin() {
+  const cab = `<div class="cathd"><button class="ib" onclick="go('ajustes')" title="Volver">${ic('atras')}</button><div style="flex:1;min-width:0"><h1 class="title" style="margin:0">Menú <i class="gt">admin</i></h1><small>Solo lo ves tú</small></div><button class="ib" onclick="S.adm=null;render()" title="Actualizar">${ic('dado')}</button></div>`;
+  if (S.admErr) return cab + `<div class="empty">${ic('aviso')}${esc(S.admErr)}<br><button class="link" onclick="S.admErr='';render()">Reintentar</button></div>`;
+  if (!S.adm) { admCarga(); return cab + '<div class="empty"><span class="spin"></span><br><br>Reuniendo los datos de todos los armarios…</div>'; }
+  const A = S.adm, L = A.lista, hoy = A.hoy, ah = A.ahora, cl = L.filter(u => !u.yo), dia = 864e5;
+  const act = n => L.filter(u => u.ultima && ah - u.ultima < n * dia).length, sum = k => L.reduce((t, u) => t + (u[k] || 0), 0);
+  const dorm = cl.filter(u => !u.ultima || ah - u.ultima > 30 * dia).length, venc = cl.filter(u => admLic(u, hoy)[1] === 'mal').length, nuevos = cl.filter(u => u.alta && u.alta.slice(0, 7) === hoy.slice(0, 7)).length, vacios = cl.filter(u => !u.prendas).length, sinPw = cl.filter(u => u.sinClave).length;
+  const st = (n, t) => `<div class="stat"><b>${n}</b><small>${t}</small></div>`;
+  const ord = S.admO || 'ultima', q = norm(S.admQ || '').trim();
+  const lst = L.filter(u => !q || norm([u.nombre, u.persona, u.email, u.cod, u.telefono].join(' ')).includes(q)).sort((a, b) => ord === 'alta' ? ((a.alta || '') < (b.alta || '') ? 1 : -1) : (b[ord] || 0) - (a[ord] || 0));
+  const pill = (k, t) => `<button class="pill ${ord === k ? 'on' : ''}" onclick="S.admO='${k}';render()">${t}</button>`;
+  return cab + `<div class="adst rise">${st(L.length, 'Armarios')}${st(act(1), 'Activos 24 h')}${st(act(7), 'Activos 7 días')}${st(sum('prendas'), 'Prendas')}${st(sum('outfits'), 'Outfits')}${st(A.amistades.filter(x => x.ok).length, 'Amistades')}</div>
+    <div class="adav rise" style="--i:1">${nuevos ? `<span class="chip bien">${nuevos} alta${nuevos === 1 ? '' : 's'} este mes</span>` : ''}${venc ? `<span class="chip mal">${venc} sin pagar o suspendido${venc === 1 ? '' : 's'}</span>` : ''}${dorm ? `<span class="chip">${dorm} sin entrar en 30 días</span>` : ''}${vacios ? `<span class="chip">${vacios} con el armario vacío</span>` : ''}${sinPw ? `<span class="chip">${sinPw} sin contraseña propia</span>` : ''}<span class="chip">${sum('prestadas')} prendas prestadas ahora</span><span class="chip">${sum('venta')} en venta</span><span class="chip">${L.filter(u => u.comparte).length} con enlace compartido</span></div>
+    <div class="search rise" style="--i:2;margin-bottom:12px">${ic('buscar')}<input id="adq" type="search" placeholder="Buscar por nombre, correo, ID o teléfono…" value="${esc(S.admQ || '')}" autocomplete="off" onchange="S.admQ=this.value;render()"></div>
+    <div class="pills" style="margin-bottom:14px">${pill('ultima', 'Última conexión')}${pill('entradas', 'Más entradas')}${pill('prendas', 'Más prendas')}${pill('amigos', 'Más amigos')}${pill('alta', 'Alta más reciente')}</div>
+    <div class="sec">Usuarios · ${lst.length}</div>
+    <div class="list">${lst.map(u => { const lic = admLic(u, hoy), on = u.ultima && ah - u.ultima < 6e5;
+      return `<button class="it adu" onclick="admVer('${esc(u.id)}')"><i class="avt">${esc(ini(u.nombre))}${on ? '<i class="on" title="Conectado ahora"></i>' : ''}</i><div class="t"><b>${esc(u.nombre)}${u.yo ? ' · tú' : ''}</b><small>${esc(u.email)}${u.cod ? ' · <u>ID ' + esc(u.cod) + '</u>' : ''}</small><small class="x">${u.prendas} prenda${u.prendas === 1 ? '' : 's'} · ${u.outfits} outfit${u.outfits === 1 ? '' : 's'} · ${u.amigos} amigo${u.amigos === 1 ? '' : 's'}${u.alta ? ' · alta ' + fEs(u.alta) : ''}</small></div>
+        <div class="r"><b>${hace(u.ultima, ah)}</b>${u.entradas} entrada${u.entradas === 1 ? '' : 's'}<br><span class="${lic[1]}">${esc(lic[0])}</span></div></button>`; }).join('') || '<div class="empty">Nadie coincide con esa búsqueda.</div>'}</div>
+    <p class="mut" style="font-size:12.5px;margin:10px 2px 0">Las entradas y la última conexión se cuentan desde hoy (29/11/2026): quien no haya abierto la app desde entonces sale «Sin datos aún».</p>
+    <div class="sec">Amistades · ${A.amistades.length}</div>
+    ${A.amistades.length ? `<div class="list">${A.amistades.map(x => `<div class="it"><i class="avt">${esc(ini(x.de))}</i><div class="t"><b>${esc(x.de)} ${x.ok ? '↔' : '→'} ${esc(x.a)}</b><small>${x.ok ? 'Amigos' : 'Solicitud pendiente de aceptar'}${x.creado ? ' · desde el ' + new Date(x.creado).toLocaleDateString('es-ES') : ''}</small></div></div>`).join('')}</div>` : '<p class="mut" style="font-size:13.5px">Todavía no hay amistades entre armarios.</p>'}`;
+}
+function admVer(id) {
+  const u = S.adm.lista.find(x => x.id === id); if (!u) return;
+  const lic = admLic(u, S.adm.hoy), t = String(u.telefono || '').replace(/\D/g, ''), f = (k, v) => `<span>${k}</span><b>${v}</b>`;
+  modal(`<div style="text-align:center"><i class="avt" style="margin:0 auto 10px;width:62px;height:62px;font-size:32px">${esc(ini(u.nombre))}</i><h3 style="font-size:28px;margin:0">${esc(u.nombre)}</h3><p class="mut" style="margin:4px 0 0">${esc(u.persona)}${u.yo ? ' · tú' : ''}</p></div>
+    <div class="adtb">${f('Correo', esc(u.email))}${u.telefono ? f('Teléfono', esc(u.telefono)) : ''}${f('ID', esc(u.cod || 'Aún sin ID (lo recibe al entrar)'))}${u.alta ? f('Alta', fEs(u.alta)) : ''}${f('Licencia', `<span style="color:var(--${lic[1] === 'mal' ? 'bad' : lic[1] === 'bien' ? 'ok' : 'tx'})">${esc(lic[0])}</span>`)}
+      ${f('Última conexión', u.ultima ? hace(u.ultima, S.adm.ahora) + ' · ' + new Date(u.ultima).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Sin datos aún')}${f('Entradas', u.entradas + (u.dias ? ' en ' + u.dias + ' día' + (u.dias === 1 ? '' : 's') + ' distinto' + (u.dias === 1 ? '' : 's') : ''))}
+      ${f('Prendas', u.prendas + ' en ' + u.cats + ' categorías')}${f('Outfits guardados', u.outfits)}${f('Prestadas ahora', u.prestadas)}${f('En venta', u.venta)}${f('Amigos', u.amigos)}${f('Enlace compartido', u.comparte ? 'Activo' : 'No')}${f('Contraseña', u.sinClave ? 'Aún no ha creado la suya' : 'Creada')}</div>
+    ${u.yo ? '' : `<div class="row" style="margin-top:16px">${t ? `<a class="btn ghost" href="https://wa.me/${t.length === 9 ? '34' + t : t}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a>` : ''}<a class="btn ghost" href="mailto:${esc(u.email)}">${ic('compartir')} Correo</a></div>`}
+    <button class="btn ghost big" style="margin-top:10px" onclick="closeModal()">Cerrar</button>`);
+}
+
 /* ═════════ COMPARTIR MI ARMARIO (enlace de solo ver) Y PRENDAS EN VENTA ═════════ */
 // dos enlaces independientes: el normal respeta las secciones ocultas de Ajustes; el completo lo enseña todo
 const verUrl = todo => SHARE_URL + '#ver=' + (S.d.pan || '') + '~' + (todo ? S.d.comparteTodo : S.d.comparte);
@@ -1783,6 +1836,7 @@ function vAjustes() {
       ${u.sinClave ? '<p class="mut" style="font-size:13px;margin-top:0">Todavía no tienes contraseña. Crea una y tu navegador la guardará.</p>' : '<label>Contraseña actual</label><input id="ka" type="password" autocomplete="current-password">'}
       <label>Nueva contraseña (mín. 8)</label><input id="kn" type="password" autocomplete="new-password">
       <button class="btn" style="margin-top:14px" onclick="act(this,guardaClave)">Cambiar contraseña</button></form></div>
+    ${d.sub || !adm() ? '' : `<div class="glass glow rise" style="--i:3"><h3 class="h3">${ic('llave')} Administrador</h3><p class="mut" style="font-size:13.5px;margin-top:0">Quién se ha registrado, cuántas veces entra cada uno, su última conexión, sus licencias y las amistades entre armarios.</p><button class="btn" onclick="S.adm=null;go('admin')">${ic('ojo')} Menú admin</button></div>`}
     ${d.sub ? '' : '<div class="glass glow rise" style="--i:3" id="llavesbox"><span class="spin"></span></div><div class="glass glow rise" style="--i:4" id="totpbox"><span class="spin"></span></div>'}
     ${licCard()}
     ${privCard()}

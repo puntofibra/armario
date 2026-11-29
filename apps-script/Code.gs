@@ -68,7 +68,7 @@ function doPost(e) {
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
-const LECTURA = { me: true, ver: true, fotoDato: true, escaparate: true, totpStatus: true, llaveEstado: true, llaves: true, licEstado: true, panLista: true, amigoArmario: true };
+const LECTURA = { me: true, ver: true, fotoDato: true, escaparate: true, totpStatus: true, llaveEstado: true, llaves: true, licEstado: true, panLista: true, amigoArmario: true, adminPanel: true };
 const ACCIONES = {
   login: login_, register: register_, forgot: forgot_, reset: reset_, logout: logout_,
   me: me_, ver: d => ({ v: ver_() }),
@@ -84,7 +84,7 @@ const ACCIONES = {
   licEstado: licEstado_, licAlta: licAlta_, licAltaPon: licAltaPon_, conAbrir: conAbrir_, panLista: panLista_, panCrear: panCrear_, panEstado: panEstado_,
   panEntrar: panEntrar_, panLicPide: panLicPide_, panLicPon: panLicPon_, licVincula: licVincula_,
   limpieza: limpieza_, panAplaza: panAplaza_, panBorra: panBorra_,
-  codigos: codigos_, amigoPedir: amigoPedir_, amigoResponder: amigoResponder_, amigoBorrar: amigoBorrar_, amigoArmario: amigoArmario_
+  codigos: codigos_, amigoPedir: amigoPedir_, amigoResponder: amigoResponder_, amigoBorrar: amigoBorrar_, amigoArmario: amigoArmario_, adminPanel: adminPanel_
 };
 
 /* ---------------- preparar ---------------- */
@@ -293,6 +293,7 @@ function artPub_(a) { return { id: String(a.id), cat: String(a.cat), nombre: Str
 function prePub_(p) { return { id: String(p.id), art: String(p.art), persona: String(p.persona), telefono: String(p.telefono || ''), desde: String(p.desde || ''), previsto: String(p.previsto || ''), devuelto: String(p.devuelto || ''), nota: String(p.nota || '') }; }
 function me_(d) {
   const u = yo_(d), c = conf_(), adm = u.rol === 'admin';
+  if (d.ini) uso_();
   return {
     role: adm ? 'admin' : 'usuario', user: publico_(u), v: ver_(), hoy: hoy_(), sub: !!_pan, lic: _pan && adm ? licInfo_() : null,
     config: { empresa: c.empresa, appUrl: c.appUrl },
@@ -648,6 +649,33 @@ function amigosLimpia_(pan) {
   if (q.length !== fs.length) { h.getRange(2, 1, Math.max(1, h.getLastRow() - 1), 4).clearContent(); if (q.length) h.getRange(2, 1, q.length, 4).setValues(q.map(r => [r.cod, r.tipo, r.pan, r.ref])); delete _memo.codigos; }
 }
 
+/* ---------------- menú del administrador: quién usa la app y cuánto ---------------- */
+// cada vez que alguien abre la app se apunta en su armario: nº de entradas, días distintos y última conexión
+function uso_() {
+  try {
+    const P = PropertiesService.getScriptProperties(), k = 'USO_' + pk_(), hoy = hoy_(); let o = {};
+    try { o = JSON.parse(P.getProperty(k) || '{}') || {}; } catch (e) {}
+    o.n = (Number(o.n) || 0) + 1; o.u = Date.now(); if (o.d !== hoy) { o.d = hoy; o.dias = (Number(o.dias) || 0) + 1; }
+    P.setProperty(k, JSON.stringify(o));
+  } catch (e) {}
+}
+function adminPanel_(d) {
+  yo_(d, true); soloPrincipal_();
+  const props = PropertiesService.getScriptProperties().getProperties(), am = comun_('amigos');
+  const uso = pk => { try { return JSON.parse(props['USO_' + pk] || '{}') || {}; } catch (e) { return {}; } };
+  const uno = (pan, p) => enPan_(pan, () => {
+    const pk = pk_(), hay = n => !!ss_().getSheetByName(tab_(n));
+    const us = hay('usuarios') ? filas_('usuarios') : [], a = us.filter(u => u.rol === 'admin')[0] || us[0] || {}, c = hay('config') ? conf_() : {}, u = uso(pk), arts = hay('articulos') ? filas_('articulos') : [];
+    return { id: pan, yo: !pan, nombre: String(c.empresa || (p && p.nombre) || ''), persona: String(a.nombre || ''), email: String(a.email || ''), telefono: String(a.telefono || ''), cod: String(c.cod || ''), sinClave: !a.hash,
+      prendas: arts.length, venta: arts.filter(x => Number(x.precio) > 0).length, cats: hay('categorias') ? filas_('categorias').length : 0, outfits: filasSi_('outfits').length, prestadas: filasSi_('prestamos').filter(x => !x.devuelto).length,
+      amigos: am.filter(r => r.estado === 'ok' && (String(r.de) === pk || String(r.a) === pk)).length, comparte: !!(c.comparte || c.comparteTodo),
+      alta: p && p.creado ? ymd_(new Date(p.creado)) : '', estado: p ? String(p.estado || 'activo') : 'activo', tipo: p ? String(p.tipo || '') : 'admin', vence: p ? String(p.vence || '') : '', licencia: p ? String(p.licencia || '') : '',
+      entradas: Number(u.n) || 0, dias: Number(u.dias) || 0, ultima: Number(u.u) || 0 };
+  });
+  const lista = [uno('', null)].concat(paneles_().map(p => uno(String(p.id), p)));
+  return { hoy: hoy_(), ahora: Date.now(), lista: lista, amistades: am.map(r => ({ de: String(r.deNom), a: String(r.aNom), ok: r.estado === 'ok', creado: r.creado })) };
+}
+
 function claveTemp_() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 10; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
 
 /* ---------------- Google Authenticator ---------------- */
@@ -963,7 +991,7 @@ function panBorra_(d) {
   _pan = id;
   filasSi_('articulos').forEach(a => { if (a.foto) { fotoBorra_(a.foto); fotos++; } if (a.foto2) { fotoBorra_(a.foto2); fotos++; } });
   Object.keys(PROPIAS).forEach(n => { const h = ss_().getSheetByName(tab_(n)); if (h) ss_().deleteSheet(h); });
-  try { PropertiesService.getScriptProperties().deleteProperty(verK_()); } catch (e) {}
+  try { PropertiesService.getScriptProperties().deleteProperty(verK_()); PropertiesService.getScriptProperties().deleteProperty('USO_' + id); } catch (e) {}
   _pan = ''; _memo = {};
   try { amigosLimpia_(id); } catch (e) {}
   filas_('sesiones').filter(x => String(x.uid).indexOf(id + '|') === 0).sort((x, y) => y._f - x._f).forEach(x => borra_('sesiones', x));
