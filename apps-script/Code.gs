@@ -24,7 +24,7 @@ const APLAZA_DIAS = 30;      // si el administrador decide mantenerla, no se le 
 const HOJAS = {
   usuarios:   ['id', 'nombre', 'email', 'telefono', 'hash', 'sal', 'rol', 'estado', 'creado'],
   categorias: ['id', 'nombre', 'icono', 'orden'],
-  articulos:  ['id', 'cat', 'nombre', 'foto', 'marca', 'talla', 'color', 'notas', 'creado', 'precio', 'foto2', 'cod'],
+  articulos:  ['id', 'cat', 'nombre', 'foto', 'marca', 'talla', 'color', 'notas', 'creado', 'precio', 'foto2', 'cod', 'deseo'],      // deseo = está en la lista de deseos (aún no la tiene): solo la ve su dueño
   prestamos:  ['id', 'art', 'persona', 'telefono', 'desde', 'previsto', 'devuelto', 'nota'],
   outfits:    ['id', 'nombre', 'piezas', 'creado'],
   config:     ['clave', 'valor'],
@@ -74,7 +74,7 @@ const ACCIONES = {
   me: me_, ver: d => ({ v: ver_() }),
   passCambiar: passCambiar_, perfil: perfil_, configGuardar: configGuardar_,
   catGuardar: catGuardar_, catBorrar: catBorrar_, catOrden: catOrden_,
-  artGuardar: artGuardar_, artBorrar: artBorrar_,
+  artGuardar: artGuardar_, deseoTengo: deseoTengo_, deseosVer: deseosVer_, artBorrar: artBorrar_,
   prestar: prestar_, devolver: devolver_, prestamoBorrar: prestamoBorrar_,
   outfitGuardar: outfitGuardar_, outfitBorrar: outfitBorrar_, fotoDato: fotoDato_,
   comparteGuardar: comparteGuardar_, comparteOcultas: comparteOcultas_, sugExcluir: sugExcluir_, escaparate: escaparate_,
@@ -289,7 +289,7 @@ function correo_(para, asunto, html, c) {
 
 /* ---------------- estado general ---------------- */
 function cats_() { return filas_('categorias').map(x => ({ id: String(x.id), nombre: String(x.nombre), icono: String(x.icono || ''), orden: Number(x.orden) || 0 })).sort((a, b) => a.orden - b.orden); }
-function artPub_(a) { return { id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), notas: String(a.notas || ''), creado: a.creado, precio: Number(a.precio) || 0, foto2: String(a.foto2 || ''), cod: String(a.cod || '') }; }
+function artPub_(a) { return { id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), notas: String(a.notas || ''), creado: a.creado, precio: Number(a.precio) || 0, foto2: String(a.foto2 || ''), cod: String(a.cod || ''), deseo: a.deseo ? 1 : 0 }; }
 function prePub_(p) { return { id: String(p.id), art: String(p.art), persona: String(p.persona), telefono: String(p.telefono || ''), desde: String(p.desde || ''), previsto: String(p.previsto || ''), devuelto: String(p.devuelto || ''), nota: String(p.nota || '') }; }
 function me_(d) {
   const u = yo_(d), c = conf_(), adm = u.rol === 'admin';
@@ -298,7 +298,7 @@ function me_(d) {
     role: adm ? 'admin' : 'usuario', user: publico_(u), v: ver_(), hoy: hoy_(), sub: !!_pan, lic: _pan && adm ? licInfo_() : null,
     config: { empresa: c.empresa, appUrl: c.appUrl },
     cats: cats_(), arts: filas_('articulos').map(artPub_), prestamos: filas_('prestamos').map(prePub_),
-    cod: String(c.cod || ''), amigos: amigosLista_(), ajenas: ajenas_(),
+    cod: String(c.cod || ''), amigos: amigosLista_(), ajenas: ajenas_(), deseosVer: deseosVe_(c),
     outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), comparteTodo: String(c.comparteTodo || ''), ocultas: ocultas_(c), noSugerir: listaConf_(c.noSugerir), pan: _pan
   };
 }
@@ -359,7 +359,7 @@ function artGuardar_(d) {
   yo_(d); pago_('prenda');
   const nom = txt_(d.nombre, 60), cat = String(d.cat || '');
   if (!filas_('categorias').some(x => String(x.id) === cat)) throw new Error('Elige una categoría');
-  const fs = filas_('articulos'), datos = { cat: cat, nombre: nom, marca: txt_(d.marca, 40), talla: txt_(d.talla, 20), color: txt_(d.color, 30), notas: txt_(d.notas, 300), precio: precio_(d.precio) };
+  const fs = filas_('articulos'), datos = { cat: cat, nombre: nom, marca: txt_(d.marca, 40), talla: txt_(d.talla, 20), color: txt_(d.color, 30), notas: txt_(d.notas, 300), precio: d.deseo ? 0 : precio_(d.precio), deseo: d.deseo ? 1 : '' };
   let a;
   if (d.id) {
     a = fs.filter(x => String(x.id) === String(d.id))[0]; if (!a) throw new Error('Prenda no encontrada');
@@ -379,6 +379,18 @@ function artGuardar_(d) {
   }
   toca_(); return { item: artPub_(a) };
 }
+/* «ya la tengo»: una prenda de la lista de deseos pasa al armario (a la sección que se elija) y desde entonces se ve como las demás */
+/* enseñar o no la lista de deseos (marcada como «aún no lo tiene») en el enlace compartido y a los amigos */
+// De serie se enseña (así quien mira el armario sabe qué regalar); el dueño puede dejarla solo para él en Ajustes
+function deseosVe_(c) { return String(c.deseosVer) !== '0'; }
+function deseosVer_(d) { yo_(d); confPon_('deseosVer', d.on ? '1' : '0'); toca_(); return { deseosVer: !!d.on }; }
+function deseoTengo_(d) {
+  yo_(d); pago_('prenda');
+  const a = filas_('articulos').filter(x => String(x.id) === String(d.id))[0]; if (!a) throw new Error('Prenda no encontrada');
+  const cat = String(d.cat || a.cat); if (!filas_('categorias').some(x => String(x.id) === cat)) throw new Error('Elige una categoría');
+  a.deseo = ''; a.cat = cat; guarda_('articulos', a); toca_();
+  return { item: artPub_(a) };
+}
 function artBorrar_(d) {
   yo_(d); pago_('prenda');
   const a = filas_('articulos').filter(x => String(x.id) === String(d.id))[0]; if (!a) throw new Error('Prenda no encontrada');
@@ -397,6 +409,7 @@ function fotoDato_(d) {
   if (d.k) vis = escPan_(d); else yo_(d);      // con el enlace de solo ver también se pueden medir las fotos para el probador
   if (d.am && !vis) { const r = amigoDe_(d.am); _pan = r.pan; }      // prenda de un amigo: solo si la amistad sigue en pie y no está en una sección que él oculta
   const a = filas_('articulos').filter(x => String(x.id) === String(d.id))[0]; if (!a || !a.foto) throw new Error('Prenda no encontrada');
+  if ((d.am || vis) && a.deseo && !deseosVe_(conf_())) throw new Error('Prenda no encontrada');      // la lista de deseos es solo de su dueño, salvo que él decida enseñarla
   if ((d.am || (vis && !vis.todo)) && ocultas_(conf_()).indexOf(String(a.cat)) >= 0) throw new Error('Prenda no encontrada');
   const b = DriveApp.getFileById(String(Number(d.n) === 2 && a.foto2 ? a.foto2 : a.foto)).getBlob();
   return { mime: b.getContentType(), b64: Utilities.base64Encode(b.getBytes()) };
@@ -471,7 +484,7 @@ function escaparate_(d) {
   const oc = {}; if (!todo) ocultas_(c).forEach(x => { oc[x] = 1; });
   return {
     empresa: String(c.empresa), telefono: adm ? String(adm.telefono || '') : '', cats: cats_().filter(x => !oc[String(x.id)]),
-    arts: filas_('articulos').filter(a => !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, foto2: String(a.foto2 || ''), cod: String(a.cod || '') }))
+    arts: filas_('articulos').filter(a => (!a.deseo || deseosVe_(c)) && !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, foto2: String(a.foto2 || ''), cod: String(a.cod || ''), deseo: a.deseo ? 1 : 0 }))
   };
 }
 /* comprueba el enlace compartido y deja la petición apuntando a ese armario */
@@ -491,6 +504,7 @@ function escPan_(d) {
 function prestar_(d) {
   yo_(d); pago_('prestar');
   const a = filas_('articulos').filter(x => String(x.id) === String(d.art))[0]; if (!a) throw new Error('Prenda no encontrada');
+  if (a.deseo) throw new Error('Esta prenda está en tu lista de deseos: todavía no la tienes');
   if (filas_('prestamos').some(p => String(p.art) === String(a.id) && !p.devuelto)) throw new Error('Esta prenda ya está prestada');
   const persona = txt_(d.persona, 50); if (persona.length < 2) throw new Error('Escribe a quién se la prestas');
   const desde = esFecha_(d.desde) ? d.desde : hoy_(), prev = esFecha_(d.previsto) ? d.previsto : '';
@@ -568,7 +582,7 @@ function armarioAmigo_(pan) {
     const fuera = {}; filasSi_('prestamos').forEach(p => { if (!p.devuelto) fuera[String(p.art)] = 1; });
     const adm = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
     return { telefono: adm ? String(adm.telefono || '') : '', cats: cats_().filter(x => !oc[String(x.id)]),
-      arts: filas_('articulos').filter(a => a.foto && !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), foto2: String(a.foto2 || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, cod: String(a.cod || ''), lent: fuera[String(a.id)] ? 1 : 0 })) };
+      arts: filas_('articulos').filter(a => a.foto && (!a.deseo || deseosVe_(c)) && !oc[String(a.cat)]).map(a => ({ deseo: a.deseo ? 1 : 0, id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), foto2: String(a.foto2 || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, cod: String(a.cod || ''), lent: fuera[String(a.id)] ? 1 : 0 })) };
   });
 }
 function amigoArmario_(d) {
@@ -584,7 +598,7 @@ function ajenasDe_(cods) {
     const yo = String(r.de) === pk, cod = String(yo ? r.aCod : r.deCod); if (cods.indexOf(cod) < 0) return;
     const pan = panDe_(String(yo ? r.a : r.de)); if (pan) { const p = panel_(pan); if (!p || p.estado === 'suspendido') return; }
     const w = armarioAmigo_(pan), cs = {}; w.cats.forEach(c => { cs[c.id] = c; });
-    w.arts.forEach(a => { const c = cs[a.cat] || {}; out.push(Object.assign(a, { o: cod, am: String(r.id), de: String(yo ? r.aNom : r.deNom), cn: String(c.nombre || ''), ci: String(c.icono || '') })); });
+    w.arts.filter(a => !a.deseo).forEach(a => { const c = cs[a.cat] || {}; out.push(Object.assign(a, { o: cod, am: String(r.id), de: String(yo ? r.aNom : r.deNom), cn: String(c.nombre || ''), ci: String(c.icono || '') })); });
   });
   return out;
 }
@@ -667,7 +681,7 @@ function adminPanel_(d) {
     const pk = pk_(), hay = n => !!ss_().getSheetByName(tab_(n));
     const us = hay('usuarios') ? filas_('usuarios') : [], a = us.filter(u => u.rol === 'admin')[0] || us[0] || {}, c = hay('config') ? conf_() : {}, u = uso(pk), arts = hay('articulos') ? filas_('articulos') : [];
     return { id: pan, yo: !pan, nombre: String(c.empresa || (p && p.nombre) || ''), persona: String(a.nombre || ''), email: String(a.email || ''), telefono: String(a.telefono || ''), cod: String(c.cod || ''), sinClave: !a.hash,
-      prendas: arts.length, venta: arts.filter(x => Number(x.precio) > 0).length, cats: hay('categorias') ? filas_('categorias').length : 0, outfits: filasSi_('outfits').length, prestadas: filasSi_('prestamos').filter(x => !x.devuelto).length,
+      prendas: arts.filter(x => !x.deseo).length, deseos: arts.filter(x => x.deseo).length, venta: arts.filter(x => Number(x.precio) > 0).length, cats: hay('categorias') ? filas_('categorias').length : 0, outfits: filasSi_('outfits').length, prestadas: filasSi_('prestamos').filter(x => !x.devuelto).length,
       amigos: am.filter(r => r.estado === 'ok' && (String(r.de) === pk || String(r.a) === pk)).length, comparte: !!(c.comparte || c.comparteTodo),
       alta: p && p.creado ? ymd_(new Date(p.creado)) : '', estado: p ? String(p.estado || 'activo') : 'activo', tipo: p ? String(p.tipo || '') : 'admin', vence: p ? String(p.vence || '') : '', licencia: p ? String(p.licencia || '') : '',
       entradas: Number(u.n) || 0, dias: Number(u.dias) || 0, ultima: Number(u.u) || 0 };
