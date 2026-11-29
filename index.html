@@ -241,6 +241,8 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .priv>span:first-child{font-size:19px;filter:grayscale(1) sepia(.9) saturate(1.6)}.priv .t{flex:1;min-width:0}.priv .t b{display:block;font-weight:500;font-size:14.5px}.priv .t small{color:var(--mut);font-size:12px}.priv .t u{color:var(--a2);text-decoration:none}
 .sw2{flex:none;width:42px;height:24px;border-radius:12px;background:var(--ga);position:relative;transition:background .25s}.sw2::after{content:"";position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:#17120a;transition:left .25s,background .25s}
 .priv.off{border-style:dashed}.priv.off .t b{color:var(--mut)}.priv.off>span:first-child{opacity:.45}.priv.off .sw2{background:var(--bd)}.priv.off .sw2::after{left:3px;background:var(--mut)}
+.otros{display:flex;flex-wrap:wrap;gap:7px;max-height:52vh;overflow-y:auto}.otros .pill{font-size:13.5px}
+.genx{margin-top:14px;font-size:13px;color:var(--mut);line-height:1.5}.genx p{margin:0 0 8px}.genx b{color:var(--a2);font-weight:600}.genx i{color:var(--tx)}.genx ul{margin:0;padding-left:18px}.genx li{margin-bottom:5px}
 .compbar{display:flex;gap:8px;margin:0 0 16px}.compbar .btn{flex:1;white-space:nowrap;padding:8px 8px;font-size:13px;letter-spacing:0;max-width:240px}
 @media(min-width:900px){
   .auth{grid-template-columns:1.1fr .9fr;align-items:center;gap:60px;padding:40px}
@@ -1260,23 +1262,81 @@ const PR = {
   sudadera: ['una sudadera', 'de frente, con efecto «maniquí invisible» (con volumen, como si alguien la llevara puesta, pero sin que se vea a nadie), mangas rectas hacia abajo y ligeramente separadas del cuerpo; si tiene capucha, colocada detrás del cuello y con los cordones simétricos.'],
   pantalon: ['unos pantalones', 'de frente, con efecto «maniquí invisible» (con volumen, como si alguien los llevara puestos, pero sin que se vea a nadie), completamente estirados y rectos, cintura arriba y cerrada, las dos perneras paralelas y ligeramente separadas.']
 };
-function promptDe(nombre) {
-  const n = norm(nombre), k = Object.keys(PR).find(k => n.includes(k)) || (/(zapatill|bota|tacon|sandalia|deportiva)/.test(n) ? 'zapato' : /(abrigo|cazadora|americana|blazer|chaleco|parka)/.test(n) ? 'chaqueta' : /(mochila|cartera|rinonera)/.test(n) ? 'bolso' : /(camisa|polo|top|blusa)/.test(n) ? 'camiseta' : /(jersey|sueter)/.test(n) ? 'sudadera' : /(vaquero|jean|short|bermuda|falda)/.test(n) ? 'pantalon' : '');
-  const p = PR[k] || ['una prenda o accesorio de la categoría «' + nombre + '»', 'de frente, bien colocada, simétrica y con su forma natural; si es una prenda de vestir, con efecto «maniquí invisible» (con volumen, como si alguien la llevara puesta, pero sin que se vea a nadie).'];
-  return `Adjunto una foto mía de ${p[0]}. Conviértela en una fotografía de producto profesional, como las de una tienda online de lujo.
+function promptTxt(que, pos) {
+  return `Adjunto una foto mía de ${que}. Conviértela en una fotografía de producto profesional, como las de una tienda online de lujo.
 
 PIEZA: reproduce exactamente la misma de mi foto: mismo modelo, colores, tejido, costuras, logotipos, estampados y detalles. No inventes ni cambies nada. Quita arrugas, pelusas y manchas.
-POSICIÓN: ${p[1]}
+POSICIÓN: ${pos}
 ENCUADRE: imagen vertical 2:3 (1024 × 1536 px), la pieza perfectamente centrada, completa y sin cortar, ocupando aproximadamente el 85 % del alto, con el mismo margen por todos los lados.
 LUZ: iluminación de estudio suave y uniforme, colores reales y mucha nitidez.
 FONDO: PNG con fondo totalmente transparente (canal alfa). Sin suelo, sin sombra proyectada, sin reflejos y sin brillos, halos ni luminiscencias fuera del contorno de la pieza.
 NO INCLUYAS: personas, manos, maniquí visible, perchas, etiquetas colgando, texto, marcos ni marcas de agua.
 Entrégame solo la imagen en PNG transparente.`;
 }
+function promptDe(nombre) {
+  const n = norm(nombre), o = OTROS.find(o => o[4] && o[4].test(n));
+  const k = o ? '' : Object.keys(PR).find(k => n.includes(k)) || ( /(zapatill|deportiva)/.test(n) ? 'zapato' : /(cazadora|parka)/.test(n) ? 'chaqueta' : /(cartera)/.test(n) ? 'bolso' : /(top|blusa)/.test(n) ? 'camiseta' : /(sueter)/.test(n) ? 'sudadera' : /(vaquero|jean)/.test(n) ? 'pantalon' : '');
+  const p = (o ? [o[2], o[3]] : PR[k]) || (0 ? 0 : ['una prenda o accesorio de la categoría «' + nombre + '»', 'de frente, bien colocada, simétrica y con su forma natural; si es una prenda de vestir, con efecto «maniquí invisible» (con volumen, como si alguien la llevara puesta, pero sin que se vea a nadie).']);
+  return promptTxt(p[0], p[1]);
+}
+// textos para lo que todavía no tiene sección: [nombre, icono, qué es, cómo colocarlo, palabras que lo identifican]
+const MI = (lo, puesto) => `de frente, con efecto «maniquí invisible» (con volumen, como si alguien ${lo} llevara ${puesto}, pero sin que se vea a nadie)`;
+const OTROS = [
+  ['Camisa', '👔', 'una camisa', MI('la', 'puesta') + ', abotonada hasta arriba, cuello bien armado y simétrico, mangas rectas hacia abajo y ligeramente separadas del cuerpo, puños abrochados.', /camisa|blusa/],
+  ['Polo', '👕', 'un polo', MI('lo', 'puesto') + ', cuello bien colocado y simétrico, botones abrochados, mangas ligeramente abiertas.', /\bpolos?\b/],
+  ['Jersey', '🧶', 'un jersey', MI('lo', 'puesto') + ', mangas rectas hacia abajo y ligeramente separadas del cuerpo, cuello y bajo bien colocados, punto liso y sin bolitas.', /jersey|jerseis|cardigan|rebeca/],
+  ['Chaleco', '🦺', 'un chaleco', MI('lo', 'puesto') + ', cerrado, simétrico y con las sisas bien marcadas.', /chaleco/],
+  ['Abrigo largo', '🧥', 'un abrigo largo', MI('lo', 'puesto') + ', cerrado, solapas simétricas, mangas rectas hacia abajo y ligeramente separadas del cuerpo, cayendo recto hasta abajo.', /abrigo|gabardina|trench/],
+  ['Americana', '🤵', 'una americana o blazer', MI('la', 'puesta') + ', abotonada, solapas simétricas, hombros bien armados, mangas rectas hacia abajo y ligeramente separadas del cuerpo.', /americana|blazer/],
+  ['Traje', '🕴️', 'un traje completo (chaqueta y pantalón)', MI('lo', 'puesto') + ', chaqueta abotonada arriba y el pantalón debajo, a continuación, como un conjunto puesto; perneras rectas y paralelas.', /\btrajes?\b(?! de bano)|esmoquin/],
+  ['Chándal', '🏃', 'un chándal completo (parte de arriba y pantalón)', MI('lo', 'puesto') + ', la parte de arriba cerrada y el pantalón debajo, a continuación, como un conjunto puesto; perneras rectas y paralelas.', /chandal/],
+  ['Vestido', '👗', 'un vestido', MI('lo', 'puesto') + ', con su caída natural, simétrico, tirantes o mangas bien colocados y la falda con vuelo suave.', /vestido/],
+  ['Falda', '🩱', 'una falda', MI('la', 'puesta') + ', cintura arriba y cerrada, simétrica y con su caída natural.', /falda/],
+  ['Pantalón corto', '🩳', 'unos pantalones cortos', MI('los', 'puestos') + ', cintura arriba y cerrada, las dos perneras paralelas y ligeramente separadas.', /\bshorts?\b|bermuda|pantalon(es)? cortos?/],
+  ['Bañador', '🩲', 'un bañador', MI('lo', 'puesto') + ', cintura arriba, simétrico, con el cordón atado y centrado si lo tiene.', /banador|bikini|traje de bano/],
+  ['Ropa interior', '🩲', 'una prenda de ropa interior', MI('la', 'puesta') + ', simétrica, con la goma de la cintura arriba y bien estirada.', /calzoncillo|boxer|\bslips?\b|braga|tanga|sujetador|ropa interior/],
+  ['Calcetines', '🧦', 'un par de calcetines', 'el par completo, los dos juntos y en paralelo, de perfil, con forma de pie (como si estuvieran puestos), con las puntas hacia la izquierda.', /calcetin/],
+  ['Botas', '🥾', 'un par de botas', 'el par completo, las dos juntas, vistas en tres cuartos desde un lateral, con las puntas hacia la izquierda y ligeramente hacia la cámara, de pie, con la caña recta y los cordones o cremalleras bien colocados.', /\bbot(a|as|in|ines)\b/],
+  ['Tacones', '👠', 'un par de zapatos de tacón', 'el par completo, los dos juntos, de perfil con un ligero giro de tres cuartos, con las puntas hacia la izquierda, apoyados como si estuvieran en el suelo.', /tacon|\bsalon(es)?\b/],
+  ['Zapatos de vestir', '👞', 'un par de zapatos de vestir', 'el par completo, los dos juntos, vistos en tres cuartos desde un lateral, con las puntas hacia la izquierda y ligeramente hacia la cámara, apoyados como si estuvieran en el suelo, bien cepillados y con los cordones colocados.', /zapatos? de vestir|mocasin|nautico|oxford/],
+  ['Chanclas y sandalias', '🩴', 'un par de chanclas o sandalias', 'el par completo, las dos juntas, vistas en tres cuartos y ligeramente desde arriba, con las puntas hacia la izquierda, apoyadas como si estuvieran en el suelo.', /chancl|sandali|alpargat/],
+  ['Gorra', '🧢', 'una gorra', 'en tres cuartos, con la visera hacia la izquierda y ligeramente hacia la cámara, con su forma llena, como si alguien la llevara puesta.', /gorra|visera/],
+  ['Gorro', '🎿', 'un gorro', 'de frente, con su forma llena, como si alguien lo llevara puesto, con el borde o la vuelta bien colocados.', /\bgorros?\b|beanie/],
+  ['Sombrero', '👒', 'un sombrero', 'en tres cuartos y ligeramente desde arriba, para que se vean la copa y el ala completa, con su forma perfecta.', /sombrero|pamela|boina/],
+  ['Gafas', '🕶️', 'unas gafas', 'de frente con un ligero giro de tres cuartos, con las patillas abiertas y los cristales limpios y sin reflejos.', /gafas|\blentes\b/],
+  ['Reloj', '⌚', 'un reloj', 'cerrado formando un círculo, de pie, con la esfera de frente y ligeramente girado en tres cuartos, cristal limpio y sin reflejos.', /reloj/],
+  ['Pulsera', '📿', 'una pulsera', 'cerrada formando un círculo, de pie, ligeramente girada en tres cuartos para que se vea su parte más bonita.', /pulsera|brazalete|esclava/],
+  ['Anillo', '💍', 'un anillo', 'en primer plano, de pie, ligeramente girado en tres cuartos para que se vea bien la parte de arriba, limpio y brillante pero sin destellos.', /anillo|sortija|alianza/],
+  ['Collar o cadena', '⛓️', 'un collar o cadena', 'de frente, colgando en forma de U como si alguien lo llevara puesto, cerrado, simétrico y con el colgante (si lo tiene) centrado abajo.', /collar|cadena|cordon|colgante|gargantilla/],
+  ['Pendientes', '✨', 'unos pendientes', 'en primer plano, el par completo, los dos juntos y a la misma altura, de frente y colgando con su caída natural.', /pendiente|\baros?\b|arete|zarcillo/],
+  ['Cinturón', '➰', 'un cinturón', 'enrollado sobre sí mismo en espiral, visto ligeramente desde arriba, con la hebilla de frente y bien visible.', /cinturon|\bcintos?\b|correa/],
+  ['Corbata', '👔', 'una corbata', 'de frente, con el nudo hecho arriba y cayendo recta hacia abajo, simétrica y bien planchada.', /corbata|pajarita/],
+  ['Bufanda o pañuelo', '🧣', 'una bufanda o pañuelo', 'de frente, anudado o enrollado con un lazo suelto, como colocado en el cuello de alguien, con los dos extremos cayendo hacia abajo.', /bufanda|panuelo|\bfular|panoleta/],
+  ['Guantes', '🧤', 'un par de guantes', 'el par completo, los dos juntos y en paralelo, de frente, con los dedos hacia arriba y con su forma llena, como si alguien los llevara puestos.', /guante/],
+  ['Mochila', '🎒', 'una mochila', 'de pie, de frente con un ligero giro de tres cuartos, cerrada y con su forma llena, como si estuviera rellena, con el asa de arriba levantada.', /mochila/],
+  ['Riñonera o cartera', '👛', 'una riñonera o cartera', 'de frente con un ligero giro de tres cuartos, cerrada y con su forma llena; si tiene correa, recogida por detrás.', /rinonera|cartera|monedero|billetera/],
+  ['Perfume', '🧴', 'un frasco de perfume', 'el frasco de pie, de frente, con el tapón puesto, la etiqueta bien visible y el cristal limpio y sin reflejos.', /perfume|colonia|fragancia/]
+];
 function vPrompts() {
   return `<h1 class="title rise">Fotos <i class="gt">pro</i></h1><p class="mut rise" style="--i:1;margin:0 0 16px">Así salen todas tus prendas iguales, como en un catálogo.</p>
-    <div class="glass rise" style="--i:2"><ol class="steps"><li><div>Hazle una foto a la prenda con el móvil, como salga.</div></li><li><div>Abre <b>ChatGPT</b>, adjunta tu foto y pega el texto de su categoría.</div></li><li><div>Descarga el PNG que te devuelve y súbelo aquí con <b>Añadir</b>. La app lo centra y lo deja en el mismo formato que las demás.</div></li></ol></div>
-    <div class="sec">Un texto por categoría</div><div class="cols">${S.d.cats.map((c, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${esc(c.icono || '✨')}</span> ${esc(c.nombre)}</h3><div class="prompt" id="pr${i}">${esc(promptDe(c.nombre))}</div><button class="btn sm" onclick="copia('pr${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>`;
+    <div class="glass rise" style="--i:2"><ol class="steps"><li><div>Hazle una foto a la prenda con el móvil, como salga.</div></li><li><div>Abre <b>ChatGPT</b>, adjunta tu foto y pega el texto de su categoría (si no está, mira en <b>Otros</b>, al final).</div></li><li><div>Descarga el PNG que te devuelve y súbelo aquí con <b>Añadir</b>. La app lo centra y lo deja en el mismo formato que las demás.</div></li></ol></div>
+    <div class="sec">Un texto por categoría</div><div class="cols">${S.d.cats.map((c, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${esc(c.icono || '✨')}</span> ${esc(c.nombre)}</h3><div class="prompt" id="pr${i}">${esc(promptDe(c.nombre))}</div><button class="btn sm" onclick="copia('pr${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>
+    <div class="sec">¿No está lo que buscas?</div>
+    <div class="glass glow"><h3 class="h3">${ic('fiesta')} Otros</h3><p class="mut" style="font-size:13.5px;margin-top:0">Textos ya preparados para ${OTROS.length} tipos de prenda y complemento más (camisas, botas, relojes, gafas, anillos, perfumes…) y, al final, uno <b style="color:var(--tx)">genérico</b> para cualquier otra cosa.</p>
+      <button class="btn" onclick="otrosModal()">${ic('fiesta')} Ver los ${OTROS.length + 1} textos</button></div>`;
+}
+function otrosModal() {
+  modal(`<h3>Otros textos</h3><p class="mut" style="margin-top:0;font-size:13.5px">Toca el que necesites.</p>
+    <div class="otros">${OTROS.map((o, i) => `<button class="pill" onclick="otroVer(${i})"><span>${o[1]}</span>${o[0]}</button>`).join('')}<button class="pill ok" onclick="otroVer(-1)"><span>✨</span>Genérico</button></div>
+    <button class="btn ghost big" style="margin-top:16px" onclick="closeModal()">Cerrar</button>`);
+}
+function otroVer(i) {
+  const o = OTROS[i], gen = !o, txt = gen ? promptTxt('[QUÉ ES]', '[CÓMO COLOCARLO]') : promptTxt(o[2], o[3]);
+  modal(`<h3>${gen ? '✨ Genérico' : o[1] + ' ' + esc(o[0])}</h3>
+    ${gen ? `<p class="mut" style="font-size:13.5px;margin-top:0">Sirve para cualquier cosa. Cópialo y, antes de enviarlo, <b style="color:var(--tx)">cambia las dos partes entre corchetes</b> por lo tuyo (borrando también los corchetes).</p>` : ''}
+    <div class="prompt" id="protro" style="max-height:38vh">${esc(txt).replace(/\[[^\]]+\]/g, m => '<b style="color:var(--a2)">' + m + '</b>')}</div>
+    ${gen ? `<div class="genx"><p><b>[QUÉ ES]</b> — qué hay en la foto, con «un» o «una» delante: <i>un paraguas</i>, <i>una diadema</i>, <i>unos gemelos</i>.</p><p><b>[CÓMO COLOCARLO]</b> — cómo quieres verlo. Por ejemplo: <i>de frente con un ligero giro de tres cuartos, de pie, cerrado y con su forma natural</i>. Si es un par, añade <i>el par completo, los dos juntos</i>.</p></div>` : ''}
+    <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="otrosModal()">${ic('atras')} Otros</button><button class="btn" onclick="copia('protro',this)">${ic('copiar')} Copiar texto</button></div>`);
 }
 function copia(id, b) { navigator.clipboard.writeText($('#' + id).textContent).then(() => { toast('Texto copiado: pégalo en ChatGPT con tu foto', 'ok'); }).catch(() => toast('No se ha podido copiar. Mantén pulsado el texto y cópialo', 'bad')); }
 
