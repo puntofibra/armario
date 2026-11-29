@@ -904,6 +904,11 @@ async function mideVarias(as, cada) {
    [x, y, ancho máx, alto máx, capa, giro] y, si hay chaqueta y parte de arriba, la chaqueta se abre a un lado.
    Con varias del mismo tipo (dos chaquetas, tres pantalones…) se ponen en fila, solapadas lo justo para que quepan grandes. */
 const FILAS = { cabeza: [7.5, 11, 26, 6], arriba: [30, 36, 62, 4], abajo: [63, 43, 46, 3], pies: [90.5, 13, 40, 5] };
+// alto de cada complemento en proporción a la prenda de arriba (un collar mide menos de la mitad que un jersey), y entre ellos:
+// collar o cordón > pulsera o reloj > anillo o pendientes. Luego cada uno se puede agrandar o encoger con + y −.
+const TAM_EXTRA = { joya: .42, cuello: .5, perfume: .3, muneca: .28, pulsera: .28, tobillo: .28, ojos: .24, dedo: .19, oreja: .19 };
+const ORDEN_EXTRA = ['ojos', 'pelo', 'oreja', 'cuello', 'joya', 'perfume', 'muneca', 'pulsera', 'dedo', 'cintura', 'manos', 'bolso', 'tobillo', 'calcetin', 'sujetador', 'interior'];
+const altoExtra = (p, m, ref, tope) => { const t = tipoDe(art(p.a)), f = t && TAM_EXTRA[t[1]], T = f ? f * ref : tope; return Math.min(T, T / (m.ar * .75), 24 / m.ar); };
 function colocar(pz) {
   const G = {}, l = pzLista(pz), por = {}; l.forEach(p => { (por[p.s] || (por[p.s] = [])).push(p); });
   const med = p => { const m = PX[fotoCara(art(p.a), p.c)], b = m ? m.b : [.05, .05, .9, .9]; return { b, op: m && m.o, ar: b[2] * (m ? m.q : .75) / b[3] * (4 / 3) }; };
@@ -911,7 +916,8 @@ function colocar(pz) {
   if (Object.keys(por).every(s => por[s].length === 1)) {
     const dos = por.abrigo && por.arriba;
     const B = { cabeza: [dos ? 61 : 50, 7.5, 26, 11, 6, 0], abrigo: dos ? [28, 31.5, 46, 37, 2, -7] : [50, 30, 66, 38, 4, 0], arriba: dos ? [61, 30, 52, 35, 4, 0] : [50, 30, 62, 36, 4, 0], abajo: [dos ? 56 : 50, 63, 46, 43, 3, 0], pies: [dos ? 56 : 50, 90.5, 40, 13, 5, 0], extra: dos ? [20, 72, 24, 22, 5, -6] : [86, 64, 24, 22, 5, 7] };
-    l.forEach(p => { const m = med(p), b = B[p.s] || B.extra, h = Math.min(b[3], b[2] / m.ar); pon(p, m, b[0], b[1], h * m.ar, h, b[4], b[5], 0); });
+    const pr = (por.arriba || por.abrigo || [])[0], br = pr && B[pr.s], ref = pr ? Math.min(br[3], br[2] / med(pr).ar) : 36;
+    l.forEach(p => { const m = med(p), b = B[p.s] || B.extra, h = p.s === 'extra' ? altoExtra(p, m, ref, b[3]) : Math.min(b[3], b[2] / m.ar); pon(p, m, b[0], b[1], h * m.ar, h, b[4], b[5], 0); });
     return G;
   }
   const fila = { cabeza: por.cabeza || [], arriba: (por.abrigo || []).concat(por.arriba || []), abajo: por.abajo || [], pies: por.pies || [] }, ex = por.extra || [];
@@ -924,8 +930,12 @@ function colocar(pz) {
     let x = cx - (suma + sep * (n - 1)) * e / 2;
     it.forEach((i, k) => { pon(i.p, i.m, x + i.w * e / 2, F[0] + (sep < 0 ? (k % 2 ? 1.2 : -1.2) : 0), i.w * e, i.h * e, F[3], sep < 0 ? (k - (n - 1) / 2) * 3 : 0, k); x += (i.w + sep) * e; });
   });
-  const hm = ne ? Math.min(22, 76 / ne - 2) : 0;
-  ex.forEach((p, i) => { const m = med(p), h = Math.min(hm, 22 / m.ar); pon(p, m, 87, 55 + (i - (ne - 1) / 2) * (hm + 2), h * m.ar, h, 5, ne === 1 ? 7 : 0, i); });
+  if (!ne) return G;
+  const pr = fila.arriba[0], gr = pr && G[pr.a], ref = gr ? gr.h / (pr.k || 1) : 36;
+  const it = ex.map(p => { const m = med(p); return { p, m, h: altoExtra(p, m, ref, 22) }; }), sep = Math.min(3, 30 / ne);
+  const e = Math.min(1, (84 - sep * (ne - 1)) / it.reduce((t, i) => t + i.h, 0));      // si no caben en la columna, encogen todos a la vez y se mantiene la proporción
+  let y = 53 - (it.reduce((t, i) => t + i.h, 0) * e + sep * (ne - 1)) / 2;
+  it.forEach((i, k) => { const h = i.h * e; pon(i.p, i.m, 87, y + h / 2, h * i.m.ar, h, 5, ne === 1 ? 7 : 0, k); y += h + sep; });
   return G;
 }
 function escHtml(pz, vivo) {
@@ -1041,6 +1051,7 @@ const PRENDAS = [
 // En julio no saldrán sudaderas ni chaquetas, y en enero no saldrán chanclas ni bañadores.
 const CLIMA = [[8, 2, 0], [7, 3, 0], [3, 7, 0], [1, 8, 1], [0, 6, 4], [0, 2, 8], [0, 0, 10], [0, 0, 10], [0, 3, 7], [0, 8, 2], [4, 6, 0], [8, 2, 0]];
 const COMPLEMENTOS = ['cuello', 'manos', 'ojos', 'muneca', 'pulsera', 'tobillo', 'oreja', 'dedo', 'joya', 'cintura', 'pelo'];
+const JOYAS = ['joya', 'pulsera', 'dedo', 'oreja', 'tobillo'];
 const SIN_COLOR = { perfume: 1, calcetin: 1, interior: 1, sujetador: 1, ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
 const MARCAS = /polo ralph lauren|ralph lauren|us polo assn|us polo|polo club|la martina polo|(pepe|tommy|armani|versace|guess|trussardi|calvin klein|liu jo|ck|cross|lois) jeans|the north face|north face|top ?shop|\bboss\b|new balance|capa ?bomber/g;
 const AMB = { d: 'deportivo', u: 'urbano', a: 'arreglado', f: 'formal', p: 'playa' };
@@ -1095,7 +1106,10 @@ function sugerir() {
     if (rol.pies && Math.random() < .5) pon('calcetin');      // calcetines solo si hay calzado (y nunca en ambiente de playa)
     if (Math.random() < .35) pon('interior'); if (Math.random() < .35) pon('sujetador');
     pon('perfume');      // el perfume va aparte: no cuenta como complemento ni para el color
-    let nc = 0; COMPLEMENTOS.slice().sort(() => Math.random() - .5).forEach(r => { if (nc < 3 && pool[r] && Math.random() < .2 && pon(r)) nc++; });
+    let nc = 0; COMPLEMENTOS.filter(r => !JOYAS.includes(r)).sort(() => Math.random() - .5).forEach(r => { if (nc < 3 && pool[r] && Math.random() < .2 && pon(r)) nc++; });
+    // las joyas, o todas o ninguna: si el look lleva joyas saca una de cada tipo que haya (cordón o collar, pulsera, anillo, pendientes, tobillera)
+    if (JOYAS.some(r => pool[r]) && Math.random() < .7) JOYAS.forEach(r => pon(r));
+    const oe = p => { const t = tipoDe(art(p.a)), i = ORDEN_EXTRA.indexOf(t ? t[1] : ''); return i < 0 ? 99 : i; }; pz.sort((a, b) => (a.s === 'extra' ? 1 + oe(a) : 0) - (b.s === 'extra' ? 1 + oe(b) : 0));
     if (pz.length < 2 || !(rol.arriba || rol.abajo || rol.entero || rol.abrigo)) continue;
     const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
     const n = notaLook(pz); cs[f] = { pz, f, m, e, c: n[0], n: n[1] };
