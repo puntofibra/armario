@@ -173,7 +173,7 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .esc::after{content:"";position:absolute;left:12%;right:12%;bottom:1.5%;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);z-index:0}
 .pz{position:absolute;transform:translate(calc(var(--px,0)*var(--d,0)*1.5px),calc(var(--py,0)*var(--d,0)*1.5px)) rotate(var(--r,0deg));transition:transform .25s ease-out}
 .pz img{position:absolute;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 .5em .55em rgba(0,0,0,.6))}
-.pz.op img{border-radius:8%}.pz.lent img{filter:grayscale(.85) brightness(.6) drop-shadow(0 .5em .55em rgba(0,0,0,.6))}
+.pz.op img{border-radius:8%}.pz.pto img,.pbs .pz.pto.sel img{filter:drop-shadow(0 .06em .07em rgba(0,0,0,.45))}.pbs .pz.pto.sel img{filter:drop-shadow(0 0 .1em var(--a2)) drop-shadow(0 .06em .07em rgba(0,0,0,.45))}.pz.lent img{filter:grayscale(.85) brightness(.6) drop-shadow(0 .5em .55em rgba(0,0,0,.6))}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .lk{position:relative;border:1px solid var(--bd);border-radius:20px;background:#12100d;padding:0;cursor:pointer;color:inherit;overflow:hidden;text-align:center;font-size:8px;transition:transform .25s,border-color .25s,box-shadow .25s}
 .lk:hover{transform:translateY(-4px);border-color:var(--a);box-shadow:0 20px 40px rgba(0,0,0,.5)}.lk:hover .pz{--py:-1}
@@ -268,6 +268,11 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 @media(min-width:900px){.cathd{margin:-34px -40px 20px;padding:14px 40px}}
 .creador{display:flex;flex-direction:column;align-items:center;gap:2px;margin:18px auto 0;padding:10px 18px;width:fit-content;max-width:100%;border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--mut);font-size:12.5px;letter-spacing:.3px;transition:border-color .2s,transform .2s,background .2s}
 .creador:hover{border-color:var(--a);transform:translateY(-2px);background:rgba(217,182,111,.06)}.creador b{color:var(--a2);font-family:var(--serif);font-size:16px;letter-spacing:1px}.creador small{display:flex;align-items:center;gap:5px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--a)}.creador small .ic{width:11px;height:11px;transform:rotate(180deg)}
+.mdbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;width:min(420px,calc(100vw - 28px));padding:13px 16px 12px;border-radius:18px;border:1px solid var(--bd2);background:rgba(18,16,13,.94);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(217,182,111,.08);animation:mdin .35s ease-out;pointer-events:none}
+@keyframes mdin{from{opacity:0;transform:translate(-50%,14px)}}
+.mdbar .mdt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px}.mdbar .mdt b{color:var(--a2);font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:600}
+.mdbar .mdl{height:5px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin:8px 0 7px}.mdbar .mdl i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--a2));box-shadow:0 0 12px rgba(217,182,111,.6);transition:width .25s ease-out}
+.mdbar small{display:block;color:var(--mut);font-size:11.5px;line-height:1.35}.mdbar.fin{transition:opacity .5s .6s;opacity:0}.mdbar.fin small{visibility:hidden}
 .secb{order:2;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd2);border-radius:999px;background:rgba(217,182,111,.05);color:var(--a2);font-size:11.5px;letter-spacing:.6px;text-transform:none;padding:6px 12px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}.secb:hover{background:rgba(217,182,111,.14);border-color:var(--a)}.secb .ic{width:13px;height:13px}
 .ordl{display:grid;gap:6px;max-height:54vh;overflow-y:auto;padding-right:2px}
 .ordr{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:14px;padding:7px 8px 7px 12px;background:rgba(255,255,255,.02)}.ordr.mov{animation:ordmov .45s ease-out}
@@ -877,7 +882,7 @@ function imgPix(a, f = a.foto) {
 function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m; let h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; } return [h, s, l]; }
 // familia de color: N0 negro · N1 gris · N2 blanco · T tierra/beige · M marino/vaquero (todas neutras) · C0…C11 colores
 function cubo(r, g, b) { const [h, s, l] = hsl(r, g, b); if (l < .15) return 'N0'; if (s < .14) return l > .8 ? 'N2' : 'N1'; if (l > .9) return 'N2'; if (h >= 15 && h <= 55 && s < .5) return 'T'; if (h >= 190 && h <= 260 && (l < .3 || s < .45)) return 'M'; return 'C' + Math.floor(h / 30); }
-const pxOk = f => PX[f] && PX[f].ba != null;      // las medidas antiguas no traían el ancho del cuello: se vuelven a tomar
+const pxOk = f => PX[f] && PX[f].v === 3;      // las medidas antiguas no traían el ancho del cuello: se vuelven a tomar
 async function mide(a, f = a.foto) {
   if (pxOk(f)) return PX[f];
   const i = await imgPix(a, f), W = 96, H = Math.max(1, Math.round(W * i.naturalHeight / i.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -896,15 +901,25 @@ async function mide(a, f = a.foto) {
     let a = -1, z = -1; for (let u = x1; u <= x2; u++) if (al(u, yt)) { if (a < 0) a = u; z = u; } if (a >= 0) ci = (z - a + 1) / bw;
     if (al(cx, yb)) { let l = cx, r = cx; while (l > x1 && al(l - 1, yb)) l--; while (r < x2 && al(r + 1, yb)) r++; ba = (r - l + 1) / bw; } }
   // ancho del cuello: lo que mide la prenda justo debajo de su punto más alto, por el centro (en una camiseta o una chaqueta, lo más alto es el cuello)
-  let cu = 0; if (!opaco) { const yy = Math.min(y2, y1 + Math.max(1, Math.round((y2 - y1) * .025))), ca = Math.round((x2 - x1) * .18); let a = -1, z = -1; for (let u = x1 + ca; u <= x2 - ca; u++) if (d[(yy * W + u) * 4 + 3] > 40) { if (a < 0) a = u; z = u; } if (a >= 0) cu = (z - a + 1) / (x2 - x1 + 1); if (cu > .62) cu = 0; }
-  PX[f] = { b: opaco ? [0, 0, 1, 1] : [r4(x1 / W), r4(y1 / H), r4((x2 - x1 + 1) / W), r4((y2 - y1 + 1) / H)], q: r4(W / H), o: opaco ? 1 : 0, c: opaco ? [] : cols, n: r4(cu), ci: r4(ci), ba: r4(ba) };
+  let cu = 0; if (!opaco) { const yy = Math.min(y2, y1 + 1), ca = Math.round((x2 - x1) * .18); let a = -1, z = -1; for (let u = x1 + ca; u <= x2 - ca; u++) if (d[(yy * W + u) * 4 + 3] > 40) { if (a < 0) a = u; z = u; } if (a >= 0) cu = (z - a + 1) / (x2 - x1 + 1); if (cu > .36) cu = 0; }
+  PX[f] = { b: opaco ? [0, 0, 1, 1] : [r4(x1 / W), r4(y1 / H), r4((x2 - x1 + 1) / W), r4((y2 - y1 + 1) / H)], q: r4(W / H), o: opaco ? 1 : 0, c: opaco ? [] : cols, n: r4(cu), ci: r4(ci), ba: r4(ba), v: 3 };
   pxGuarda(); return PX[f];
+}
+// barra de «tomando medidas»: aparece abajo mientras se miden muchas fotos de golpe (la primera vez, o tras una mejora del probador)
+const MD = { t: 0, h: 0, n: 0 };
+function mdPinta() {
+  let el = $('#mdbar');
+  if (!MD.n) { MD.t = MD.h = 0; if (el) { el.classList.add('fin'); el.querySelector('b').textContent = '100%'; el.querySelector('i').style.width = '100%'; el.querySelector('span').textContent = 'Listo: tu armario está a medida'; setTimeout(() => { if (!MD.n) el.remove(); }, 1100); } return; }
+  if (!el) { el = document.createElement('div'); el.id = 'mdbar'; el.className = 'mdbar'; el.innerHTML = '<div class="mdt"><span></span><b></b></div><div class="mdl"><i></i></div><small>Solo ocurre una vez: así cada prenda sale en su sitio y a su tamaño.</small>'; document.body.appendChild(el); }
+  const pc = Math.min(99, Math.round(MD.h / Math.max(1, MD.t) * 100)); el.classList.remove('fin');
+  el.querySelector('span').textContent = 'Tomando medidas a tus prendas… ' + Math.min(MD.h + 1, MD.t) + ' de ' + MD.t; el.querySelector('b').textContent = pc + '%'; el.querySelector('i').style.width = pc + '%';
 }
 // mide varias prendas sin saturar; devuelve cuántas ha medido de nuevas
 async function mideVarias(as, cada) {
   const cola = []; as.forEach(a => { if (!a) return; if (a.foto && !pxOk(a.foto)) cola.push([a, a.foto]); if (a.foto2 && !pxOk(a.foto2)) cola.push([a, a.foto2]); }); let n = 0;
-  const uno = async () => { while (cola.length) { const q = cola.shift(); try { await mide(q[0], q[1]); n++; if (cada) cada(q[0]); } catch (e) {} } };
-  await Promise.all([uno(), uno(), uno()]); return n;
+  const tot = cola.length, barra = tot >= 6; if (barra) { MD.t += tot; MD.n++; mdPinta(); }      // si hay muchas por medir, se avisa con una barra
+  const uno = async () => { while (cola.length) { const q = cola.shift(); try { await mide(q[0], q[1]); n++; if (cada) cada(q[0]); } catch (e) {} if (barra) { MD.h++; mdPinta(); } } };
+  await Promise.all([uno(), uno(), uno()]); if (barra) { MD.n--; mdPinta(); } return n;
 }
 
 /* colocación en % del escenario (3:4). Con una sola prenda de cada tipo se monta el look «de revista»: cada una en su sitio
@@ -920,8 +935,8 @@ const altoExtra = (p, m, ref, tope) => { const t = tipoDe(art(p.a)), f = t && TA
 // solo se ve por donde pisa la prenda; lo que queda sobre el fondo se recorta, como si pasara por detrás del cuello
 const ES_COLLAR = /collar|cadena|cordon|colgante|gargantilla|choker|medalla|rosario|\bdijes?\b/;
 const esCollar = a => { const t = tipoDe(a); return !!t && t[1] === 'joya' && ES_COLLAR.test(norm(((cat(a.cat) || {}).nombre || '') + ' ' + (a.nombre || ''))); };
-// el collar tiene que quedar algo más abierto que el cuello de la prenda: si de serie sale más estrecho, se agranda lo justo (luego + y − siguen mandando)
-const holgura = (w, d) => { const n = (PX[d.f] || {}).n || 0, pide = n * d.w * 1.22; return n && w < pide ? Math.min(3, pide / w) : 1; };
+// el collar se ajusta al cuello de la prenda, solo un pelín más abierto: ni por dentro del cuello ni colgando enorme sobre el pecho (luego + y − siguen mandando)
+const holgura = (w, d) => { const n = (PX[d.f] || {}).n || 0, pide = n * d.w * 1.08; return n ? Math.max(.6, Math.min(1.6, pide / w)) : 1; };
 function colocar(pz) { const G = colocar0(pz), l = pzLista(pz);
   l.forEach(p => { const g = G[p.a]; if (!g || g.op || !esCollar(g.a)) return; let m = null;
     l.forEach(q => { const h = G[q.a]; if (!h || q === p || (q.s !== 'arriba' && q.s !== 'abrigo')) return; if (Math.abs(g.x - h.x) < h.w / 2 && Math.abs(g.y - h.y) < h.h / 2 && (!m || h.zi > m.zi)) m = h; });
@@ -981,7 +996,7 @@ function escHtml(pz, vivo) {
   const G = colocar(pz), f = n => n.toFixed(2);
   return pzLista(pz).map(p => {
     const g = G[p.a];
-    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%${mascCss(g, vivo ? 700 : 500)}">${vivo && g.a.foto2 ? TOCA : ''}</div>`;
+    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}${g.m ? ' pto' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%${mascCss(g, vivo ? 700 : 500)}">${vivo && g.a.foto2 ? TOCA : ''}</div>`;
   }).join('');
 }
 
@@ -1265,7 +1280,7 @@ function pbMove(e) {
   p.dx = cl(m.dx + ax / m.w * 100); p.dy = cl(m.dy + ay / m.h * 100);
   m.el.style.left = (m.l + p.dx - m.dx) + '%'; m.el.style.top = (m.t + p.dy - m.dy) + '%';
   // mientras se arrastra, el collar se va recortando en vivo al pasar por encima de la prenda
-  const G = colocar(P.pz); $$('#pbpz .pz').forEach(z => { const g = G[z.dataset.a], i = z.querySelector('img'); if (!g || !i || !esCollar(g.a)) return; const c = mascCss(g, 700).split(';mask:')[1] || 'none'; i.style.webkitMask = c; i.style.mask = c; z.style.setProperty('--r', g.r + 'deg'); z.style.left = (g.x - g.w / 2) + '%'; z.style.top = (g.y - g.h / 2) + '%'; z.style.width = g.w + '%'; z.style.height = g.h + '%'; });
+  const G = colocar(P.pz); $$('#pbpz .pz').forEach(z => { const g = G[z.dataset.a], i = z.querySelector('img'); if (!g || !i || !esCollar(g.a)) return; const c = mascCss(g, 700).split(';mask:')[1] || 'none'; i.style.webkitMask = c; i.style.mask = c; z.style.setProperty('--r', g.r + 'deg'); z.classList.toggle('pto', !!g.m); z.style.left = (g.x - g.w / 2) + '%'; z.style.top = (g.y - g.h / 2) + '%'; z.style.width = g.w + '%'; z.style.height = g.h + '%'; });
 }
 function pbUp() {
   const m = P && P.mv; if (!m) return; P.mv = null; m.el.classList.remove('mv');
@@ -1305,13 +1320,13 @@ async function lookBlob(pz, nombre) {
   const G = colocar(pz);
   l.map((p, i) => ({ g: G[p.a], im: ims[i] })).sort((a, b) => a.g.zi - b.g.zi).forEach(({ g, im }) => {
     const pinta = (x, g, im, sombra) => { const w = g.w / 100 * W, h = g.h / 100 * HE, nw = im.naturalWidth, nh = im.naturalHeight;
-      x.save(); x.translate(g.x / 100 * W, g.y / 100 * HE); x.rotate(g.r * Math.PI / 180); if (sombra) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 36; x.shadowOffsetY = 22; }
+      x.save(); x.translate(g.x / 100 * W, g.y / 100 * HE); x.rotate(g.r * Math.PI / 180); if (sombra === 2) { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 5; x.shadowOffsetY = 4; } else if (sombra) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 36; x.shadowOffsetY = 22; }
       x.drawImage(im, g.b[0] * nw, g.b[1] * nh, g.b[2] * nw, g.b[3] * nh, -w / 2, -h / 2, w, h); x.restore(); };
     const q = g.m && l.findIndex(p => G[p.a] === g.m);
     if (!g.m || q < 0) return pinta(x, g, im, 1);
     // collar puesto: se pinta aparte y se recorta con la silueta de la prenda
     const c2 = document.createElement('canvas'); c2.width = W; c2.height = HE; const y = c2.getContext('2d');
-    pinta(y, g, im, 1); y.globalCompositeOperation = 'destination-in'; pinta(y, g.m, ims[q], 0); x.drawImage(c2, 0, 0);
+    pinta(y, g, im, 2); y.globalCompositeOperation = 'destination-in'; pinta(y, g.m, ims[q], 0); x.drawImage(c2, 0, 0);
   });
   x.strokeStyle = 'rgba(217,182,111,.45)'; x.lineWidth = 2; x.strokeRect(24, 24, W - 48, H - 48);
   x.textAlign = 'center'; x.fillStyle = '#f3dca6'; x.font = '600 60px "Cormorant Garamond", Georgia, serif'; x.fillText(nombre || 'Mi outfit', W / 2, H - 104, W - 120);
