@@ -38,7 +38,7 @@ const HOJAS = {
 const PROPIAS = { usuarios: 1, categorias: 1, articulos: 1, prestamos: 1, outfits: 1, config: 1 };
 const TEXTO = { usuarios: 'D:D', categorias: 'A:A', articulos: 'A:D', prestamos: 'A:G', outfits: 'A:C', paneles: 'A:C', codigos: 'A:D', amigos: 'A:I' };
 const TEXTO2 = { articulos: ['cod'] };      // columnas sueltas que también van como texto
-const CATS_DEF = [['zapatos', 'Zapatos', '👟', 1], ['chaquetas', 'Chaquetas', '🧥', 2], ['bolsos', 'Bolsos', '👜', 3], ['camisetas', 'Camisetas', '👕', 4], ['sudaderas', 'Sudaderas', '👚', 5], ['pantalones', 'Pantalones', '👖', 6]];
+const CATS_DEF = [['chaquetas', 'Chaquetas', '🧥', 1], ['sudaderas', 'Sudaderas', '👚', 2], ['camisetas', 'Camisetas', '👕', 3], ['pantalones', 'Pantalones', '👖', 4], ['zapatos', 'Zapatos', '👟', 5], ['bolsos', 'Bolsos', '👜', 6]];
 const CONFIG_DEF = { empresa: 'Manu', appUrl: APP_URL_DEF };
 
 /* ---------------- entrada ---------------- */
