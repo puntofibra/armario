@@ -729,9 +729,13 @@ function sinPago_(p) { return esFecha_(p.vence) ? Math.floor((Date.parse(hoy_())
 function fEs_(f) { return String(f || '').split('-').reverse().join('/'); }
 function limpieza_(d) {
   yo_(d, true); soloPrincipal_();
-  const hoy = hoy_(), ps = paneles_().filter(p => p.licencia && p.tipo !== 'vitalicia' && sinPago_(p) >= SIN_PAGO_AVISO);
-  if (!d.ya) return { revisar: ps.map(p => String(p.licencia)) };
-  const c = conf_(), borrar = [];
+  if (!d.ya) return { revisar: paneles_().filter(p => p.licencia && p.tipo !== 'vitalicia' && sinPago_(p) >= SIN_PAGO_AVISO).map(p => String(p.licencia)) };
+  return { borrar: limpiezaHaz_() };
+}
+// escribe a los clientes que entran en su último mes y devuelve los armarios que el administrador ya puede borrar
+function limpiezaHaz_() {
+  _pan = '';
+  const hoy = hoy_(), ps = paneles_().filter(p => p.licencia && p.tipo !== 'vitalicia' && sinPago_(p) >= SIN_PAGO_AVISO), c = conf_(), borrar = [];
   ps.forEach(p => {
     const n = sinPago_(p), pub = panPub_(p);
     if (!esFecha_(p.avisado)) {
@@ -746,7 +750,44 @@ function limpieza_(d) {
     const desdeAviso = Math.floor((Date.parse(hoy) - Date.parse(String(p.avisado))) / 864e5), aplazado = esFecha_(p.aplazado) && Math.floor((Date.parse(hoy) - Date.parse(String(p.aplazado))) / 864e5) < APLAZA_DIAS;
     if (n >= SIN_PAGO_BORRAR && desdeAviso >= AVISO_MARGEN && !aplazado) borrar.push({ id: pub.id, nombre: pub.nombre, email: pub.admin, vence: String(p.vence), dias: n, prendas: pub.prendas, avisado: String(p.avisado), licencia: pub.licencia });
   });
-  return { borrar: borrar };
+  return borrar;
+}
+/* ---------------- revisión diaria automática ----------------
+   Para que los avisos salgan aunque el administrador no abra la app. Se instala una sola vez ejecutando instalarAviso() desde el editor
+   (pide permiso para crear el activador y para consultar el programa de Licencias). Cada mañana:
+   1) pregunta a Licencias el estado real de los armarios que parecen llevar mucho sin pagar, por si han renovado sin entrar
+   2) escribe a los clientes a los que les queda un mes
+   3) avisa por correo al administrador de los que ya se pueden borrar (como mucho, una vez al mes por armario) */
+const LIC_API_DEF = 'https://script.google.com/macros/s/AKfycbxTaSviHO-j8OwVnQa0aPMeOYc4Q3pLr5tyAZ5IikVdsghZbFJ4pXtBKFdIIk9KGEZe/exec';
+function instalarAviso() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'tareaDiaria').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('tareaDiaria').timeBased().everyDays(1).atHour(10).inTimezone('Europe/Madrid').create();
+  UrlFetchApp.getRequest(LIC_API_DEF);      // solo para que Google pida ya el permiso de consultar Licencias
+  return 'Revisión diaria instalada: cada mañana entre las 10 y las 11.';
+}
+function tareaDiaria() {
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    _pan = ''; _memo = {};
+    const k = licKey_(), url = PropertiesService.getScriptProperties().getProperty('LIC_API') || LIC_API_DEF; if (!k) return;
+    paneles_().filter(p => p.licencia && p.tipo !== 'vitalicia' && sinPago_(p) >= SIN_PAGO_AVISO).forEach(p => {
+      try {
+        const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'text/plain;charset=utf-8', payload: JSON.stringify({ a: 'sub', app: 'armario', op: 'estado', codigo: String(p.licencia) }), muteHttpExceptions: true, followRedirects: true });
+        const e = JSON.parse(r.getContentText() || '{}');
+        if (e && e.ok && e.firma) licEstado_({ est: e });      // comprueba la firma y apunta la nueva fecha si ha renovado
+      } catch (x) {}
+    });
+    _memo = {};
+    const borrar = limpiezaHaz_(), P = PropertiesService.getScriptProperties(), hoy = hoy_(), nuevos = [];
+    borrar.forEach(x => { const u = P.getProperty('AVADM_' + x.id); if (!esFecha_(u) || Math.floor((Date.parse(hoy) - Date.parse(u)) / 864e5) >= APLAZA_DIAS) { nuevos.push(x); P.setProperty('AVADM_' + x.id, hoy); } });
+    if (nuevos.length) {
+      _pan = ''; const c = conf_();
+      correo_(admin_(), nuevos.length === 1 ? 'Un armario lleva más de un año sin pagar' : nuevos.length + ' armarios llevan más de un año sin pagar',
+        'Estos armarios han superado el año sin ningún pago. A sus dueños ya se les avisó por correo y no han renovado:<br><br>'
+        + nuevos.map(x => '• <b>' + limpia_(x.nombre) + '</b> (' + limpia_(x.email) + ') · sin pagar desde el ' + fEs_(x.vence) + ' · ' + x.prendas + ' prendas').join('<br>')
+        + '<br><br>Entra en la app y te preguntará, uno por uno, si quieres <b>borrar su cuenta y sus fotos</b> o mantenerlo de momento.<br><br><a href="' + c.appUrl + '" style="color:#d9b66f;font-weight:700">Abrir Mi Armario</a>', c);
+    }
+  } finally { try { lock.releaseLock(); } catch (e) {} }
 }
 function panAplaza_(d) {
   yo_(d, true); soloPrincipal_();

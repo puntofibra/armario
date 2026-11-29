@@ -625,7 +625,7 @@ function pc(a, o = {}) {
 }
 
 /* ═════════ ESTRUCTURA ═════════ */
-function go(tab) { S.tab = tab; S.cat = ''; S.q = ''; render(); scrollTo(0, 0); }
+function go(tab) { if (tab === 'prompts' && sinPago('fotos')) return; S.tab = tab; S.cat = ''; S.q = ''; render(); scrollTo(0, 0); }
 function render() {
   if (!S.d) return;
   const n = activos().length;
@@ -1486,6 +1486,7 @@ const PAGO_TXT = {
   ideas: ['Ideas nuevas cada día', 'Las <b>ideas de outfit automáticas</b>, pensadas para la época del año y para que los colores combinen, están incluidas en la suscripción.'],
   imagen: ['Llévate tu look', '<b>Guardar tu outfit como imagen</b> para enviarlo o enseñarlo está incluido en la suscripción.'],
   compartir: ['Enseña tu armario', 'Para <b>compartir tu armario</b> y que vean lo que tienes en venta necesitas la suscripción activa. Mientras tanto, tus enlaces están en pausa.'],
+  fotos: ['Fotos de catálogo, para suscriptores', '<b>Fotos pro</b> es el taller de tu armario: los textos que convierten una foto hecha con el móvil en una imagen de catálogo, sin fondo y con todas tus prendas iguales, por delante y por detrás. Está reservado a clientes con la suscripción activa. Las fotos que ya tienes siguen en tu armario.'],
   general: ['Tu armario, al completo', 'Tu armario está en <b>modo limitado</b>: puedes entrar y verlo todo, pero hay funciones en pausa.']
 };
 async function pagoCartel(que) {
