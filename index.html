@@ -906,21 +906,40 @@ async function mideVarias(as, cada) {
 const FILAS = { cabeza: [7.5, 11, 26, 6], arriba: [30, 36, 62, 4], abajo: [63, 43, 46, 3], pies: [90.5, 13, 40, 5] };
 // alto de cada complemento en proporción a la prenda de arriba (un collar mide menos de la mitad que un jersey), y entre ellos:
 // collar o cordón > pulsera o reloj > anillo o pendientes. Luego cada uno se puede agrandar o encoger con + y −.
-const TAM_EXTRA = { joya: .42, cuello: .5, perfume: .3, muneca: .28, pulsera: .28, tobillo: .28, ojos: .24, dedo: .19, oreja: .19 };
-const ORDEN_EXTRA = ['ojos', 'pelo', 'oreja', 'cuello', 'joya', 'perfume', 'muneca', 'pulsera', 'dedo', 'cintura', 'manos', 'bolso', 'tobillo', 'calcetin', 'sujetador', 'interior'];
+const TAM_EXTRA = { joya: .46, cuello: .5, perfume: .3, muneca: .28, pulsera: .28, tobillo: .28, ojos: .24, dedo: .19, oreja: .19 };
+const ORDEN_EXTRA = ['perfume', 'ojos', 'pelo', 'oreja', 'cuello', 'joya', 'muneca', 'pulsera', 'dedo', 'cintura', 'manos', 'bolso', 'tobillo', 'calcetin', 'sujetador', 'interior'];
 const altoExtra = (p, m, ref, tope) => { const t = tipoDe(art(p.a)), f = t && TAM_EXTRA[t[1]], T = f ? f * ref : tope; return Math.min(T, T / (m.ar * .75), 24 / m.ar); };
-function colocar(pz) {
+// collar «puesto»: un collar, cordón o cadena colocado encima de una prenda con cuello (camiseta, jersey, sudadera, chaqueta…)
+// solo se ve por donde pisa la prenda; lo que queda sobre el fondo se recorta, como si pasara por detrás del cuello
+const ES_COLLAR = /collar|cadena|cordon|colgante|gargantilla|choker|medalla|rosario|\bdijes?\b/;
+const esCollar = a => { const t = tipoDe(a); return !!t && t[1] === 'joya' && ES_COLLAR.test(norm(((cat(a.cat) || {}).nombre || '') + ' ' + (a.nombre || ''))); };
+function colocar(pz) { const G = colocar0(pz), l = pzLista(pz);
+  l.forEach(p => { const g = G[p.a]; if (!g || g.op || !esCollar(g.a)) return; let m = null;
+    l.forEach(q => { const h = G[q.a]; if (!h || q === p || h.r || (q.s !== 'arriba' && q.s !== 'abrigo')) return; if (Math.abs(g.x - h.x) < h.w / 2 && Math.abs(g.y - h.y) < h.h / 2 && (!m || h.zi > m.zi)) m = h; });
+    if (m) { g.m = m; g.r = 0; g.zi = Math.max(g.zi, m.zi + 1); } });
+  return G; }
+// máscara del collar puesto, en % de su propia foto: [tamaño, posición]
+function mascDe(g) {
+  if (!g.m) return null; const m = g.m, eje = (c, t, i) => { const iL = g[c] - g[t] / 2 - g.b[i] / g.b[i + 2] * g[t], iW = g[t] / g.b[i + 2], fL = m[c] - m[t] / 2 - m.b[i] / m.b[i + 2] * m[t], fW = m[t] / m.b[i + 2], d = Math.abs(iW - fW) < .01 ? .01 : iW - fW; return [(fW / iW * 100).toFixed(2) + '%', ((fL - iL) / d * 100).toFixed(2) + '%']; };
+  const X = eje('x', 'w', 0), Y = eje('y', 'h', 1); return [X[0] + ' ' + Y[0], X[1] + ' ' + Y[1]];
+}
+const mascCss = (g, w) => { const k = mascDe(g); if (!k) return ''; const u = `url(${fotoUrl(g.m.f, w)})`; return `;-webkit-mask:${u} ${k[1]}/${k[0]} no-repeat;mask:${u} ${k[1]}/${k[0]} no-repeat`; };
+function colocar0(pz) {
   const G = {}, l = pzLista(pz), por = {}; l.forEach(p => { (por[p.s] || (por[p.s] = [])).push(p); });
   const med = p => { const m = PX[fotoCara(art(p.a), p.c)], b = m ? m.b : [.05, .05, .9, .9]; return { b, op: m && m.o, ar: b[2] * (m ? m.q : .75) / b[3] * (4 / 3) }; };
-  const pon = (p, m, x, y, w, h, z, r, n) => { const k = p.k || 1, c = p.z || z; G[p.a] = { x: x + (p.dx || 0), y: y + (p.dy || 0), w: w * k, h: h * k, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op }; };
+  const pon = (p, m, x, y, w, h, z, r, n) => { const k = p.k || 1, c = p.z || z; G[p.a] = { f: fotoCara(art(p.a), p.c), x: x + (p.dx || 0), y: y + (p.dy || 0), w: w * k, h: h * k, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op }; };
+  // de entrada, el collar o cordón sale ya puesto sobre la prenda de arriba (asomando un poco por encima del cuello); el resto de complementos, en columna a la derecha
+  const cuelga = (p, m, d, ref, n) => { const h = altoExtra(p, m, ref, 22); pon(p, m, d.x, d.y - d.h / 2 + h * (.4 + .12 * n), h * m.ar, h, 5, 0, n); };
   if (Object.keys(por).every(s => por[s].length === 1)) {
     const dos = por.abrigo && por.arriba;
     const B = { cabeza: [dos ? 61 : 50, 7.5, 26, 11, 6, 0], abrigo: dos ? [28, 31.5, 46, 37, 2, -7] : [50, 30, 66, 38, 4, 0], arriba: dos ? [61, 30, 52, 35, 4, 0] : [50, 30, 62, 36, 4, 0], abajo: [dos ? 56 : 50, 63, 46, 43, 3, 0], pies: [dos ? 56 : 50, 90.5, 40, 13, 5, 0], extra: dos ? [20, 72, 24, 22, 5, -6] : [86, 64, 24, 22, 5, 7] };
     const pr = (por.arriba || por.abrigo || [])[0], br = pr && B[pr.s], ref = pr ? Math.min(br[3], br[2] / med(pr).ar) : 36;
-    l.forEach(p => { const m = med(p), b = B[p.s] || B.extra, h = p.s === 'extra' ? altoExtra(p, m, ref, b[3]) : Math.min(b[3], b[2] / m.ar); pon(p, m, b[0], b[1], h * m.ar, h, b[4], b[5], 0); });
+    l.forEach(p => { if (p.s === 'extra') return; const m = med(p), b = B[p.s], h = Math.min(b[3], b[2] / m.ar); pon(p, m, b[0], b[1], h * m.ar, h, b[4], b[5], 0); });
+    (por.extra || []).forEach(p => { const m = med(p), b = B.extra, d = pr && !br[5] && !m.op && esCollar(art(p.a)) && G[pr.a]; if (d) return cuelga(p, m, d, ref, 0); const h = altoExtra(p, m, ref, b[3]); pon(p, m, b[0], b[1], h * m.ar, h, b[4], b[5], 0); });
     return G;
   }
-  const fila = { cabeza: por.cabeza || [], arriba: (por.abrigo || []).concat(por.arriba || []), abajo: por.abajo || [], pies: por.pies || [] }, ex = por.extra || [];
+  const ar1 = (por.abrigo || []).concat(por.arriba || []), cue = ar1.length === 1 ? (por.extra || []).filter(p => esCollar(art(p.a)) && !med(p).op) : [];
+  const fila = { cabeza: por.cabeza || [], arriba: ar1, abajo: por.abajo || [], pies: por.pies || [] }, ex = (por.extra || []).filter(p => !cue.includes(p));
   const ne = ex.length, cx = ne ? 39 : 50, an = ne ? 72 : 92;      // los complementos van en una columna a la derecha
   Object.keys(FILAS).forEach(f => {
     const F = FILAS[f], it = fila[f].map(p => { const m = med(p), h = Math.min(F[1], F[2] / m.ar); return { p, m, h, w: h * m.ar }; }), n = it.length;
@@ -930,8 +949,9 @@ function colocar(pz) {
     let x = cx - (suma + sep * (n - 1)) * e / 2;
     it.forEach((i, k) => { pon(i.p, i.m, x + i.w * e / 2, F[0] + (sep < 0 ? (k % 2 ? 1.2 : -1.2) : 0), i.w * e, i.h * e, F[3], sep < 0 ? (k - (n - 1) / 2) * 3 : 0, k); x += (i.w + sep) * e; });
   });
-  if (!ne) return G;
   const pr = fila.arriba[0], gr = pr && G[pr.a], ref = gr ? gr.h / (pr.k || 1) : 36;
+  cue.forEach((p, n) => cuelga(p, med(p), gr, ref, n));
+  if (!ne) return G;
   const it = ex.map(p => { const m = med(p); return { p, m, h: altoExtra(p, m, ref, 22) }; }), sep = Math.min(3, 30 / ne);
   const e = Math.min(1, (84 - sep * (ne - 1)) / it.reduce((t, i) => t + i.h, 0));      // si no caben en la columna, encogen todos a la vez y se mantiene la proporción
   let y = 53 - (it.reduce((t, i) => t + i.h, 0) * e + sep * (ne - 1)) / 2;
@@ -942,7 +962,7 @@ function escHtml(pz, vivo) {
   const G = colocar(pz), f = n => n.toFixed(2);
   return pzLista(pz).map(p => {
     const g = G[p.a];
-    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%">${vivo && g.a.foto2 ? TOCA : ''}</div>`;
+    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%${mascCss(g, vivo ? 700 : 500)}">${vivo && g.a.foto2 ? TOCA : ''}</div>`;
   }).join('');
 }
 
@@ -1225,6 +1245,8 @@ function pbMove(e) {
   const p = pbDe(m.a), cl = v => Math.max(-90, Math.min(90, v));
   p.dx = cl(m.dx + ax / m.w * 100); p.dy = cl(m.dy + ay / m.h * 100);
   m.el.style.left = (m.l + p.dx - m.dx) + '%'; m.el.style.top = (m.t + p.dy - m.dy) + '%';
+  // mientras se arrastra, el collar se va recortando en vivo al pasar por encima de la prenda
+  const G = colocar(P.pz); $$('#pbpz .pz').forEach(z => { const g = G[z.dataset.a], i = z.querySelector('img'); if (!g || !i || !esCollar(g.a)) return; const c = mascCss(g, 700).split(';mask:')[1] || 'none'; i.style.webkitMask = c; i.style.mask = c; });
 }
 function pbUp() {
   const m = P && P.mv; if (!m) return; P.mv = null; m.el.classList.remove('mv');
@@ -1263,9 +1285,14 @@ async function lookBlob(pz, nombre) {
   g = x.createRadialGradient(W / 2, -60, 0, W / 2, -60, 900); g.addColorStop(0, 'rgba(243,220,166,.3)'); g.addColorStop(1, 'rgba(243,220,166,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const G = colocar(pz);
   l.map((p, i) => ({ g: G[p.a], im: ims[i] })).sort((a, b) => a.g.zi - b.g.zi).forEach(({ g, im }) => {
-    const w = g.w / 100 * W, h = g.h / 100 * HE, nw = im.naturalWidth, nh = im.naturalHeight;
-    x.save(); x.translate(g.x / 100 * W, g.y / 100 * HE); x.rotate(g.r * Math.PI / 180); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 36; x.shadowOffsetY = 22;
-    x.drawImage(im, g.b[0] * nw, g.b[1] * nh, g.b[2] * nw, g.b[3] * nh, -w / 2, -h / 2, w, h); x.restore();
+    const pinta = (x, g, im, sombra) => { const w = g.w / 100 * W, h = g.h / 100 * HE, nw = im.naturalWidth, nh = im.naturalHeight;
+      x.save(); x.translate(g.x / 100 * W, g.y / 100 * HE); x.rotate(g.r * Math.PI / 180); if (sombra) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 36; x.shadowOffsetY = 22; }
+      x.drawImage(im, g.b[0] * nw, g.b[1] * nh, g.b[2] * nw, g.b[3] * nh, -w / 2, -h / 2, w, h); x.restore(); };
+    const q = g.m && l.findIndex(p => G[p.a] === g.m);
+    if (!g.m || q < 0) return pinta(x, g, im, 1);
+    // collar puesto: se pinta aparte y se recorta con la silueta de la prenda
+    const c2 = document.createElement('canvas'); c2.width = W; c2.height = HE; const y = c2.getContext('2d');
+    pinta(y, g, im, 1); y.globalCompositeOperation = 'destination-in'; pinta(y, g.m, ims[q], 0); x.drawImage(c2, 0, 0);
   });
   x.strokeStyle = 'rgba(217,182,111,.45)'; x.lineWidth = 2; x.strokeRect(24, 24, W - 48, H - 48);
   x.textAlign = 'center'; x.fillStyle = '#f3dca6'; x.font = '600 60px "Cormorant Garamond", Georgia, serif'; x.fillText(nombre || 'Mi outfit', W / 2, H - 104, W - 120);
