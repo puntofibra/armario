@@ -266,6 +266,8 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .cathd{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;margin:0 -16px 16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(rgba(11,10,9,.96),rgba(11,10,9,.86));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
 .cathd .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(24px,6vw,36px);line-height:1.1}.cathd small{display:block;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;font-size:11px}
 @media(min-width:900px){.cathd{margin:-34px -40px 20px;padding:14px 40px}}
+.creador{display:flex;flex-direction:column;align-items:center;gap:2px;margin:18px auto 0;padding:10px 18px;width:fit-content;max-width:100%;border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--mut);font-size:12.5px;letter-spacing:.3px;transition:border-color .2s,transform .2s,background .2s}
+.creador:hover{border-color:var(--a);transform:translateY(-2px);background:rgba(217,182,111,.06)}.creador b{color:var(--a2);font-family:var(--serif);font-size:16px;letter-spacing:1px}.creador small{display:flex;align-items:center;gap:5px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--a)}.creador small .ic{width:11px;height:11px;transform:rotate(180deg)}
 .compbar{display:flex;gap:8px;margin:0 0 16px}.compbar .btn{flex:1;white-space:nowrap;padding:8px 8px;font-size:13px;letter-spacing:0;max-width:240px}
 @media(min-width:900px){
   .auth{grid-template-columns:1.1fr .9fr;align-items:center;gap:60px;padding:40px}
@@ -596,7 +598,8 @@ function authView(mode, email = '') {
     <div class="authcol"><form class="glass glow authbox rise" style="--i:1" onsubmit="return false"><img class="logo" src="icon-192.png" alt="">${forms[mode]}
       <div style="margin-top:12px"><button type="button" class="btn ghost inst big" hidden onclick="install()">${ic('instalar')} Instalar la app</button></div></form>
       ${mode === 'login' ? `<div class="glass altacta rise" style="--i:2"><div><small>¿AÚN NO TIENES EL TUYO?</small><b>Tu armario, en el bolsillo</b><span class="mut">1 mes gratis con todo. Después, solo 0,50 € al mes, o gratis con algunas limitaciones.</span></div><button type="button" class="btn" onclick="authView('register')">Crear mi armario</button></div>` : ''}
-      <button class="sharebtn rise" style="--i:2" onclick="shareApp()">${IC.share}Compartir app</button></div></main>`;
+      <button class="sharebtn rise" style="--i:2" onclick="shareApp()">${IC.share}Compartir app</button>
+      <a class="creador" href="https://puntofibra.github.io/web/" target="_blank" rel="noopener"><span>Una creación de <b>FuturMovil</b></span><small>Descubre más apps y juegos ${ic('atras')}</small></a></div></main>`;
   showInst();
   const go = $('#go');
   if (mode === 'login') { bindLongPress(go); noAutofill(); }
@@ -1293,7 +1296,7 @@ function vitPinta() {
     <p class="mut rise" style="--i:1;margin:4px 0 16px">${V.arts.length} prenda${V.arts.length === 1 ? '' : 's'}${nv ? ` · <b style="color:var(--a2)">${nv} en venta</b>` : ''} · solo lectura</p>
     <div class="pills rise" style="--i:2;margin-bottom:16px">${pill('', 'Todo')}${nv ? pill('€', 'En venta', '🏷️') : ''}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}</div>
     ${as.length ? `<div class="grid">${as.map(a => `<button class="pc" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
-    <p style="text-align:center;margin-top:34px"><a class="link" href="${esc(SHARE_URL)}">¿Quieres tu propio armario? Créalo aquí</a></p></div>`;
+    <p style="text-align:center;margin-top:34px"><a class="link" href="${esc(SHARE_URL)}">¿Quieres tu propio armario? Créalo aquí</a></p><a class="creador" href="https://puntofibra.github.io/web/" target="_blank" rel="noopener"><span>Una creación de <b>FuturMovil</b></span><small>Descubre más apps y juegos ${ic('atras')}</small></a></div>`;
 }
 function vitVer(id) {
   const a = V.arts.find(x => x.id === id); if (!a) return;
@@ -1389,6 +1392,8 @@ function vPrompts() {
       <button class="btn sm" onclick="copia('pratras',this)">${ic('copiar')} Copiar texto</button>
       <p class="mut" style="font-size:12.5px;margin-bottom:0">Después, al añadir o editar la prenda, sube la de delante y pulsa el <b style="color:var(--a2)">+</b> para añadir la de detrás.</p></div>
     <div class="sec">Un texto por categoría</div><div class="cols">${S.d.cats.map((c, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${esc(c.icono || '✨')}</span> ${esc(c.nombre)}</h3><div class="prompt" id="pr${i}">${esc(promptDe(c.nombre))}</div><button class="btn sm" onclick="copia('pr${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>
+    ${(() => { const fijos = ['Perfume', 'Anillo', 'Pulsera', 'Collar o cadena', 'Pendientes'].map(n => OTROS.find(o => o[0] === n)).filter(o => o && !S.d.cats.some(c => o[4].test(norm(c.nombre))));
+      return fijos.length ? `<div class="sec">Joyas y perfumes</div><div class="cols">${fijos.map((o, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${o[1]}</span> ${esc(o[0])}</h3><div class="prompt" id="prj${i}">${esc(promptTxt(o[2], o[3]))}</div><button class="btn sm" onclick="copia('prj${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>` : ''; })()}
     <div class="sec">¿No está lo que buscas?</div>
     <div class="glass glow"><h3 class="h3">${ic('fiesta')} Otros</h3><p class="mut" style="font-size:13.5px;margin-top:0">Textos ya preparados para ${OTROS.length} tipos de prenda y complemento más (camisas, botas, relojes, gafas, anillos, perfumes…) y, al final, uno <b style="color:var(--tx)">genérico</b> para cualquier otra cosa.</p>
       <button class="btn" onclick="otrosModal()">${ic('fiesta')} Ver los ${OTROS.length + 1} textos</button></div>`;
@@ -1428,7 +1433,8 @@ function vAjustes() {
     ${privCard()}
     ${sugCard()}
     <div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('fiesta')} La app</h3>
-      <div style="display:grid;gap:10px"><button class="btn ghost inst" hidden onclick="install()">${ic('instalar')} Instalar la app</button><button class="btn ghost" onclick="comparteModal()">${ic('ojo')} Compartir mi armario</button><button class="btn ghost" onclick="shareApp()">${IC.share} Compartir la app</button><button class="btn red" onclick="logout()">${ic('salir')} Cerrar sesión</button></div></div></div>`;
+      <div style="display:grid;gap:10px"><button class="btn ghost inst" hidden onclick="install()">${ic('instalar')} Instalar la app</button><button class="btn ghost" onclick="comparteModal()">${ic('ojo')} Compartir mi armario</button><button class="btn ghost" onclick="shareApp()">${IC.share} Compartir la app</button><button class="btn red" onclick="logout()">${ic('salir')} Cerrar sesión</button></div>
+      <a class="creador" href="https://puntofibra.github.io/web/" target="_blank" rel="noopener"><span>Una creación de <b>FuturMovil</b></span><small>Descubre más apps y juegos ${ic('atras')}</small></a></div></div>`;
 }
 /* privacidad al compartir: secciones que no salen en el enlace */
 function catSensible(c) {
