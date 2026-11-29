@@ -227,6 +227,24 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .ac .strip{padding:0 10px 8px;min-height:0;animation:rise .3s both}
 .th2.on::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--ga);color:#17120a;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .pbact{display:grid;grid-template-columns:1.4fr 1fr 1.15fr;gap:6px}.pbact .btn{padding:11px 4px;font-size:13px;gap:6px;white-space:nowrap;letter-spacing:0}
+#pbhoja{display:none}
+/* probador en el móvil: las categorías son una fila de iconos y cada una se abre en una hoja que sube desde abajo, para que el look se vea grande */
+@media(max-width:899px){
+  .acc{flex-direction:row;height:auto;overflow-x:auto;overflow-y:hidden;gap:8px;padding:6px 2px 2px;scrollbar-width:none}.acc::-webkit-scrollbar{display:none}
+  .aci{flex:none;position:relative;width:60px;height:58px;border-radius:16px;border:1px solid var(--bd);background:rgba(255,255,255,.02);color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 3px;transition:border-color .2s,background .2s}
+  .aci span{font-size:22px;line-height:1;filter:grayscale(1) sepia(.9) saturate(1.6)}.aci small{font-size:9px;letter-spacing:.2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .aci.ok{border-color:var(--a);color:var(--a2);background:rgba(217,182,111,.08)}
+  .aci em{position:absolute;top:-5px;right:-4px;font-style:normal;font-size:11px;font-weight:700;min-width:19px;height:19px;border-radius:10px;background:var(--ga);color:#17120a;display:grid;place-items:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+  .arm{min-height:0;padding:6px 12px}.arm svg{width:38px;height:38px}.arm .t b{font-size:17px}.arm .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #prob.hj .arm,#prob.hj .acc,#prob.hj .pbact{display:none}
+  #prob.hj #pbhoja{position:relative;display:flex;flex-direction:column;height:min(44dvh,370px);margin:0 -14px calc(-12px - env(safe-area-inset-bottom));padding:16px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bd2);border-radius:24px 24px 0 0;background:linear-gradient(#1f1b15,#12100d);box-shadow:0 -18px 40px rgba(0,0,0,.65);animation:up .3s both}
+  #pbhoja::before{content:"";position:absolute;top:6px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--bd2)}
+  .hjh{display:flex;align-items:center;gap:6px;margin-bottom:10px}.hjh .ib{width:38px;height:38px}.hjh .ib.nx .ic{transform:rotate(180deg)}.hjh .ib.x{font-size:15px;margin-left:6px;border-color:var(--bd2);color:var(--a2)}
+  .hjt{flex:1;min-width:0;text-align:center;line-height:1.1}.hjt b{display:block;font-family:var(--serif);font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hjt b span{font-size:17px;margin-right:6px;filter:grayscale(1) sepia(.9) saturate(1.6)}
+  .hjt small{color:var(--mut);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase}.hjt small u{color:var(--a2);text-decoration:none}
+  .hjg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;align-content:start;padding:3px;scrollbar-width:none}.hjg::-webkit-scrollbar{display:none}.hjg.cam{animation:rise .28s both}
+  .hjg .th2{width:auto;height:auto;aspect-ratio:3/4}.hjg .th2:hover{transform:none}
+}
 @media(max-width:899px){.nav button{min-width:60px;padding:9px 5px;font-size:10px;letter-spacing:.4px;white-space:nowrap}.nav .dot{right:9px}}
 @media(max-width:560px){.crea{grid-template-columns:1fr auto;padding:16px}.crea p{font-size:13px}}
 @media(min-width:900px){
@@ -1239,17 +1257,18 @@ function probador(id, artPre, pzPre) {
   if (!S.d.arts.some(a => a.foto)) return toast('Añade primero alguna prenda a tu armario', 'bad');
   const o = id && outs().find(x => x.id === id);
   closeModal(); pbFuera();
-  P = { id: o ? o.id : '', nombre: o ? o.nombre : '', pz: pzMapa(o ? o.piezas : pzPre || []), abre: {}, sel: '', sucio: !!pzPre, mv: null };
+  P = { id: o ? o.id : '', nombre: o ? o.nombre : '', pz: pzMapa(o ? o.piezas : pzPre || []), abre: {}, hoja: '', sel: '', sucio: !!pzPre, mv: null };
   if (artPre && art(artPre)) { if (!pbDe(artPre)) P.pz.push(pzNueva(artPre)); P.abre[art(artPre).cat] = 1; P.sucio = true; }
   const el = document.createElement('div'); el.id = 'prob';
   el.innerHTML = `<div class="pbh"><button class="ib" onclick="pbCierra()" title="Volver">${ic('atras')}</button><h2>${o ? esc(o.nombre) : 'El <i class="gt">probador</i>'}</h2>${o ? `<button class="ib" onclick="pbBorra()" title="Borrar este outfit">${ic('papelera')}</button>` : ''}</div>
     <div class="pbm"><div class="pbs"><div class="esc" id="pbesc"><div class="luz"></div><div id="pbpz"></div></div><div class="pbtool" id="pbtool" hidden><button class="ib" onclick="pbTam(1/1.08)" title="Más pequeña">−</button><button class="ib" onclick="pbTam(1.08)" title="Más grande">+</button><button class="ib" onclick="pbFrente()" title="Traer al frente">${ic('frente')}</button><button class="ib" onclick="pbReset()" title="Recolocar">${ic('centro')}</button><button class="ib" onclick="pbQuita()" title="Quitar">${ic('papelera')}</button></div></div>
-    <div class="pbp"><div class="arm" id="pbarm"></div><div class="acc" id="pbacc"></div>
+    <div class="pbp"><div class="arm" id="pbarm"></div><div class="acc" id="pbacc"></div><div id="pbhoja"></div>
       <div class="pbact"><button class="btn ghost" onclick="pbSorpresa()">${ic('dado')} Sorpréndeme</button><button class="btn ghost" onclick="act(this,pbImagen)">${ic('foto')} Imagen</button><button class="btn" onclick="pbGuardar()">${ic('ok')} Guardar</button></div></div></div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   const e = $('#pbesc');
   e.addEventListener('pointerdown', pbDown); e.addEventListener('pointermove', pbMove); e.addEventListener('pointerup', pbUp); e.addEventListener('pointercancel', pbUp);
   e.addEventListener('pointerleave', () => { e.style.setProperty('--px', 0); e.style.setProperty('--py', 0); });
+  pbDesliza($('#pbhoja'));
   pbEsc('in'); pbTray(); pbArm();
   mideVarias(S.d.arts, a => { if (!P) return; if (pbDe(a.id) && !P.mv) pbEsc(); pbArm(); });
 }
@@ -1261,13 +1280,44 @@ function pbCierra() {
 function pbEsc(anim, solo) {
   const c = $('#pbpz'); if (!c) return;
   if (P.sel && !pbDe(P.sel)) P.sel = '';
-  c.innerHTML = escHtml(P.pz, true) || `<div class="pbvac"><div>${ic('percha')}Abre una categoría y marca<br>las prendas que quieras ver juntas</div></div>`;
+  c.innerHTML = escHtml(P.pz, true) || `<div class="pbvac"><div>${ic('percha')}Toca una categoría y marca<br>las prendas que quieras ver juntas</div></div>`;
   let i = 0; $$('#pbpz .pz').forEach(z => { if (z.dataset.a === P.sel) z.classList.add('sel'); if (anim && (!solo || solo === z.dataset.a)) { z.classList.add(anim); z.style.setProperty('--i', i++); } });
   $('#pbtool').hidden = !P.sel;
 }
 function pbArm() { const el = $('#pbarm'); if (el) el.innerHTML = armHtml(P.pz); }
 // todas las categorías del armario, plegadas: se despliega la que se quiera y cada prenda se pone o se quita con su ✓
+const pbMq = matchMedia('(max-width:899px)');
+pbMq.addEventListener('change', () => { if (P) pbTray(); });
+const pbCats = () => S.d.cats.filter(c => S.d.arts.some(a => a.cat === c.id && a.foto));
+const pbTh = a => { const l = prestamoDe(a.id); return `<button class="th2 ${pbDe(a.id) ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbTog('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onerror="fotoErr(this)">${l ? '<small>Prestado</small>' : ''}</button>`; };
+// en el móvil: fila de iconos (con el nº de prendas puestas) y, al tocar uno, su hoja con ◀ ▶ para pasar de categoría y ✕ para cerrarla
+function pbTrayM() {
+  const el = $('#pbacc'), h = $('#pbhoja'), cs = pbCats(), sx = el.scrollLeft;
+  const c = cs.find(x => x.id === P.hoja); if (!c) P.hoja = '';
+  el.innerHTML = cs.map(k => { const n = S.d.arts.filter(a => a.cat === k.id && a.foto && pbDe(a.id)).length;
+    return `<button class="aci ${n ? 'ok' : ''}" title="${esc(k.nombre)}" onclick="pbHoja('${esc(k.id)}')"><span>${esc(k.icono || '✨')}</span><small>${esc(k.nombre)}</small>${n ? `<em>${n}</em>` : ''}</button>`; }).join('');
+  el.scrollLeft = sx;
+  $('#prob').classList.toggle('hj', !!c);
+  if (!c) { h.innerHTML = ''; return; }
+  const as = S.d.arts.filter(a => a.cat === c.id && a.foto).reverse(), n = as.filter(a => pbDe(a.id)).length;
+  const g0 = h.querySelector('.hjg'), igual = g0 && g0.dataset.c === c.id, st = igual ? g0.scrollTop : 0, i = cs.indexOf(c);
+  h.innerHTML = `<div class="hjh"><button class="ib" onclick="pbHojaMov(-1)" title="Categoría anterior" ${cs.length < 2 ? 'disabled' : ''}>${ic('atras')}</button>
+    <div class="hjt"><b><span>${esc(c.icono || '✨')}</span>${esc(c.nombre)}</b><small>${n ? `<u>${n} puesta${n === 1 ? '' : 's'}</u> · ` : ''}${i + 1} de ${cs.length}</small></div>
+    <button class="ib nx" onclick="pbHojaMov(1)" title="Categoría siguiente" ${cs.length < 2 ? 'disabled' : ''}>${ic('atras')}</button><button class="ib x" onclick="pbHoja('')" title="Cerrar">✕</button></div>
+    <div class="hjg ${igual ? '' : 'cam'}" data-c="${esc(c.id)}">${as.map(pbTh).join('')}</div>`;
+  h.querySelector('.hjg').scrollTop = st;
+}
+function pbHoja(id) { P.hoja = P.hoja === id ? '' : id; pbTray(); }
+function pbHojaMov(d) { const cs = pbCats(), i = cs.findIndex(c => c.id === P.hoja); if (i < 0 || cs.length < 2) return; P.hoja = cs[(i + d + cs.length) % cs.length].id; pbTray(); }
+// deslizar la hoja a izquierda o derecha también cambia de categoría
+function pbDesliza(h) {
+  let x0 = 0, y0 = 0;
+  h.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  h.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (P && P.hoja && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) pbHojaMov(dx < 0 ? 1 : -1); }, { passive: true });
+}
 function pbTray() {
+  if (pbMq.matches) return pbTrayM();
+  $('#prob').classList.remove('hj'); $('#pbhoja').innerHTML = '';
   const el = $('#pbacc'), sc = {}; $$('#pbacc .strip').forEach(s => { sc[s.dataset.c] = s.scrollLeft; });
   const cs = S.d.cats.filter(c => S.d.arts.some(a => a.cat === c.id && a.foto));
   el.innerHTML = cs.map(c => {
