@@ -227,7 +227,7 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .ac .strip{padding:0 10px 8px;min-height:0;animation:rise .3s both}
 .th2.on::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--ga);color:#17120a;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .pbact{display:grid;grid-template-columns:1.4fr 1fr 1.15fr;gap:6px}.pbact .btn{padding:11px 4px;font-size:13px;gap:6px;white-space:nowrap;letter-spacing:0}
-#pbhoja{display:none}
+#pbhoja,.pbfs{display:none}
 /* probador en el móvil: las categorías son una fila de iconos y cada una se abre en una hoja que sube desde abajo, para que el look se vea grande */
 @media(max-width:899px){
   .acc{flex-direction:row;height:auto;overflow-x:auto;overflow-y:hidden;gap:8px;padding:6px 2px 2px;scrollbar-width:none}.acc::-webkit-scrollbar{display:none}
@@ -238,6 +238,9 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
   .arm{min-height:0;padding:6px 12px}.arm svg{width:38px;height:38px}.arm .t b{font-size:17px}.arm .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #prob.hj .arm,#prob.hj .acc,#prob.hj .pbact{display:none}
   #prob.hj #pbhoja{position:relative;display:flex;flex-direction:column;height:min(44dvh,370px);margin:0 -14px calc(-12px - env(safe-area-inset-bottom));padding:16px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bd2);border-radius:24px 24px 0 0;background:linear-gradient(#1f1b15,#12100d);box-shadow:0 -18px 40px rgba(0,0,0,.65);animation:up .3s both}
+  .pbfs{display:grid;place-items:center;position:absolute;top:10px;right:10px;z-index:1000;width:38px;height:38px;border-radius:50%;border:1px solid var(--bd2);background:rgba(21,19,15,.82);color:var(--a2);cursor:pointer;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .pbfs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pbfs .mn,#prob.full .pbfs .mx{display:none}#prob.full .pbfs .mn{display:block}
+  #prob.full .pbh,#prob.full .pbp{display:none}#prob.full .pbm{padding-top:calc(12px + env(safe-area-inset-top))}#prob.full .pbs .esc{width:min(100cqw,75cqh)}
   #pbhoja::before{content:"";position:absolute;top:6px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--bd2)}
   .hjh{display:flex;align-items:center;gap:6px;margin-bottom:10px}.hjh .ib{width:38px;height:38px}.hjh .ib.nx .ic{transform:rotate(180deg)}.hjh .ib.x{font-size:15px;margin-left:6px;border-color:var(--bd2);color:var(--a2)}
   .hjt{flex:1;min-width:0;text-align:center;line-height:1.1}.hjt b{display:block;font-family:var(--serif);font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hjt b span{font-size:17px;margin-right:6px;filter:grayscale(1) sepia(.9) saturate(1.6)}
@@ -1261,7 +1264,7 @@ function probador(id, artPre, pzPre) {
   if (artPre && art(artPre)) { if (!pbDe(artPre)) P.pz.push(pzNueva(artPre)); P.abre[art(artPre).cat] = 1; P.sucio = true; }
   const el = document.createElement('div'); el.id = 'prob';
   el.innerHTML = `<div class="pbh"><button class="ib" onclick="pbCierra()" title="Volver">${ic('atras')}</button><h2>${o ? esc(o.nombre) : 'El <i class="gt">probador</i>'}</h2>${o ? `<button class="ib" onclick="pbBorra()" title="Borrar este outfit">${ic('papelera')}</button>` : ''}</div>
-    <div class="pbm"><div class="pbs"><div class="esc" id="pbesc"><div class="luz"></div><div id="pbpz"></div></div><div class="pbtool" id="pbtool" hidden><button class="ib" onclick="pbTam(1/1.08)" title="Más pequeña">−</button><button class="ib" onclick="pbTam(1.08)" title="Más grande">+</button><button class="ib" onclick="pbFrente()" title="Traer al frente">${ic('frente')}</button><button class="ib" onclick="pbReset()" title="Recolocar">${ic('centro')}</button><button class="ib" onclick="pbQuita()" title="Quitar">${ic('papelera')}</button></div></div>
+    <div class="pbm"><div class="pbs"><div class="esc" id="pbesc"><div class="luz"></div><div id="pbpz"></div><button class="pbfs" onpointerdown="event.stopPropagation()" onclick="pbFull()" title="Pantalla completa"><svg class="mx" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg><svg class="mn" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg></button></div><div class="pbtool" id="pbtool" hidden><button class="ib" onclick="pbTam(1/1.08)" title="Más pequeña">−</button><button class="ib" onclick="pbTam(1.08)" title="Más grande">+</button><button class="ib" onclick="pbFrente()" title="Traer al frente">${ic('frente')}</button><button class="ib" onclick="pbReset()" title="Recolocar">${ic('centro')}</button><button class="ib" onclick="pbQuita()" title="Quitar">${ic('papelera')}</button></div></div>
     <div class="pbp"><div class="arm" id="pbarm"></div><div class="acc" id="pbacc"></div><div id="pbhoja"></div>
       <div class="pbact"><button class="btn ghost" onclick="pbSorpresa()">${ic('dado')} Sorpréndeme</button><button class="btn ghost" onclick="act(this,pbImagen)">${ic('foto')} Imagen</button><button class="btn" onclick="pbGuardar()">${ic('ok')} Guardar</button></div></div></div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
@@ -1307,6 +1310,8 @@ function pbTrayM() {
     <div class="hjg ${igual ? '' : 'cam'}" data-c="${esc(c.id)}">${as.map(pbTh).join('')}</div>`;
   h.querySelector('.hjg').scrollTop = st;
 }
+// pantalla completa (solo móvil): esconde cabecera y opciones para ver el look lo más grande posible; el mismo botón lo devuelve a su tamaño
+function pbFull() { $('#prob').classList.toggle('full'); }
 function pbHoja(id) { P.hoja = P.hoja === id ? '' : id; pbTray(); }
 function pbHojaMov(d) { const cs = pbCats(), i = cs.findIndex(c => c.id === P.hoja); if (i < 0 || cs.length < 2) return; P.hoja = cs[(i + d + cs.length) % cs.length].id; pbTray(); }
 // deslizar la hoja a izquierda o derecha también cambia de categoría
@@ -1317,7 +1322,7 @@ function pbDesliza(h) {
 }
 function pbTray() {
   if (pbMq.matches) return pbTrayM();
-  $('#prob').classList.remove('hj'); $('#pbhoja').innerHTML = '';
+  $('#prob').classList.remove('hj', 'full'); $('#pbhoja').innerHTML = '';
   const el = $('#pbacc'), sc = {}; $$('#pbacc .strip').forEach(s => { sc[s.dataset.c] = s.scrollLeft; });
   const cs = S.d.cats.filter(c => S.d.arts.some(a => a.cat === c.id && a.foto));
   el.innerHTML = cs.map(c => {
