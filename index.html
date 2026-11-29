@@ -195,6 +195,9 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .cat .stk .pc .dtg,.it .th .pc .dtg,.fan .pc .dtg{display:none}
 .deam.fj{left:auto;right:-3%}.deam.fj svg{width:62%;height:62%}
 .pbtool .ib.on{background:var(--ga);color:#17120a;border-color:transparent}.pbtool #pbfij:not(.on) .arco{transform:translate(3px,-1px) rotate(18deg);transform-origin:16px 11px}
+.pbocb{flex:none;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;padding:6px 12px}
+.pqoc{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.pqo{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:16px;background:rgba(255,255,255,.02);color:inherit;font:inherit;padding:14px 8px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}.pqo:hover,.pqo.on{border-color:var(--a);background:rgba(217,182,111,.08);transform:translateY(-2px)}.pqo span{font-size:28px;line-height:1}.pqo b{font-weight:500;font-size:14px;text-align:center}
 /* menú admin */
 .adst{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:0 0 14px}.adst .stat{cursor:default}
 .adav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.adav .chip.mal{color:var(--bad);border-color:rgba(229,138,122,.5);background:rgba(229,138,122,.08)}.adav .chip.bien{color:var(--ok);border-color:rgba(143,207,155,.4);background:rgba(143,207,155,.07)}
@@ -1284,7 +1287,29 @@ function notaLook(pz) {
 }
 // propone un look coherente y distinto de los que ya ha enseñado; null si con este armario no sale nada que pegue
 // fijas: prendas bloqueadas en el probador. Se quedan tal cual y la idea se monta a su alrededor (misma época y ambiente que ellas, y sin repetir su tipo)
-function sugerir(fijas) {
+// Ocasiones que se le pueden pedir al probador: ambiente que buscan, a cuál recurrir si no hay ropa de ese, cuánto tiran de joyas y qué decir si falta
+const OCAS = [
+  ['diario', '🚶', 'Diario', ['u'], ['a', 'd'], .5, 'ropa de diario'],
+  ['trabajo', '💼', 'Trabajo', ['a'], ['u'], .3, 'ropa arreglada'],
+  ['cita', '🍷', 'Cena o cita', ['a'], ['f', 'u'], 1, 'ropa arreglada'],
+  ['boda', '🥂', 'Boda o evento', ['f'], ['a'], 1, 'ropa de vestir'],
+  ['gimnasio', '🏋️', 'Gimnasio', ['d'], ['u'], 0, 'ropa de deporte'],
+  ['playa', '🏖️', 'Playa', ['p'], ['u'], .2, 'ropa de playa'],
+  ['viaje', '🧳', 'Viaje (cómodo)', ['u', 'd'], ['a'], .2, 'ropa cómoda']
+];
+const TIEMPOS = [['I', '🥶', 'Frío'], ['M', '🌤️', 'Templado'], ['V', '☀️', 'Calor']];
+const ocaDe = id => OCAS.find(o => o[0] === id);
+const tiempoHoy = () => { const w = CLIMA[new Date(S.d.hoy || Date.now()).getMonth()] || [1, 1, 1]; return 'IMV'[w.indexOf(Math.max.apply(null, w))]; };      // lo normal este mes en Valencia
+// con encargo: primero justo lo pedido; si no hay ropa de ese ambiente, lo más parecido (y lo avisa); si tampoco, ese ambiente con cualquier tiempo
+function sugerir(fijas, ped) {
+  const o = ped && ocaDe(ped.oc); if (!o) return sugerir0(fijas);
+  const t = o[0] === 'playa' ? 'V' : ped.t;
+  let r = sugerir0(fijas, { ms: o[3], e: t, jo: o[5] }); if (r) return r;
+  r = sugerir0(fijas, { ms: o[4], e: t, jo: o[5] }); if (r) { r.aprox = 'amb'; return r; }
+  r = sugerir0(fijas, { ms: o[3].concat(o[4]), e: '', jo: o[5] }); if (r) r.aprox = 'tiempo';
+  return r;
+}
+function sugerir0(fijas, q) {
   const fx = (fijas || []).map(p => ({ p, a: art(p.a) })).filter(x => x.a).map(x => ({ p: x.p, a: x.a, t: tipoDe(x.a) })), fid = fx.map(x => x.a.id);
   const cabe = (m, e) => fx.every(x => !x.t || (x.t[2].includes(m) && x.t[3].includes(e))), hayCabe = 'duafp'.split('').some(m => 'IMV'.split('').some(e => cabe(m, e) && !(m === 'p' && e !== 'V')));
   const fuera = S.d.noSugerir || [], ok = S.d.arts.filter(a => a.foto && !a.deseo && !prestamoDe(a.id) && !fuera.includes(a.cat) && !fid.includes(a.id)).map(a => ({ a, t: tipoDe(a) })).filter(x => x.t);
@@ -1292,10 +1317,10 @@ function sugerir(fijas) {
   const w = CLIMA[(new Date(S.d.hoy || Date.now()).getMonth() + 12) % 12] || [1, 1, 1], epocas = []; 'IMV'.split('').forEach((e, i) => { for (let k = 0; k < w[i]; k++) epocas.push(e); });
   for (let i = 0; i < 240; i++) {
     // las 160 primeras, con la época del mes; si con eso no sale nada (armario solo de verano en enero), con cualquiera
-    const m = rnd('duafp'.split('')), e = i < 160 ? rnd(epocas) : Object.keys(cs).length ? null : rnd(['I', 'M', 'V']), pool = {}, pz = [], rol = {};
+    const m = q ? rnd(q.ms) : rnd('duafp'.split('')), e = q && q.e ? q.e : i < 160 ? rnd(epocas) : Object.keys(cs).length ? null : rnd(['I', 'M', 'V']), pool = {}, pz = [], rol = {};
     if (!e) break;
     if (m === 'p' && e !== 'V') continue;      // de playa, solo con calor
-    if (hayCabe && !cabe(m, e)) continue;       // con prendas bloqueadas, solo épocas y ambientes en los que ellas encajan
+    if (!q && hayCabe && !cabe(m, e)) continue;       // con prendas bloqueadas, solo épocas y ambientes en los que ellas encajan
     fx.forEach(x => { pz.push(x.p); if (x.t) rol[x.t[1]] = 1; });
     ok.forEach(x => { if (x.t[2].includes(m) && x.t[3].includes(e)) (pool[x.t[1]] || (pool[x.t[1]] = [])).push(x.a); });
     const pon = (r, f) => { if (rol[r]) return 1;      /* ese tipo ya lo pone una prenda bloqueada */ const l = (pool[r] || []).filter(a => !f || f(a)); if (l.length) { pz.push(pzNueva(rnd(l).id)); rol[r] = 1; } return l.length; };
@@ -1310,12 +1335,12 @@ function sugerir(fijas) {
     pon('perfume');      // el perfume va aparte: no cuenta como complemento ni para el color
     let nc = 0; COMPLEMENTOS.filter(r => !JOYAS.includes(r)).sort(() => Math.random() - .5).forEach(r => { if (nc < 3 && pool[r] && Math.random() < .2 && pon(r)) nc++; });
     // las joyas, o todas o ninguna: si el look lleva joyas saca una de cada tipo que haya (cordón o collar, pulsera, anillo, pendientes, tobillera)
-    if (JOYAS.some(r => pool[r]) && Math.random() < .7) JOYAS.forEach(r => pon(r));
+    if (JOYAS.some(r => pool[r]) && Math.random() < (q ? q.jo : .7)) JOYAS.forEach(r => pon(r));
     if (pz.length < 2 || pz.length === fx.length || !(rol.arriba || rol.abajo || rol.entero || rol.abrigo)) continue;
     const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
     const n = notaLook(pz); cs[f] = { pz, f, m, e, c: n[0], n: n[1] };
   }
-  const vistas = S.vistas || (S.vistas = {}), tod0 = Object.keys(cs).map(f => cs[f]).sort((x, y) => y.n - x.n), buenas = tod0.filter(x => x.c >= 80), todas = buenas.length || !fx.length ? buenas : tod0;      // con prendas bloqueadas, si nada llega a «combina», vale lo mejor que haya
+  const vistas = S.vistas || (S.vistas = {}), tod0 = Object.keys(cs).map(f => cs[f]).sort((x, y) => y.n - x.n), buenas = tod0.filter(x => x.c >= 80), todas = buenas.length || !(fx.length || q) ? buenas : tod0;      // con prendas bloqueadas, si nada llega a «combina», vale lo mejor que haya
   if (!todas.length) return null;
   let l = todas.filter(x => !vistas[x.f]);
   if (!l.length) { S.vistas = {}; l = todas.filter(x => x.f !== S.sugF); if (!l.length) l = todas; }      // ya las ha enseñado todas: vuelve a empezar
@@ -1358,10 +1383,10 @@ function probador(id, artPre, pzPre, src) {
   if (!S.d.arts.some(a => a.foto)) return toast('Añade primero alguna prenda a tu armario', 'bad');
   const o = id && outs().find(x => x.id === id);
   closeModal(); pbFuera();
-  P = { id: o ? o.id : '', nombre: o ? o.nombre : '', pz: pzMapa(o ? o.piezas : pzPre || []), abre: {}, hoja: '', src: src && AM[src] ? src : '', sel: '', sucio: !!pzPre, mv: null };
+  P = { id: o ? o.id : '', nombre: o ? o.nombre : '', pz: pzMapa(o ? o.piezas : pzPre || []), abre: {}, hoja: '', ped: null, src: src && AM[src] ? src : '', sel: '', sucio: !!pzPre, mv: null };
   if (artPre && art(artPre)) { if (!pbDe(artPre)) P.pz.push(pzNueva(artPre)); P.abre[art(artPre).cat] = 1; P.sucio = true; }
   const el = document.createElement('div'); el.id = 'prob';
-  el.innerHTML = `<div class="pbh"><button class="ib" onclick="pbCierra()" title="Volver">${ic('atras')}</button><h2>${o ? esc(o.nombre) : 'El <i class="gt">probador</i>'}</h2>${o ? `<button class="ib" onclick="pbBorra()" title="Borrar este outfit">${ic('papelera')}</button>` : ''}</div>
+  el.innerHTML = `<div class="pbh"><button class="ib" onclick="pbCierra()" title="Volver">${ic('atras')}</button><h2>${o ? esc(o.nombre) : 'El <i class="gt">probador</i>'}</h2><button class="pill pbocb" id="pbocb" onclick="pbPregunta()"></button>${o ? `<button class="ib" onclick="pbBorra()" title="Borrar este outfit">${ic('papelera')}</button>` : ''}</div>
     <div class="pbm"><div class="pbs"><div class="esc" id="pbesc"><div class="luz"></div><div id="pbpz"></div></div><div class="pbtool" id="pbtool" hidden><button class="ib" onclick="pbTam(1/1.08)" title="Más pequeña">−</button><button class="ib" onclick="pbTam(1.08)" title="Más grande">+</button><button class="ib" id="pbfij" onclick="pbFija()" title="Bloquear: «Sorpréndeme» seguirá dando ideas sin cambiar esta prenda"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path class="arco" d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></button><button class="ib" onclick="pbFrente()" title="Traer al frente">${ic('frente')}</button><button class="ib" onclick="pbReset()" title="Recolocar">${ic('centro')}</button><button class="ib" onclick="pbQuita()" title="Quitar">${ic('papelera')}</button></div></div>
     <div class="pbp"><div class="arm" id="pbarm"></div><div class="pills pbsrc" id="pbsrc"></div><div id="pbped"></div><div class="acc" id="pbacc"></div><div id="pbhoja"></div>
       <div class="pbact" ${S.d.vit ? 'style="grid-template-columns:1fr 1fr"' : ''}><button class="btn ghost" id="pbsor" onclick="pbSorpresa()">${ic('dado')} Sorpréndeme</button><button class="btn ${S.d.vit ? '' : 'ghost'}" onclick="act(this,pbImagen)">${ic('foto')} Imagen</button>${S.d.vit ? '' : `<button class="btn" onclick="pbGuardar()">${ic('ok')} Guardar</button>`}</div></div></div>`;
@@ -1371,6 +1396,7 @@ function probador(id, artPre, pzPre, src) {
   e.addEventListener('pointerleave', () => { e.style.setProperty('--px', 0); e.style.setProperty('--py', 0); });
   pbDesliza($('#pbhoja'));
   pbEsc('in'); pbSrc(); pbTray(); pbArm();
+  if (!id && !artPre && !pzPre && !src && !lim()) pbPregunta();      // probador vacío: pregunta para qué se viste (se puede saltar)
   if (P.src) mideVarias(AM[P.src].arts, a => { if (P && pbDe(a.id) && !P.mv) { pbEsc(); pbArm(); } });
   mideVarias(S.d.arts, a => { if (!P) return; if (pbDe(a.id) && !P.mv) pbEsc(); pbArm(); });
 }
@@ -1386,7 +1412,21 @@ function pbEsc(anim, solo) {
   let i = 0; $$('#pbpz .pz').forEach(z => { if (z.dataset.a === P.sel) z.classList.add('sel'); if (anim && (!solo || solo === z.dataset.a)) { z.classList.add(anim); z.style.setProperty('--i', i++); } });
   $('#pbtool').hidden = !P.sel; pbPed();
   const sp = P.sel && pbDe(P.sel), bf = $('#pbfij'); if (bf) bf.classList.toggle('on', !!(sp && sp.fij));
-  const nf = P.pz.filter(p => p.fij).length, bs = $('#pbsor'); if (bs) bs.innerHTML = `${ic('dado')} ${nf ? 'Más ideas' : 'Sorpréndeme'}`;
+  const nf = P.pz.filter(p => p.fij).length, bs = $('#pbsor'); if (bs) bs.innerHTML = `${ic('dado')} ${nf || P.ped ? 'Más ideas' : 'Sorpréndeme'}`;
+  const bo = $('#pbocb'), oc = P.ped && ocaDe(P.ped.oc); if (bo) { bo.classList.toggle('on', !!oc); bo.innerHTML = oc ? `<span>${oc[1]}</span>${esc(oc[2].replace(/ \(.*/, ''))}${oc[0] === 'playa' ? '' : ' · ' + TIEMPOS.find(t => t[0] === P.ped.t)[2].toLowerCase()}` : '¿Para qué te vistes?'; }
+}
+// «¿Para qué te vistes?»: una ocasión y el tiempo que hace (viene marcado el normal de este mes). Con eso monta el look y «Más ideas» sigue en esa misma ocasión
+function pbPregunta() {
+  if (!P || sinPago('ideas')) return;
+  const t0 = (P.ped && P.ped.t) || P.pedT || tiempoHoy(), cur = P.ped && P.ped.oc;
+  modal(`<h3 style="text-align:center">¿Para qué te vistes?</h3><p class="mut" style="text-align:center;margin:2px 0 14px;font-size:13.5px">Elige la ocasión y te monto un look con tu ropa.</p>
+    <div class="pills" id="pqt" style="justify-content:center;margin-bottom:14px">${TIEMPOS.map(t => `<button class="pill ${t[0] === t0 ? 'on' : ''}" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
+    <div class="pqoc">${OCAS.map(o => `<button class="pqo ${o[0] === cur ? 'on' : ''}" data-o="${o[0]}"><span>${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" id="pqno">${cur ? 'Quitar la ocasión' : 'Lo monto yo'}</button></div>`);
+  let t = t0;
+  $$('#pqt .pill').forEach(b => b.onclick = () => { t = b.dataset.t; $$('#pqt .pill').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('.pqo').forEach(b => b.onclick = () => { P.ped = { oc: b.dataset.o, t }; P.pedT = t; closeModal(); pbEsc(); pbSorpresa(); });
+  $('#pqno').onclick = () => { P.ped = null; P.pedT = t; closeModal(); pbEsc(); };
 }
 function pbArm() { const el = $('#pbarm'); if (el) el.innerHTML = armHtml(P.pz); }
 // todas las categorías del armario, plegadas: se despliega la que se quiera y cada prenda se pone o se quita con su ✓
@@ -1472,8 +1512,11 @@ function pbTog(id) {
 async function pbSorpresa() {
   if (sinPago('ideas')) return;
   await mideVarias(S.d.arts); if (!P) return;
-  const fij = P.pz.filter(p => p.fij && art(p.a)), r = sugerir(fij); if (!r) return toast(fij.length ? 'Con lo que tienes bloqueado no me sale otra combinación: prueba a desbloquear alguna prenda' : 'Con las prendas que hay no me sale una combinación que pegue');
+  const fij = P.pz.filter(p => p.fij && art(p.a)), oc = P.ped && ocaDe(P.ped.oc), r = sugerir(fij, P.ped);
+  if (!r) return toast(oc ? 'No me sale ningún look de «' + oc[2] + '» con lo que hay en tu armario' + (fij.length ? ': prueba a desbloquear alguna prenda' : '') : fij.length ? 'Con lo que tienes bloqueado no me sale otra combinación: prueba a desbloquear alguna prenda' : 'Con las prendas que hay no me sale una combinación que pegue');
   P.pz = r.pz; P.sel = ''; P.sucio = true; pbEsc('rul'); pbTray(); pbArm();
+  // si no había ropa de lo pedido, lo dice (una vez por encargo) en vez de colar un look que no es
+  if (oc && r.aprox && P.avisoPed !== P.ped.oc + P.ped.t + r.aprox) { P.avisoPed = P.ped.oc + P.ped.t + r.aprox; toast(r.aprox === 'amb' ? 'No encuentro ' + oc[6] + ' para eso en tu armario: te enseño lo más parecido que tienes' : 'Para ese tiempo no me sale nada: te lo enseño con ropa de otra época'); }
 }
 /* mover, agrandar y ordenar las prendas sobre el escenario */
 function pbDown(e) {
