@@ -242,6 +242,20 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .sw2{flex:none;width:42px;height:24px;border-radius:12px;background:var(--ga);position:relative;transition:background .25s}.sw2::after{content:"";position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:#17120a;transition:left .25s,background .25s}
 .priv.off{border-style:dashed}.priv.off .t b{color:var(--mut)}.priv.off>span:first-child{opacity:.45}.priv.off .sw2{background:var(--bd)}.priv.off .sw2::after{left:3px;background:var(--mut)}
 .otros{display:flex;flex-wrap:wrap;gap:7px;max-height:52vh;overflow-y:auto}.otros .pill{font-size:13.5px}
+.i-toca{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.7%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9.5 12V6.2a1.5 1.5 0 0 1 3 0v4.6l4.6 1a2 2 0 0 1 1.6 2.2l-.5 4a3 3 0 0 1-3 2.6h-3.4a3 3 0 0 1-2.5-1.3l-3-4.5a1.4 1.4 0 0 1 2.2-1.7z%22/%3E%3Cpath d=%22M6.3 6.4a4.8 4.8 0 0 1 9.4 0%22/%3E%3C/svg%3E")}
+.toca{position:absolute;right:8px;top:8px;z-index:3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(21,19,15,.9);border:1px solid var(--a);color:var(--a2);pointer-events:none;animation:toca 2.2s ease-in-out infinite}
+.toca .ic{width:16px;height:16px}
+@keyframes toca{0%,100%{box-shadow:0 0 0 0 rgba(217,182,111,.55);transform:scale(1)}50%{box-shadow:0 0 0 7px rgba(217,182,111,0);transform:scale(1.08)}}
+.pz .toca{right:-2%;top:auto;bottom:-2%;width:1.9em;height:1.9em;min-width:22px;min-height:22px;z-index:5}.pz .toca .ic{width:58%;height:58%}
+.cat .stk .pc .toca,.it .th .pc .toca,.fan .pc .toca,.th2 .toca{display:none}
+.pc.dual{cursor:pointer}.pc.gira img,.pz.gira img{animation:gira .5s ease-out}
+@keyframes gira{0%{transform:perspective(900px) rotateY(88deg);opacity:.2}100%{transform:none;opacity:1}}
+.pick2{display:flex;justify-content:center;align-items:stretch;gap:10px}.pick2 .pick{margin:0}.pick2.dos .pick{width:min(200px,46%)}
+.pick .cara{position:absolute;left:8px;top:8px;z-index:2;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(21,19,15,.85);border:1px solid var(--bd2);color:var(--a2)}
+.pick .quita{position:absolute;right:-8px;top:-8px;z-index:4;width:28px;height:28px;border-radius:50%;border:1px solid var(--bd2);background:#1a1712;color:var(--bad);cursor:pointer;font-size:13px}
+.dosinfo{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:11px 13px;border:1px solid var(--bd2);border-radius:14px;background:rgba(217,182,111,.06);font-size:12.5px;line-height:1.45;color:var(--mut);animation:rise .35s both}.dosinfo .ic{flex:none;width:22px;height:22px;color:var(--a2);margin-top:1px}.dosinfo b{display:block;color:var(--a2);font-family:var(--serif);font-size:17px;font-weight:600;margin-bottom:2px}
+.mas{position:relative;width:74px;flex:none;border:1px dashed var(--a);border-radius:18px;background:rgba(217,182,111,.05);color:var(--a2);display:grid;place-items:center;text-align:center;cursor:pointer;transition:background .2s}.mas:hover{background:rgba(217,182,111,.12)}
+.mas input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;width:100%}.mas b{display:block;font-size:34px;font-weight:400;line-height:1}.mas small{display:block;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin-top:6px;line-height:1.3}
 .genx{margin-top:14px;font-size:13px;color:var(--mut);line-height:1.5}.genx p{margin:0 0 8px}.genx b{color:var(--a2);font-weight:600}.genx i{color:var(--tx)}.genx ul{margin:0;padding-left:18px}.genx li{margin-bottom:5px}
 .compbar{display:flex;gap:8px;margin:0 0 16px}.compbar .btn{flex:1;white-space:nowrap;padding:8px 8px;font-size:13px;letter-spacing:0;max-width:240px}
 @media(min-width:900px){
@@ -597,7 +611,8 @@ function fotoErr(i) { if (i.dataset.f) return; i.dataset.f = 1; const id = (i.sr
 function pc(a, o = {}) {
   const p = prestamoDe(a.id);
   const tag = o.sinClick ? 'div' : 'button';
-  return `<${tag} class="pc ${p ? 'lent' : ''}" ${o.sinClick ? '' : `data-id="${esc(a.id)}" onclick="artVer('${esc(a.id)}')"`} style="${o.style || ''}">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, o.w || 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${p ? `<span class="rb">PRESTADO</span><span class="who">${esc(p.persona)}</span>` : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></${tag}>`;
+  const gira = o.gira && a.foto2;
+  return `<${tag} class="pc ${p ? 'lent' : ''} ${gira ? 'dual' : ''}" ${gira ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : o.sinClick ? '' : `data-id="${esc(a.id)}" onclick="artVer('${esc(a.id)}')"`} style="${o.style || ''}">${a.foto2 ? TOCA : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, o.w || 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${p ? `<span class="rb">PRESTADO</span><span class="who">${esc(p.persona)}</span>` : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></${tag}>`;
 }
 
 /* ═════════ ESTRUCTURA ═════════ */
@@ -684,10 +699,10 @@ async function fotoPrepara(file) {
 /* ═════════ PRENDAS ═════════ */
 function artForm(id, catPre) {
   const a = id ? art(id) : { cat: catPre || S.cat || (S.d.cats[0] || {}).id, nombre: '', marca: '', talla: '', color: '', notas: '', foto: '', precio: 0 };
-  S.foto = null;
+  S.foto = null; S.foto2 = null; S.quita2 = false; S.pickA = a;
   modal(`<h3>${id ? 'Editar prenda' : 'Nueva prenda'}</h3>
-    <div class="pick"><input type="file" id="af" accept="image/*"><div class="pc" style="cursor:pointer">${a.foto ? `<img id="apv" class="on" style="inset:0;height:100%" src="${fotoUrl(a.foto, 600)}" onerror="fotoErr(this)" alt="">` : `<img id="apv" style="inset:0;height:100%" alt="">`}<div id="aph" style="position:absolute;inset:0;display:${a.foto ? 'none' : 'grid'};place-items:center;text-align:center;color:var(--a)"><div><i class="ic i-camara" style="width:40px;height:40px"></i><br><small class="mut" style="letter-spacing:1.5px;text-transform:uppercase;font-size:11px">Toca para<br>elegir la foto</small></div></div></div></div>
-    <p class="mut" style="text-align:center;font-size:12.5px;margin:8px 0 0">${a.foto ? 'Toca la foto para cambiarla. ' : ''}Sube el PNG sin fondo de ChatGPT: la app lo centra y lo deja igual que las demás.</p>
+    <div id="pickbox">${pickHtml(a)}</div>
+    <p class="mut" style="text-align:center;font-size:12.5px;margin:8px 0 0">Sube el PNG sin fondo de ChatGPT: la app lo centra y lo deja igual que las demás. Toca una foto para cambiarla; con el <b style="color:var(--a2)">+</b> puedes añadir una segunda (la prenda por detrás).</p>
     <label>Nombre</label><input id="an" maxlength="60" value="${esc(a.nombre)}" placeholder="Air Max blancas, bómber negra…">
     <label>Categoría</label><select id="ac">${S.d.cats.map(c => `<option value="${esc(c.id)}" ${c.id === a.cat ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
     <div class="row"><div><label>Marca</label><input id="am" maxlength="40" value="${esc(a.marca)}"></div><div><label>Talla</label><input id="at" maxlength="20" value="${esc(a.talla)}"></div></div>
@@ -696,16 +711,11 @@ function artForm(id, catPre) {
     <label>Notas</label><textarea id="ano" maxlength="300" placeholder="Dónde la guardas, cuándo la compraste…">${esc(a.notas)}</textarea>
     <div class="row" style="margin-top:18px"><button class="btn ghost" onclick="${id ? `artVer('${esc(id)}')` : 'closeModal()'}">Cancelar</button><button class="btn" id="aok">Guardar</button></div>
     ${id ? `<div style="text-align:center;margin-top:10px"><button class="link" style="color:var(--bad)" id="adel">Borrar esta prenda</button></div>` : ''}`);
-  $('#af').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { S.foto = await fotoPrepara(f); const i = $('#apv'); i.src = S.foto.url; i.classList.add('on'); $('#aph').style.display = 'none'; }
-    catch (x) { toast(x.message, 'bad'); }
-  };
   $('#aok').onclick = e => act(e.currentTarget, async () => {
     if (!id && !S.foto) throw new Error('Añade la foto de la prenda');
-    const r = await call('artGuardar', { id: id || '', cat: $('#ac').value, nombre: $('#an').value, marca: $('#am').value, talla: $('#at').value, color: $('#acl').value, notas: $('#ano').value, precio: $('#apr').value, foto: S.foto ? { mime: S.foto.mime, b64: S.foto.b64 } : null });
+    const r = await call('artGuardar', { id: id || '', cat: $('#ac').value, nombre: $('#an').value, marca: $('#am').value, talla: $('#at').value, color: $('#acl').value, notas: $('#ano').value, precio: $('#apr').value, foto: S.foto ? { mime: S.foto.mime, b64: S.foto.b64 } : null, foto2: S.foto2 ? { mime: S.foto2.mime, b64: S.foto2.b64 } : null, quita2: !!S.quita2 });
     const i = S.d.arts.findIndex(x => x.id === r.item.id); if (i >= 0) S.d.arts[i] = r.item; else S.d.arts.push(r.item);
-    S.foto = null; closeModal(); toast(id ? 'Prenda guardada' : 'Ya está en tu armario', 'ok'); if (!id) confetti(50);
+    S.foto = null; S.foto2 = null; closeModal(); toast(id ? 'Prenda guardada' : 'Ya está en tu armario', 'ok'); if (!id) confetti(50);
     if (S.tab === 'inicio' && S.cat && S.cat !== r.item.cat) S.cat = r.item.cat;
     render();
   });
@@ -713,6 +723,26 @@ function artForm(id, catPre) {
     modal(`<h3>¿Borrar esta prenda?</h3><p class="mut">Se borrará <b style="color:#fff">${esc(nomArt(a))}</b> con su foto y su historial de préstamos. No se puede deshacer.</p><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="artVer('${esc(id)}')">Cancelar</button><button class="btn red" id="dok">Borrar</button></div>`);
     $('#dok').onclick = e => act(e.currentTarget, async () => { await call('artBorrar', { id }); S.d.arts = S.d.arts.filter(x => x.id !== id); S.d.prestamos = S.d.prestamos.filter(p => p.art !== id); S.d.outfits = outs().map(o => Object.assign(o, { piezas: o.piezas.filter(z => z.a !== id) })).filter(o => o.piezas.length); S.sug = null; closeModal(); toast('Prenda borrada'); render(); });
   };
+}
+// fotos de la prenda en el formulario: la de delante y, si se quiere, una segunda (por detrás). Con dos, salen una al lado de la otra
+function pickHtml(a) {
+  const f1 = S.foto ? S.foto.url : a.foto ? fotoUrl(a.foto, 600) : '', f2 = S.foto2 ? S.foto2.url : !S.quita2 && a.foto2 ? fotoUrl(a.foto2, 600) : '';
+  const hueco = (n, src) => `<div class="pick"><input type="file" accept="image/*" onchange="pickPon(${n},this)"><div class="pc" style="cursor:pointer">${src ? `<img class="on" style="inset:0;height:100%" src="${src}" onerror="fotoErr(this)" alt="">` : `<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--a)"><div><i class="ic i-camara" style="width:40px;height:40px"></i><br><small class="mut" style="letter-spacing:1.5px;text-transform:uppercase;font-size:11px">Toca para<br>elegir la foto</small></div></div>`}${f2 ? `<span class="cara">${n === 1 ? 'Delante' : 'Detrás'}</span>` : ''}</div>${n === 2 ? `<button class="quita" onclick="pickQuita()" title="Quitar la segunda foto">✕</button>` : ''}</div>`;
+  return `<div class="pick2 ${f2 ? 'dos' : ''}">${hueco(1, f1)}${f2 ? hueco(2, f2) : f1 ? `<div class="mas" title="Añadir una segunda foto"><input type="file" accept="image/*" onchange="pickPon(2,this)"><div><b>+</b><small>2.ª foto<br>por detrás</small></div></div>` : ''}</div>
+    ${f2 ? `<div class="dosinfo">${ic('toca')}<div><b>Dos caras de la misma prenda</b>La primera es la que se ve siempre. La segunda aparece al tocar la prenda, en su ficha y en tus outfits: perfecta para enseñar el estampado de la espalda, el interior de una chaqueta o las zapatillas desde otro ángulo.</div></div>` : ''}`;
+}
+async function pickPon(n, inp) {
+  const f = inp.files[0]; if (!f) return;
+  try { const r = await fotoPrepara(f); if (n === 2) { S.foto2 = r; S.quita2 = false; } else S.foto = r; const el = $('#pickbox'); if (el) el.innerHTML = pickHtml(S.pickA); }
+  catch (x) { toast(x.message, 'bad'); }
+}
+function pickQuita() { S.foto2 = null; S.quita2 = true; $('#pickbox').innerHTML = pickHtml(S.pickA); }
+// prendas con dos fotos: al tocarlas se les da la vuelta
+const fotoCara = (a, c) => c && a.foto2 ? a.foto2 : a.foto;
+const TOCA = '<i class="toca"><i class="ic i-toca"></i></i>';
+function caraPc(el) {
+  const f = el.dataset.f.split('|'), c = el.dataset.c === '1' ? '' : '1', i = el.querySelector('img'); if (!i) return;
+  el.dataset.c = c; i.src = fotoUrl(c ? f[1] : f[0], 800); el.classList.remove('gira'); void el.offsetWidth; el.classList.add('gira');
 }
 function txtPrestamo(p) {
   const n = diasEntre(p.desde, HOY()), tarde = p.previsto && p.previsto < HOY();
@@ -725,7 +755,7 @@ function waUrl(p, a) {
 function artVer(id) {
   const a = art(id); if (!a) return closeModal();
   const p = prestamoDe(id), c = cat(a.cat), hist = S.d.prestamos.filter(x => x.art === id && x.devuelto).sort((x, y) => x.desde < y.desde ? 1 : -1), t = p ? txtPrestamo(p) : null, wa = p ? waUrl(p, a) : '';
-  modal(`<div class="stage">${pc(a, { sinClick: 1, w: 800 })}</div>
+  modal(`<div class="stage">${pc(a, { sinClick: 1, w: 800, gira: 1 })}</div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
     <h3 style="text-align:center;font-size:30px;margin:0">${esc(nomArt(a))}</h3>
     <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio)].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.notas ? `<p class="mut" style="text-align:center;font-size:14px;margin:10px 0 0">${esc(a.notas)}</p>` : ''}
@@ -782,21 +812,20 @@ const HUECOS = [
 const huecoDeCat = c => { const n = norm(c && c.nombre); return (['pies', 'abrigo', 'abajo', 'arriba', 'cabeza'].map(s => HUECOS.find(H => H[0] === s)).find(H => H[3].test(n)) || HUECOS[5])[0]; };
 const outs = () => S.d.outfits || (S.d.outfits = []);
 // un look es una lista de piezas, tantas como se quiera; el sitio de cada una (s) sale de su categoría
-const pzNueva = id => { const t = tipoDe(art(id)); return { s: t ? PAPEL_HUECO[t[1]] || 'extra' : huecoDeCat(cat(art(id).cat)), a: id, dx: 0, dy: 0, k: 1, z: 0 }; };
-const pzMapa = arr => { const v = {}; return (arr || []).filter(p => p && art(p.a) && !v[p.a] && (v[p.a] = 1)).map(p => Object.assign(pzNueva(p.a), { dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, k: Number(p.k) || 1, z: Number(p.z) || 0 })); };
+const pzNueva = id => { const t = tipoDe(art(id)); return { s: t ? PAPEL_HUECO[t[1]] || 'extra' : huecoDeCat(cat(art(id).cat)), a: id, dx: 0, dy: 0, k: 1, z: 0, c: 0 }; };
+const pzMapa = arr => { const v = {}; return (arr || []).filter(p => p && art(p.a) && !v[p.a] && (v[p.a] = 1)).map(p => Object.assign(pzNueva(p.a), { dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, k: Number(p.k) || 1, z: Number(p.z) || 0, c: p.c ? 1 : 0 })); };
 const pzLista = pz => (pz || []).filter(p => art(p.a) && art(p.a).foto);
 
 /* medidas de cada foto (contorno real de la prenda y sus colores): se calculan una vez y se guardan en el móvil */
 let PX = {}; try { PX = JSON.parse(localStorage.getItem('arm_px') || '{}') || {}; } catch (e) {}
 const IMGP = {}; let pxT = null;
-function pxGuarda() { clearTimeout(pxT); pxT = setTimeout(() => { try { if (S.d) { const ok = {}; S.d.arts.forEach(a => { if (PX[a.foto]) ok[a.foto] = PX[a.foto]; }); PX = ok; } localStorage.setItem('arm_px', JSON.stringify(PX)); } catch (e) {} }, 1500); }
+function pxGuarda() { clearTimeout(pxT); pxT = setTimeout(() => { try { if (S.d) { const ok = {}; S.d.arts.forEach(a => { if (PX[a.foto]) ok[a.foto] = PX[a.foto]; if (a.foto2 && PX[a.foto2]) ok[a.foto2] = PX[a.foto2]; }); PX = ok; } localStorage.setItem('arm_px', JSON.stringify(PX)); } catch (e) {} }, 1500); }
 // imagen de la que se pueden leer los píxeles; si Drive no lo permite, la trae el servidor
-function imgPix(a) {
-  const f = a.foto;
+function imgPix(a, f = a.foto) {
   return IMGP[f] || (IMGP[f] = new Promise((ok, no) => {
     const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i);
     i.onerror = async () => {
-      try { const r = await call('fotoDato', { id: a.id }), j = new Image(); j.onload = () => ok(j); j.onerror = () => no(new Error('No se ha podido abrir la foto')); j.src = 'data:' + r.mime + ';base64,' + r.b64; }
+      try { const r = await call('fotoDato', { id: a.id, n: f === a.foto2 ? 2 : 1 }), j = new Image(); j.onload = () => ok(j); j.onerror = () => no(new Error('No se ha podido abrir la foto')); j.src = 'data:' + r.mime + ';base64,' + r.b64; }
       catch (e) { no(e); }
     };
     i.src = fotoUrl(f, 640);
@@ -805,9 +834,9 @@ function imgPix(a) {
 function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m; let h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; } return [h, s, l]; }
 // familia de color: N0 negro · N1 gris · N2 blanco · T tierra/beige · M marino/vaquero (todas neutras) · C0…C11 colores
 function cubo(r, g, b) { const [h, s, l] = hsl(r, g, b); if (l < .15) return 'N0'; if (s < .14) return l > .8 ? 'N2' : 'N1'; if (l > .9) return 'N2'; if (h >= 15 && h <= 55 && s < .5) return 'T'; if (h >= 190 && h <= 260 && (l < .3 || s < .45)) return 'M'; return 'C' + Math.floor(h / 30); }
-async function mide(a) {
-  if (PX[a.foto]) return PX[a.foto];
-  const i = await imgPix(a), W = 96, H = Math.max(1, Math.round(W * i.naturalHeight / i.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = H;
+async function mide(a, f = a.foto) {
+  if (PX[f]) return PX[f];
+  const i = await imgPix(a, f), W = 96, H = Math.max(1, Math.round(W * i.naturalHeight / i.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, W, H);
   const d = x.getImageData(0, 0, W, H).data, bk = {}; let x1 = W, y1 = H, x2 = -1, y2 = -1, tr = 0, tot = 0;
   for (let y = 0; y < H; y++) for (let u = 0; u < W; u++) {
@@ -818,13 +847,13 @@ async function mide(a) {
   const opaco = tr < W * H * .02 || x2 < x1;
   const cols = Object.keys(bk).map(k => [k, Math.round(bk[k][1] / bk[k][0]), Math.round(bk[k][2] / bk[k][0]), Math.round(bk[k][3] / bk[k][0]), Math.round(bk[k][0] / tot * 100) / 100]).sort((p, q) => q[4] - p[4]).filter((c, n) => !n || c[4] >= .15).slice(0, 3);
   const r4 = v => Math.round(v * 1e4) / 1e4;
-  PX[a.foto] = { b: opaco ? [0, 0, 1, 1] : [r4(x1 / W), r4(y1 / H), r4((x2 - x1 + 1) / W), r4((y2 - y1 + 1) / H)], q: r4(W / H), o: opaco ? 1 : 0, c: opaco ? [] : cols };
-  pxGuarda(); return PX[a.foto];
+  PX[f] = { b: opaco ? [0, 0, 1, 1] : [r4(x1 / W), r4(y1 / H), r4((x2 - x1 + 1) / W), r4((y2 - y1 + 1) / H)], q: r4(W / H), o: opaco ? 1 : 0, c: opaco ? [] : cols };
+  pxGuarda(); return PX[f];
 }
 // mide varias prendas sin saturar; devuelve cuántas ha medido de nuevas
 async function mideVarias(as, cada) {
-  const cola = as.filter(a => a && a.foto && !PX[a.foto]); let n = 0;
-  const uno = async () => { while (cola.length) { const a = cola.shift(); try { await mide(a); n++; if (cada) cada(a); } catch (e) {} } };
+  const cola = []; as.forEach(a => { if (!a) return; if (a.foto && !PX[a.foto]) cola.push([a, a.foto]); if (a.foto2 && !PX[a.foto2]) cola.push([a, a.foto2]); }); let n = 0;
+  const uno = async () => { while (cola.length) { const q = cola.shift(); try { await mide(q[0], q[1]); n++; if (cada) cada(q[0]); } catch (e) {} } };
   await Promise.all([uno(), uno(), uno()]); return n;
 }
 
@@ -834,7 +863,7 @@ async function mideVarias(as, cada) {
 const FILAS = { cabeza: [7.5, 11, 26, 6], arriba: [30, 36, 62, 4], abajo: [63, 43, 46, 3], pies: [90.5, 13, 40, 5] };
 function colocar(pz) {
   const G = {}, l = pzLista(pz), por = {}; l.forEach(p => { (por[p.s] || (por[p.s] = [])).push(p); });
-  const med = p => { const m = PX[art(p.a).foto], b = m ? m.b : [.05, .05, .9, .9]; return { b, op: m && m.o, ar: b[2] * (m ? m.q : .75) / b[3] * (4 / 3) }; };
+  const med = p => { const m = PX[fotoCara(art(p.a), p.c)], b = m ? m.b : [.05, .05, .9, .9]; return { b, op: m && m.o, ar: b[2] * (m ? m.q : .75) / b[3] * (4 / 3) }; };
   const pon = (p, m, x, y, w, h, z, r, n) => { const k = p.k || 1, c = p.z || z; G[p.a] = { x: x + (p.dx || 0), y: y + (p.dy || 0), w: w * k, h: h * k, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op }; };
   if (Object.keys(por).every(s => por[s].length === 1)) {
     const dos = por.abrigo && por.arriba;
@@ -860,7 +889,7 @@ function escHtml(pz, vivo) {
   const G = colocar(pz), f = n => n.toFixed(2);
   return pzLista(pz).map(p => {
     const g = G[p.a];
-    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}" data-a="${esc(p.a)}" style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(g.a.foto, vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%"></div>`;
+    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%">${vivo && g.a.foto2 ? TOCA : ''}</div>`;
   }).join('');
 }
 
@@ -1140,12 +1169,16 @@ function pbMove(e) {
 }
 function pbUp() {
   const m = P && P.mv; if (!m) return; P.mv = null; m.el.classList.remove('mv');
-  if (m.ok) P.sucio = true; else P.sel = P.sel === m.a ? '' : m.a;
-  pbEsc();
+  if (m.ok) { P.sucio = true; return pbEsc(); }
+  const p = pbDe(m.a), a = art(m.a);
+  if (!a.foto2) { P.sel = P.sel === m.a ? '' : m.a; return pbEsc(); }
+  // prenda con dos fotos: cada toque le da la vuelta (y la deja seleccionada; se suelta tocando fuera)
+  p.c = p.c ? 0 : 1; P.sel = m.a; P.sucio = true; pbEsc('gira', m.a);
+  const f = fotoCara(a, p.c); if (!PX[f]) mide(a, f).then(() => { if (P && pbDe(m.a) && !P.mv) pbEsc(); }).catch(() => {});
 }
 function pbTam(f) { const p = pbDe(P.sel); if (!p) return; p.k = Math.max(.4, Math.min(2.5, p.k * f)); P.sucio = true; pbEsc(); }
 function pbFrente() { const p = pbDe(P.sel); if (!p) return; p.z = ++pbZ; P.sucio = true; pbEsc(); }
-function pbReset() { const p = pbDe(P.sel); if (!p) return; Object.assign(p, pzNueva(p.a)); P.sucio = true; pbEsc('in', P.sel); }
+function pbReset() { const p = pbDe(P.sel); if (!p) return; Object.assign(p, pzNueva(p.a), { c: p.c }); P.sucio = true; pbEsc('in', P.sel); }
 function pbQuita() { if (P.sel) pbTog(P.sel); }
 function pbGuardar() {
   const l = pzLista(P.pz); if (!l.length) return toast('Elige al menos una prenda', 'bad');
@@ -1165,7 +1198,7 @@ function pbBorra() {
 /* el look en una imagen, para guardarla o enviarla */
 async function lookBlob(pz, nombre) {
   const l = pzLista(pz), W = 1080, HE = 1440, H = HE + 170, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const ims = await Promise.all(l.map(p => imgPix(art(p.a)))); await mideVarias(l.map(p => art(p.a)));
+  const ims = await Promise.all(l.map(p => imgPix(art(p.a), fotoCara(art(p.a), p.c)))); await mideVarias(l.map(p => art(p.a)));
   try { await Promise.all([document.fonts.load('600 60px "Cormorant Garamond"'), document.fonts.load('500 22px Jost')]); } catch (e) {}
   let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1f1b15'); g.addColorStop(1, '#0b0a09'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   g = x.createRadialGradient(W / 2, -60, 0, W / 2, -60, 900); g.addColorStop(0, 'rgba(243,220,166,.3)'); g.addColorStop(1, 'rgba(243,220,166,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -1238,14 +1271,14 @@ function vitPinta() {
     <h1 class="title rise">El armario de <i class="gt">${esc(V.empresa)}</i></h1>
     <p class="mut rise" style="--i:1;margin:4px 0 16px">${V.arts.length} prenda${V.arts.length === 1 ? '' : 's'}${nv ? ` · <b style="color:var(--a2)">${nv} en venta</b>` : ''} · solo lectura</p>
     <div class="pills rise" style="--i:2;margin-bottom:16px">${pill('', 'Todo')}${nv ? pill('€', 'En venta', '🏷️') : ''}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}</div>
-    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
+    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
     <p style="text-align:center;margin-top:34px"><a class="link" href="${esc(SHARE_URL)}">¿Quieres tu propio armario? Créalo aquí</a></p></div>`;
 }
 function vitVer(id) {
   const a = V.arts.find(x => x.id === id); if (!a) return;
   const c = V.cats.find(x => x.id === a.cat), nom = a.nombre || (c || {}).nombre || 'Prenda', t = String(V.telefono || '').replace(/\D/g, '');
   const wa = t ? 'https://wa.me/' + (t.length === 9 ? '34' + t : t) + '?text=' + encodeURIComponent('¡Hola! He visto en tu armario «' + nom + '»' + (a.precio ? ' por ' + eur(a.precio) + ' y me interesa. ¿Sigue disponible?' : ' y quería preguntarte por ella.')) : '';
-  modal(`<div class="stage"><div class="pc">${a.foto ? `<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">` : ''}</div></div>
+  modal(`<div class="stage"><div class="pc ${a.foto2 ? 'dual' : ''}" ${a.foto2 ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : ''}>${a.foto2 ? TOCA : ''}${a.foto ? `<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">` : ''}</div></div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
     <h3 style="text-align:center;font-size:30px;margin:0">${esc(nom)}</h3>
     <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.precio ? `<div class="planbox"><span>En venta · segunda mano</span><b class="gt">${eur(a.precio)}</b></div>` : ''}
@@ -1262,6 +1295,15 @@ const PR = {
   sudadera: ['una sudadera', 'de frente, con efecto «maniquí invisible» (con volumen, como si alguien la llevara puesta, pero sin que se vea a nadie), mangas rectas hacia abajo y ligeramente separadas del cuerpo; si tiene capucha, colocada detrás del cuello y con los cordones simétricos.'],
   pantalon: ['unos pantalones', 'de frente, con efecto «maniquí invisible» (con volumen, como si alguien los llevara puestos, pero sin que se vea a nadie), completamente estirados y rectos, cintura arriba y cerrada, las dos perneras paralelas y ligeramente separadas.']
 };
+const PROMPT_ATRAS = `Adjunto ahora una foto de la misma pieza vista por detrás. Genera la imagen de su cara trasera como pareja exacta de la imagen anterior.
+
+PIEZA: es la misma de antes, vista por detrás. Reproduce fielmente lo que se ve en mi foto: estampados, logotipos, etiquetas, costuras y detalles. No inventes ni cambies nada. Quita arrugas, pelusas y manchas.
+POSICIÓN: exactamente la misma colocación que en la imagen anterior, pero girada 180° para mostrar la parte de atrás.
+ENCUADRE: imagen vertical 2:3 (1024 × 1536 px), con la pieza del mismo tamaño y en el mismo sitio que en la imagen anterior, para que las dos encajen como el delante y el detrás de una misma pieza.
+LUZ: la misma iluminación de estudio, suave y uniforme, con colores reales.
+FONDO: PNG con fondo totalmente transparente (canal alfa). Sin suelo, sin sombra proyectada, sin reflejos y sin brillos, halos ni luminiscencias fuera del contorno de la pieza.
+NO INCLUYAS: personas, manos, maniquí visible, perchas, etiquetas colgando, texto añadido, marcos ni marcas de agua.
+Entrégame solo la imagen en PNG transparente.`;
 function promptTxt(que, pos) {
   return `Adjunto una foto mía de ${que}. Conviértela en una fotografía de producto profesional, como las de una tienda online de lujo.
 
@@ -1320,6 +1362,11 @@ const OTROS = [
 function vPrompts() {
   return `<h1 class="title rise">Fotos <i class="gt">pro</i></h1><p class="mut rise" style="--i:1;margin:0 0 16px">Así salen todas tus prendas iguales, como en un catálogo.</p>
     <div class="glass rise" style="--i:2"><ol class="steps"><li><div>Hazle una foto a la prenda con el móvil, como salga.</div></li><li><div>Abre <b>ChatGPT</b>, adjunta tu foto y pega el texto de su categoría (si no está, mira en <b>Otros</b>, al final).</div></li><li><div>Descarga el PNG que te devuelve y súbelo aquí con <b>Añadir</b>. La app lo centra y lo deja en el mismo formato que las demás.</div></li></ol></div>
+    <div class="glass glow rise" style="--i:3;margin-top:14px"><h3 class="h3">${ic('toca')} ¿Tiene algo por detrás? Hazle su segunda cara</h3>
+      <p class="mut" style="font-size:13.5px;margin-top:0">Cada prenda admite <b style="color:var(--tx)">dos fotos</b>: la de delante y una segunda que aparece al tocarla. Para que las dos queden idénticas en tamaño y estilo, pídeselas a ChatGPT <b style="color:var(--tx)">en la misma conversación</b>: primero genera la de delante con el texto de su categoría y, cuando te la devuelva, adjunta tu foto de la parte de atrás y pega este otro texto.</p>
+      <div class="prompt" id="pratras">${esc(PROMPT_ATRAS)}</div>
+      <button class="btn sm" onclick="copia('pratras',this)">${ic('copiar')} Copiar texto</button>
+      <p class="mut" style="font-size:12.5px;margin-bottom:0">Después, al añadir o editar la prenda, sube la de delante y pulsa el <b style="color:var(--a2)">+</b> para añadir la de detrás.</p></div>
     <div class="sec">Un texto por categoría</div><div class="cols">${S.d.cats.map((c, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${esc(c.icono || '✨')}</span> ${esc(c.nombre)}</h3><div class="prompt" id="pr${i}">${esc(promptDe(c.nombre))}</div><button class="btn sm" onclick="copia('pr${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>
     <div class="sec">¿No está lo que buscas?</div>
     <div class="glass glow"><h3 class="h3">${ic('fiesta')} Otros</h3><p class="mut" style="font-size:13.5px;margin-top:0">Textos ya preparados para ${OTROS.length} tipos de prenda y complemento más (camisas, botas, relojes, gafas, anillos, perfumes…) y, al final, uno <b style="color:var(--tx)">genérico</b> para cualquier otra cosa.</p>

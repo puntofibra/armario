@@ -18,7 +18,7 @@ const PRUEBA_DIAS = 15;      // días gratis al darse de alta
 const HOJAS = {
   usuarios:   ['id', 'nombre', 'email', 'telefono', 'hash', 'sal', 'rol', 'estado', 'creado'],
   categorias: ['id', 'nombre', 'icono', 'orden'],
-  articulos:  ['id', 'cat', 'nombre', 'foto', 'marca', 'talla', 'color', 'notas', 'creado', 'precio'],
+  articulos:  ['id', 'cat', 'nombre', 'foto', 'marca', 'talla', 'color', 'notas', 'creado', 'precio', 'foto2'],
   prestamos:  ['id', 'art', 'persona', 'telefono', 'desde', 'previsto', 'devuelto', 'nota'],
   outfits:    ['id', 'nombre', 'piezas', 'creado'],
   config:     ['clave', 'valor'],
@@ -276,7 +276,7 @@ function correo_(para, asunto, html, c) {
 
 /* ---------------- estado general ---------------- */
 function cats_() { return filas_('categorias').map(x => ({ id: String(x.id), nombre: String(x.nombre), icono: String(x.icono || ''), orden: Number(x.orden) || 0 })).sort((a, b) => a.orden - b.orden); }
-function artPub_(a) { return { id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), notas: String(a.notas || ''), creado: a.creado, precio: Number(a.precio) || 0 }; }
+function artPub_(a) { return { id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), notas: String(a.notas || ''), creado: a.creado, precio: Number(a.precio) || 0, foto2: String(a.foto2 || '') }; }
 function prePub_(p) { return { id: String(p.id), art: String(p.art), persona: String(p.persona), telefono: String(p.telefono || ''), desde: String(p.desde || ''), previsto: String(p.previsto || ''), devuelto: String(p.devuelto || ''), nota: String(p.nota || '') }; }
 function me_(d) {
   const u = yo_(d), c = conf_(), adm = u.rol === 'admin';
@@ -349,12 +349,16 @@ function artGuardar_(d) {
     a = fs.filter(x => String(x.id) === String(d.id))[0]; if (!a) throw new Error('Prenda no encontrada');
     Object.assign(a, datos);
     if (d.foto) { const vieja = a.foto; a.foto = fotoGuarda_(d.foto, a.id); fotoBorra_(vieja); }
+    // segunda foto (la prenda por detrás): se cambia, se quita o se deja como está
+    if (d.foto2) { const vieja2 = a.foto2; a.foto2 = fotoGuarda_(d.foto2, a.id + 'b'); fotoBorra_(vieja2); }
+    else if (d.quita2 && a.foto2) { fotoBorra_(a.foto2); a.foto2 = ''; }
     guarda_('articulos', a);
   } else {
     if (fs.length >= 3000) throw new Error('Has llegado al máximo de prendas');
     if (!d.foto) throw new Error('Añade la foto de la prenda');
     a = Object.assign({ id: id_(), creado: new Date() }, datos);
     a.foto = fotoGuarda_(d.foto, a.id);
+    a.foto2 = d.foto2 ? fotoGuarda_(d.foto2, a.id + 'b') : '';
     anade_('articulos', a);
   }
   toca_(); return { item: artPub_(a) };
@@ -369,13 +373,13 @@ function artBorrar_(d) {
     if (pz.length === antes.length) return;
     if (pz.length) { o.piezas = JSON.stringify(pz); guarda_('outfits', o); } else borra_('outfits', o);
   });
-  fotoBorra_(a.foto); borra_('articulos', a); toca_(); return {};
+  fotoBorra_(a.foto); fotoBorra_(a.foto2); borra_('articulos', a); toca_(); return {};
 }
 // la foto de una prenda en base64: el probador la pide solo si el navegador no deja leer los píxeles desde Drive
 function fotoDato_(d) {
   yo_(d);
   const a = filas_('articulos').filter(x => String(x.id) === String(d.id))[0]; if (!a || !a.foto) throw new Error('Prenda no encontrada');
-  const b = DriveApp.getFileById(String(a.foto)).getBlob();
+  const b = DriveApp.getFileById(String(Number(d.n) === 2 && a.foto2 ? a.foto2 : a.foto)).getBlob();
   return { mime: b.getContentType(), b64: Utilities.base64Encode(b.getBytes()) };
 }
 
@@ -388,7 +392,7 @@ function outfitGuardar_(d) {
   const ids = {}; filas_('articulos').forEach(a => { ids[String(a.id)] = 1; });
   const num = (v, a, b, def) => { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, Math.round(v * 100) / 100)) : def; };
   const visto = {}, pz = (Array.isArray(d.piezas) ? d.piezas : []).filter(p => p && ids[String(p.a)] && HUECOS[String(p.s)] && !visto[p.a] && (visto[p.a] = 1)).slice(0, 30)
-    .map(p => ({ s: String(p.s), a: String(p.a), dx: num(p.dx, -90, 90, 0), dy: num(p.dy, -90, 90, 0), k: num(p.k, .4, 2.5, 1), z: num(p.z, 0, 99, 0) }));
+    .map(p => ({ s: String(p.s), a: String(p.a), dx: num(p.dx, -90, 90, 0), dy: num(p.dy, -90, 90, 0), k: num(p.k, .4, 2.5, 1), z: num(p.z, 0, 99, 0), c: p.c ? 1 : 0 }));
   if (!pz.length) throw new Error('Elige al menos una prenda');
   const fs = filas_('outfits'), nom = txt_(d.nombre, 40) || 'Outfit ' + (fs.length + 1);
   let o;
@@ -451,7 +455,7 @@ function escaparate_(d) {
   const oc = {}; if (!todo) ocultas_(c).forEach(x => { oc[x] = 1; });
   return {
     empresa: String(c.empresa), telefono: adm ? String(adm.telefono || '') : '', cats: cats_().filter(x => !oc[String(x.id)]),
-    arts: filas_('articulos').filter(a => !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0 }))
+    arts: filas_('articulos').filter(a => !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, foto2: String(a.foto2 || '') }))
   };
 }
 
