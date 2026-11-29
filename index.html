@@ -1304,7 +1304,7 @@ const tiempoHoy = () => { const w = CLIMA[new Date(S.d.hoy || Date.now()).getMon
 function sugerir(fijas, ped) {
   const o = ped && ocaDe(ped.oc); if (!o) return sugerir0(fijas);
   const t = o[0] === 'playa' ? 'V' : ped.t;
-  let r = sugerir0(fijas, { ms: o[3], e: t, jo: o[5] }); if (r) return r;
+  let r = sugerir0(fijas, { ms: o[3], alt: o[4], e: t, jo: o[5] }); if (r) return r;
   r = sugerir0(fijas, { ms: o[4], e: t, jo: o[5] }); if (r) { r.aprox = 'amb'; return r; }
   r = sugerir0(fijas, { ms: o[3].concat(o[4]), e: '', jo: o[5] }); if (r) r.aprox = 'tiempo';
   return r;
@@ -1323,6 +1323,9 @@ function sugerir0(fijas, q) {
     if (!q && hayCabe && !cabe(m, e)) continue;       // con prendas bloqueadas, solo épocas y ambientes en los que ellas encajan
     fx.forEach(x => { pz.push(x.p); if (x.t) rol[x.t[1]] = 1; });
     ok.forEach(x => { if (x.t[2].includes(m) && x.t[3].includes(e)) (pool[x.t[1]] || (pool[x.t[1]] = [])).push(x.a); });
+    // con encargo: si de lo básico (arriba, pantalón, calzado) no hay nada de ese ambiente, se coge prestado del más parecido para no dejar el look cojo, y se apunta
+    const presta = []; if (q && q.alt) ['arriba', 'abajo', 'pies'].forEach(r => { if (pool[r] || rol[r] || (r !== 'pies' && (pool.entero || rol.entero))) return;
+      ok.forEach(x => { if (x.t[1] === r && q.alt.some(k => x.t[2].includes(k)) && x.t[3].includes(e)) (pool[r] || (pool[r] = [])).push(x.a); }); if (pool[r]) presta.push(r); });
     const pon = (r, f) => { if (rol[r]) return 1;      /* ese tipo ya lo pone una prenda bloqueada */ const l = (pool[r] || []).filter(a => !f || f(a)); if (l.length) { pz.push(pzNueva(rnd(l).id)); rol[r] = 1; } return l.length; };
     let ab = null; if (!rol.abrigo && e !== 'V' && Math.random() < (e === 'I' ? .9 : .45) && pon('abrigo')) ab = pz[pz.length - 1];
     if (!rol.arriba && !rol.abajo && !rol.entero && pool.entero && (!(pool.arriba && pool.abajo) || Math.random() < .2)) { if (ab && tipoDe(art(ab.a))[3] !== 'I') { pz.splice(pz.indexOf(ab), 1); rol.abrigo = 0; } pon('entero'); }      // sobre un traje o un vestido, solo un abrigo de verdad
@@ -1338,7 +1341,7 @@ function sugerir0(fijas, q) {
     if (JOYAS.some(r => pool[r]) && Math.random() < (q ? q.jo : .7)) JOYAS.forEach(r => pon(r));
     if (pz.length < 2 || pz.length === fx.length || !(rol.arriba || rol.abajo || rol.entero || rol.abrigo)) continue;
     const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
-    const n = notaLook(pz); cs[f] = { pz, f, m, e, c: n[0], n: n[1] };
+    const n = notaLook(pz); cs[f] = { pz, f, m, e, c: n[0], n: n[1], fa: presta.filter(r => rol[r]) };
   }
   const vistas = S.vistas || (S.vistas = {}), tod0 = Object.keys(cs).map(f => cs[f]).sort((x, y) => y.n - x.n), buenas = tod0.filter(x => x.c >= 80), todas = buenas.length || !(fx.length || q) ? buenas : tod0;      // con prendas bloqueadas, si nada llega a «combina», vale lo mejor que haya
   if (!todas.length) return null;
@@ -1517,6 +1520,7 @@ async function pbSorpresa() {
   P.pz = r.pz; P.sel = ''; P.sucio = true; pbEsc('rul'); pbTray(); pbArm();
   // si no había ropa de lo pedido, lo dice (una vez por encargo) en vez de colar un look que no es
   if (oc && r.aprox && P.avisoPed !== P.ped.oc + P.ped.t + r.aprox) { P.avisoPed = P.ped.oc + P.ped.t + r.aprox; toast(r.aprox === 'amb' ? 'No encuentro ' + oc[6] + ' para eso en tu armario: te enseño lo más parecido que tienes' : 'Para ese tiempo no me sale nada: te lo enseño con ropa de otra época'); }
+  else if (oc && r.fa && r.fa.length && P.avisoPed !== P.ped.oc + P.ped.t + r.fa.join()) { P.avisoPed = P.ped.oc + P.ped.t + r.fa.join(); const N = { arriba: 'parte de arriba', abajo: 'pantalón', pies: 'calzado' }; toast('No tienes ' + r.fa.map(x => N[x]).join(' ni ') + ' para «' + oc[2].replace(/ \(.*/, '') + '»: te pongo lo más parecido que hay'); }
 }
 /* mover, agrandar y ordenar las prendas sobre el escenario */
 function pbDown(e) {
