@@ -1002,7 +1002,7 @@ function notaLook(pz) {
 }
 // propone un look coherente y distinto de los que ya ha enseñado; null si con este armario no sale nada que pegue
 function sugerir() {
-  const ok = S.d.arts.filter(a => a.foto && !prestamoDe(a.id)).map(a => ({ a, t: tipoDe(a) })).filter(x => x.t);
+  const fuera = S.d.noSugerir || [], ok = S.d.arts.filter(a => a.foto && !prestamoDe(a.id) && !fuera.includes(a.cat)).map(a => ({ a, t: tipoDe(a) })).filter(x => x.t);
   const rnd = l => l[Math.floor(Math.random() * l.length)], cs = {};
   const w = CLIMA[(new Date(S.d.hoy || Date.now()).getMonth() + 12) % 12] || [1, 1, 1], epocas = []; 'IMV'.split('').forEach((e, i) => { for (let k = 0; k < w[i]; k++) epocas.push(e); });
   for (let i = 0; i < 240; i++) {
@@ -1298,6 +1298,7 @@ function vAjustes() {
     ${d.sub ? '' : '<div class="glass glow rise" style="--i:3" id="llavesbox"><span class="spin"></span></div><div class="glass glow rise" style="--i:4" id="totpbox"><span class="spin"></span></div>'}
     ${licCard()}
     ${privCard()}
+    ${sugCard()}
     <div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('fiesta')} La app</h3>
       <div style="display:grid;gap:10px"><button class="btn ghost inst" hidden onclick="install()">${ic('instalar')} Instalar la app</button><button class="btn ghost" onclick="comparteModal()">${ic('ojo')} Compartir mi armario</button><button class="btn ghost" onclick="shareApp()">${IC.share} Compartir la app</button><button class="btn red" onclick="logout()">${ic('salir')} Cerrar sesión</button></div></div></div>`;
 }
@@ -1315,10 +1316,20 @@ function privCard() {
     <p class="mut" style="font-size:12.5px;margin-bottom:0">${S.d.comparte ? 'Tu enlace con secciones ocultas está activo: los cambios se aplican al momento.' : 'Ahora mismo no tienes activo el enlace con secciones ocultas.'}${S.d.comparteTodo ? ' Ojo: también tienes activo el enlace completo, que lo enseña todo.' : ''} <button class="link" onclick="comparteModal()">Ver mis enlaces</button>${nOc ? ` ${nOc} sección${nOc === 1 ? '' : 'es'} oculta${nOc === 1 ? '' : 's'}.` : ''}</p></div>`;
 }
 let privCola = Promise.resolve();
-function privTog(id) {
-  const antes = (S.d.ocultas || []).slice(), l = antes.includes(id) ? antes.filter(x => x !== id) : antes.concat(id);
-  S.d.ocultas = l; const y = scrollY; render(); scrollTo(0, y);
-  privCola = privCola.then(() => call('comparteOcultas', { ids: S.d.ocultas })).then(r => { S.d.ocultas = r.ocultas; }).catch(e => { S.d.ocultas = antes; toast(e.message || 'No se ha podido guardar', 'bad'); if (S.tab === 'ajustes') render(); });
+function privTog(id, campo = 'ocultas', accion = 'comparteOcultas') {
+  const antes = (S.d[campo] || []).slice(), l = antes.includes(id) ? antes.filter(x => x !== id) : antes.concat(id);
+  S.d[campo] = l; if (campo === 'noSugerir') { S.sug = null; S.sugNo = -1; S.vistas = {}; }
+  const y = scrollY; render(); scrollTo(0, y);
+  privCola = privCola.then(() => call(accion, { ids: S.d[campo] })).then(r => { S.d[campo] = r[campo]; }).catch(e => { S.d[campo] = antes; toast(e.message || 'No se ha podido guardar', 'bad'); if (S.tab === 'ajustes') render(); });
+}
+/* ideas de outfit: secciones que no deben entrar en las sugerencias automáticas */
+function sugCard() {
+  const no = S.d.noSugerir || [];
+  return `<div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('dado')} Ideas de outfit</h3>
+    <p class="mut" style="font-size:13.5px;margin-top:0">Elige qué secciones pueden entrar en las ideas que te propone la app. Lo que apagues <b style="color:var(--tx)">no se sugerirá nunca</b>, pero lo sigues teniendo en el probador para ponerlo tú a mano.</p>
+    <div class="privl">${S.d.cats.map(c => { const off = no.includes(c.id), rec = !!tipoDe({ cat: c.id, nombre: '' }) || S.d.arts.some(a => a.cat === c.id && tipoDe(a));
+      return rec ? `<button class="priv ${off ? 'off' : ''}" onclick="privTog('${esc(c.id)}','noSugerir','sugExcluir')"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>${off ? 'No se sugiere' : 'Entra en las ideas'}</small></span><i class="sw2"></i></button>`
+        : `<div class="priv off" style="cursor:default"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>No sé qué tipo de prenda es: no se sugiere</small></span></div>`; }).join('')}</div></div>`;
 }
 async function guardaPerfil() {
   const nom = $('#jn').value.trim();

@@ -67,7 +67,7 @@ const ACCIONES = {
   artGuardar: artGuardar_, artBorrar: artBorrar_,
   prestar: prestar_, devolver: devolver_, prestamoBorrar: prestamoBorrar_,
   outfitGuardar: outfitGuardar_, outfitBorrar: outfitBorrar_, fotoDato: fotoDato_,
-  comparteGuardar: comparteGuardar_, comparteOcultas: comparteOcultas_, escaparate: escaparate_,
+  comparteGuardar: comparteGuardar_, comparteOcultas: comparteOcultas_, sugExcluir: sugExcluir_, escaparate: escaparate_,
   totpStatus: totpStatus_, totpStart: totpStart_, totpConfirm: totpConfirm_, totpDisable: totpDisable_,
   llaveNfc: llaveNfc_, llavePar: llavePar_, llaveParLeer: llaveParLeer_, llaveEstado: llaveEstado_,
   llaves: llaves_, llaveBorrar: llaveBorrar_, llaveAnadir: llaveAnadir_,
@@ -284,7 +284,7 @@ function me_(d) {
     role: adm ? 'admin' : 'usuario', user: publico_(u), v: ver_(), hoy: hoy_(), sub: !!_pan, lic: _pan && adm ? licInfo_() : null,
     config: { empresa: c.empresa, appUrl: c.appUrl },
     cats: cats_(), arts: filas_('articulos').map(artPub_), prestamos: filas_('prestamos').map(prePub_),
-    outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), comparteTodo: String(c.comparteTodo || ''), ocultas: ocultas_(c), pan: _pan
+    outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), comparteTodo: String(c.comparteTodo || ''), ocultas: ocultas_(c), noSugerir: listaConf_(c.noSugerir), pan: _pan
   };
 }
 function configGuardar_(d) {
@@ -424,15 +424,19 @@ function comparteGuardar_(d) {
   return { comparte: k, pan: _pan };
 }
 // categorías que el dueño no quiere enseñar al compartir (joyas, ropa interior…): se quitan aquí, en el servidor, y no viajan nunca al visitante
-function ocultas_(c) { try { const l = JSON.parse(c.ocultas || '[]'); return Array.isArray(l) ? l.map(String) : []; } catch (e) { return []; } }
-function comparteOcultas_(d) {
+function listaConf_(v) { try { const l = JSON.parse(v || '[]'); return Array.isArray(l) ? l.map(String) : []; } catch (e) { return []; } }
+function ocultas_(c) { return listaConf_(c.ocultas); }
+function catsConf_(d, clave) {
   yo_(d);
   const ok = {}; filas_('categorias').forEach(x => { ok[String(x.id)] = 1; });
   const l = (Array.isArray(d.ids) ? d.ids.map(String) : []).filter((x, i, a) => ok[x] && a.indexOf(x) === i);
-  const f = filas_('config').filter(x => x.clave === 'ocultas')[0], v = JSON.stringify(l);
-  if (f) { f.valor = v; guarda_('config', f); } else anade_('config', { clave: 'ocultas', valor: v });
-  return { ocultas: l };
+  const f = filas_('config').filter(x => x.clave === clave)[0], v = JSON.stringify(l);
+  if (f) { f.valor = v; guarda_('config', f); } else anade_('config', { clave: clave, valor: v });
+  return l;
 }
+function comparteOcultas_(d) { return { ocultas: catsConf_(d, 'ocultas') }; }
+// secciones que el dueño no quiere que entren en las ideas de outfit automáticas (su ropa interior, los perfumes…)
+function sugExcluir_(d) { return { noSugerir: catsConf_(d, 'noSugerir') }; }
 // lo que ve quien recibe el enlace: sin sesión, sin notas, sin préstamos y sin poder cambiar nada
 function escaparate_(d) {
   const pan = String(d.p || ''), k = String(d.k || '');
