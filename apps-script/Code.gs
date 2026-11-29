@@ -298,7 +298,7 @@ function me_(d) {
     role: adm ? 'admin' : 'usuario', user: publico_(u), v: ver_(), hoy: hoy_(), sub: !!_pan, lic: _pan && adm ? licInfo_() : null,
     config: { empresa: c.empresa, appUrl: c.appUrl },
     cats: cats_(), arts: filas_('articulos').map(artPub_), prestamos: filas_('prestamos').map(prePub_),
-    cod: String(c.cod || ''), amigos: amigosLista_(), ajenas: ajenas_(), deseosVer: deseosVe_(c),
+    cod: String(c.cod || ''), amigos: amigosLista_(), ajenas: ajenas_(), deseosVer: deseosVe_(c), deseosMax: _lim ? DESEOS_GRATIS : DESEOS_MAX,
     outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), comparteTodo: String(c.comparteTodo || ''), ocultas: ocultas_(c), noSugerir: listaConf_(c.noSugerir), pan: _pan
   };
 }
@@ -355,8 +355,15 @@ function fotoGuarda_(o, artId) {
 function fotoBorra_(id) { if (id) { try { DriveApp.getFileById(String(id)).setTrashed(true); } catch (e) {} } }
 
 /* ---------------- prendas ---------------- */
+const DESEOS_MAX = 10, DESEOS_GRATIS = 2;      // tope de la lista de deseos: con el armario al día y en modo gratis (sin pagar)
 function artGuardar_(d) {
-  yo_(d); pago_('prenda');
+  yo_(d);
+  // la lista de deseos también se puede usar sin pagar (con su tope); el resto del armario, no
+  const era = d.id ? filas_('articulos').filter(x => String(x.id) === String(d.id))[0] : null, esDeseo = era ? !!era.deseo : !!d.deseo;
+  if (!esDeseo) pago_('prenda');
+  d.deseo = esDeseo;      // una prenda no entra ni sale de la lista de deseos al editarla: para eso está «¡Ya la tengo!»
+  if (esDeseo && !era) { const n = filas_('articulos').filter(x => x.deseo).length, tope = _lim ? DESEOS_GRATIS : DESEOS_MAX;
+    if (n >= tope) throw new Error(_lim ? 'En el modo gratis caben ' + DESEOS_GRATIS + ' prendas en tu lista de deseos. Con tu armario activo caben ' + DESEOS_MAX + '.' : 'Tu lista de deseos está llena (' + DESEOS_MAX + '). Pasa alguna a tu armario o bórrala para añadir otra.'); }
   const nom = txt_(d.nombre, 60), cat = String(d.cat || '');
   if (!filas_('categorias').some(x => String(x.id) === cat)) throw new Error('Elige una categoría');
   const fs = filas_('articulos'), datos = { cat: cat, nombre: nom, marca: txt_(d.marca, 40), talla: txt_(d.talla, 20), color: txt_(d.color, 30), notas: txt_(d.notas, 300), precio: d.deseo ? 0 : precio_(d.precio), deseo: d.deseo ? 1 : '' };
@@ -392,8 +399,9 @@ function deseoTengo_(d) {
   return { item: artPub_(a) };
 }
 function artBorrar_(d) {
-  yo_(d); pago_('prenda');
+  yo_(d);
   const a = filas_('articulos').filter(x => String(x.id) === String(d.id))[0]; if (!a) throw new Error('Prenda no encontrada');
+  if (!a.deseo) pago_('prenda');      // lo de la lista de deseos sí se puede borrar en modo gratis, para hacer sitio
   filas_('prestamos').filter(p => String(p.art) === String(a.id)).sort((x, y) => y._f - x._f).forEach(p => hoja_('prestamos').deleteRow(p._f)); delete _memo[tab_('prestamos')];
   // la prenda sale también de los outfits donde estaba; el outfit que se queda vacío se borra
   filasSi_('outfits').slice().sort((x, y) => y._f - x._f).forEach(o => {
