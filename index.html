@@ -959,21 +959,38 @@ function colocar0(pz) {
     const ht = Math.min(bt[1], bt[0] / mt.ar), hb = Math.min(bb[1], bb[0] / mb.ar), R = ht * mt.ar * mt.ba / (hb * mb.ar * mb.ci), eb = Math.max(.7, Math.min(R, 1.35, 47 / hb));
     E[pt.a] = [Math.max(.8, Math.min(1.12, eb / R)), -1]; E[pb.a] = [eb, 1]; return E; };
   const uno = s => (por[s] || []).length === 1 ? por[s][0] : null, arr = uno('arriba') || (por.arriba ? null : uno('abrigo'));
-  const pon = (p, m, x, y, w, h, z, r, n) => { const k = p.k || 1, c = p.z || z; G[p.a] = { f: fotoCara(art(p.a), p.c), x: x + (p.dx || 0), y: y + (p.dy || 0), w: w * k, h: h * k, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op }; };
+  // cada prenda se coloca primero «de serie»; al final (fin) el conjunto entero se centra con sus cuatro márgenes y se aplican los retoques a mano
+  const pon = (p, m, x, y, w, h, z, r, n) => { const c = p.z || z; return G[p.a] = { f: fotoCara(art(p.a), p.c), x, y, w, h, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op, p }; };
   // de entrada, el collar o cordón sale ya puesto sobre la prenda de arriba (asomando un poco por encima del cuello); el resto de complementos, en columna a la derecha
-  const cuelga = (p, m, d, ref, n) => { let h = altoExtra(p, m, ref, 22); h *= holgura(h * m.ar, d); pon(p, m, d.x, d.y - d.h / 2 + h * (.4 + .12 * n), h * m.ar, h, 5, 0, n); };
-  if (Object.keys(por).every(s => por[s].length === 1)) {
-    const dos = por.abrigo && por.arriba;
-    const B = { cabeza: [dos ? 61 : 50, 7.5, 26, 11, 6, 0], abrigo: dos ? [28, 31.5, 46, 37, 2, -7] : [50, 30, 66, 38, 4, 0], arriba: dos ? [61, 30, 52, 35, 4, 0] : [50, 30, 62, 36, 4, 0], abajo: [dos ? 56 : 50, 63, 46, 43, 3, 0], pies: [dos ? 56 : 50, 90.5, 40, 13, 5, 0], extra: dos ? [20, 72, 24, 22, 5, -6] : [86, 64, 24, 22, 5, 7] };
-    const pr = (por.arriba || por.abrigo || [])[0], br = pr && B[pr.s], ref = pr ? Math.min(br[3], br[2] / med(pr).ar) : 36;
-    const E = pareja(arr, arr && [B[arr.s][2], B[arr.s][3]], uno('abajo'), [B.abajo[2], B.abajo[3]]);
-    l.forEach(p => { if (p.s === 'extra') return; const m = med(p), b = B[p.s], h0 = Math.min(b[3], b[2] / m.ar), e = E[p.a] || [1, 0], h = h0 * e[0]; pon(p, m, b[0], b[1] + e[1] * (h - h0) / 2, h * m.ar, h, b[4], b[5], 0); });
-    (por.extra || []).forEach(p => { const m = med(p), b = B.extra, d = pr && !br[5] && !m.op && esCollar(art(p.a)) && G[pr.a]; if (d) return cuelga(p, m, d, ref, 0); const h = altoExtra(p, m, ref, b[3]); pon(p, m, b[0], b[1], h * m.ar, h, b[4], b[5], 0); });
-    return G;
+  const cuelga = (p, m, d, ref, n) => { let h = altoExtra(p, m, ref, 22); h *= holgura(h * m.ar, d); pon(p, m, d.x, d.y - d.h / 2 + h * (.4 + .12 * n), h * m.ar, h, 5, 0, n).en = d; };
+  // columna de complementos, centrada en vertical, con su borde izquierdo en x0
+  const columna = (ex, x0, ref) => { const ne = ex.length; if (!ne) return;
+    const it = ex.map(p => { const m = med(p), h = altoExtra(p, m, ref, 22); return { p, m, h }; }), sep = Math.min(3, 30 / ne), e = Math.min(1, (84 - sep * (ne - 1)) / it.reduce((t, i) => t + i.h, 0));      // si no caben, encogen todos a la vez y se mantiene la proporción
+    const an = Math.max.apply(null, it.map(i => i.h * e * i.m.ar)); let y = 50 - (it.reduce((t, i) => t + i.h, 0) * e + sep * (ne - 1)) / 2;
+    it.forEach((i, k) => { const h = i.h * e; pon(i.p, i.m, x0 + an / 2, y + h / 2, h * i.m.ar, h, 5, 0, k); y += h + sep; }); };
+  const fin = () => { const gs = Object.keys(G).map(k => G[k]); if (!gs.length) return G;
+    const x1 = Math.min.apply(null, gs.map(g => g.x - g.w / 2)), x2 = Math.max.apply(null, gs.map(g => g.x + g.w / 2)), y1 = Math.min.apply(null, gs.map(g => g.y - g.h / 2)), y2 = Math.max.apply(null, gs.map(g => g.y + g.h / 2));
+    const e = Math.min(1, 91 / (x2 - x1), 93 / (y2 - y1)), cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+    gs.forEach(g => { g.x = 50 + (g.x - cx) * e; g.y = 50 + (g.y - cy) * e; g.w *= e; g.h *= e; });
+    gs.forEach(g => { const p = g.p, k = p.k || 1, d = g.en; g.x += p.dx || 0; g.y += p.dy || 0; if (d) { g.x += d.p.dx || 0; g.y += (d.p.dy || 0) - d.h0 * ((d.p.k || 1) - 1) / 2; } g.h0 = g.h; g.w *= k; g.h *= k; });
+    return G; };
+  const SITIO = { cabeza: [7.5, 26, 11, 6], arriba: [30, 58, 36, 4], abrigo: [30, 62, 38, 4], abajo: [63, 46, 43, 3], pies: [90.5, 40, 13, 5] };      // [y, ancho máx, alto máx, capa]
+  if (Object.keys(SITIO).every(s => !por[s] || por[s].length === 1)) {
+    // una prenda de cada tipo: columna central (gorra, arriba, pantalón, zapatos); si además hay chaqueta, a su izquierda sin taparla; los complementos, a la derecha
+    const ab = uno('abrigo'), ar = uno('arriba'), dos = ab && ar, top = ar || ab, ba = uno('abajo');
+    const E = pareja(top, top && [SITIO[top.s][1], SITIO[top.s][2]], ba, [SITIO.abajo[1], SITIO.abajo[2]]); let mw = 0;
+    l.forEach(p => { if (p.s === 'extra' || (dos && p === ab)) return; const m = med(p), b = SITIO[p.s], h0 = Math.min(b[2], b[1] / m.ar), e = E[p.a] || [1, 0], h = h0 * e[0]; pon(p, m, 50, b[0] + e[1] * (h - h0) / 2, h * m.ar, h, b[3], 0, 0); mw = Math.max(mw, h * m.ar / 2); });
+    const gt = top && G[top.a], ref = gt ? gt.h : 36;
+    if (dos) { const m = med(ab), h = Math.min(38, 44 / m.ar), w = h * m.ar; pon(ab, m, 50 - gt.w / 2 - w / 2 + 1, gt.y - gt.h / 2 + h / 2, w, h, 2, 0, 0); }
+    const cue = top && !dos && !gt.op ? (por.extra || []).filter(p => esCollar(art(p.a)) && !med(p).op) : [];
+    cue.forEach((p, n) => cuelga(p, med(p), gt, ref, n));
+    columna((por.extra || []).filter(p => !cue.includes(p)), 50 + mw + 3, ref);
+    return fin();
   }
+  // varias prendas del mismo tipo: en filas, solapadas lo justo
   const ar1 = (por.abrigo || []).concat(por.arriba || []), cue = ar1.length === 1 ? (por.extra || []).filter(p => esCollar(art(p.a)) && !med(p).op) : [];
   const fila = { cabeza: por.cabeza || [], arriba: ar1, abajo: por.abajo || [], pies: por.pies || [] }, ex = (por.extra || []).filter(p => !cue.includes(p));
-  const ne = ex.length, cx = ne ? 39 : 50, an = ne ? 72 : 92;      // los complementos van en una columna a la derecha
+  const ne = ex.length, cx = ne ? 39 : 50, an = ne ? 72 : 92;
   const E = ar1.length === 1 ? pareja(ar1[0], [FILAS.arriba[2], FILAS.arriba[1]], uno('abajo'), [FILAS.abajo[2], FILAS.abajo[1]]) : {};
   Object.keys(FILAS).forEach(f => {
     const F = FILAS[f], it = fila[f].map(p => { const m = med(p), e = E[p.a] || [1, 0], h0 = Math.min(F[1], F[2] / m.ar), h = h0 * e[0]; return { p, m, h, w: h * m.ar, dy: e[1] * (h - h0) / 2 }; }), n = it.length;
@@ -983,14 +1000,10 @@ function colocar0(pz) {
     let x = cx - (suma + sep * (n - 1)) * e / 2;
     it.forEach((i, k) => { pon(i.p, i.m, x + i.w * e / 2, F[0] + i.dy + (sep < 0 ? (k % 2 ? 1.2 : -1.2) : 0), i.w * e, i.h * e, F[3], sep < 0 ? (k - (n - 1) / 2) * 3 : 0, k); x += (i.w + sep) * e; });
   });
-  const pr = fila.arriba[0], gr = pr && G[pr.a], ref = gr ? gr.h / (pr.k || 1) : 36;
-  cue.forEach((p, n) => cuelga(p, med(p), gr, ref, n));
-  if (!ne) return G;
-  const it = ex.map(p => { const m = med(p); return { p, m, h: altoExtra(p, m, ref, 22) }; }), sep = Math.min(3, 30 / ne);
-  const e = Math.min(1, (84 - sep * (ne - 1)) / it.reduce((t, i) => t + i.h, 0));      // si no caben en la columna, encogen todos a la vez y se mantiene la proporción
-  let y = 53 - (it.reduce((t, i) => t + i.h, 0) * e + sep * (ne - 1)) / 2;
-  it.forEach((i, k) => { const h = i.h * e; pon(i.p, i.m, 87, y + h / 2, h * i.m.ar, h, 5, ne === 1 ? 7 : 0, k); y += h + sep; });
-  return G;
+  const pr = fila.arriba[0], gr = pr && G[pr.a], ref = gr ? gr.h : 36;
+  if (gr && !gr.op) cue.forEach((p, n) => cuelga(p, med(p), gr, ref, n)); else ex.push.apply(ex, cue);
+  columna(ex, 78, ref);
+  return fin();
 }
 function escHtml(pz, vivo) {
   const G = colocar(pz), f = n => n.toFixed(2);
@@ -1485,14 +1498,15 @@ const OTROS = [
 function vPrompts() {
   return `<h1 class="title rise">Fotos <i class="gt">pro</i></h1><p class="mut rise" style="--i:1;margin:0 0 16px">Así salen todas tus prendas iguales, como en un catálogo.</p>
     <div class="glass rise" style="--i:2"><ol class="steps"><li><div>Hazle una foto a la prenda con el móvil, como salga.</div></li><li><div>Abre <b>ChatGPT</b>, adjunta tu foto y pega el texto de su categoría (si no está, mira en <b>Otros</b>, al final).</div></li><li><div>Descarga el PNG que te devuelve y súbelo aquí con <b>Añadir</b>. La app lo centra y lo deja en el mismo formato que las demás.</div></li></ol></div>
-    <div class="glass glow rise" style="--i:3;margin-top:14px"><h3 class="h3">${ic('toca')} ¿Tiene algo por detrás? Hazle su segunda cara</h3>
+    <div class="sec">Un texto por categoría</div><div class="cols">${S.d.cats.map((c, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${esc(c.icono || '✨')}</span> ${esc(c.nombre)}</h3><div class="prompt" id="pr${i}">${esc(promptDe(c.nombre))}</div><button class="btn sm" onclick="copia('pr${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>
+    ${(() => { const fijos = ['Perfume', 'Anillo', 'Pulsera', 'Collar o cadena', 'Pendientes'].map(n => OTROS.find(o => o[0] === n)).filter(o => o && !S.d.cats.some(c => o[4].test(norm(c.nombre))));
+      return fijos.length ? `<div class="sec">Joyas y perfumes</div><div class="cols">${fijos.map((o, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${o[1]}</span> ${esc(o[0])}</h3><div class="prompt" id="prj${i}">${esc(promptTxt(o[2], o[3]))}</div><button class="btn sm" onclick="copia('prj${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>` : ''; })()}
+    <div class="sec">Segunda cara</div>
+    <div class="glass glow"><h3 class="h3">${ic('toca')} ¿Tiene algo por detrás? Hazle su segunda cara</h3>
       <p class="mut" style="font-size:13.5px;margin-top:0">Cada prenda admite <b style="color:var(--tx)">dos fotos</b>: la de delante y una segunda que aparece al tocarla. Para que las dos queden idénticas en tamaño y estilo, pídeselas a ChatGPT <b style="color:var(--tx)">en la misma conversación</b>: primero genera la de delante con el texto de su categoría y, cuando te la devuelva, adjunta tu foto de la parte de atrás y pega este otro texto.</p>
       <div class="prompt" id="pratras">${esc(PROMPT_ATRAS)}</div>
       <button class="btn sm" onclick="copia('pratras',this)">${ic('copiar')} Copiar texto</button>
       <p class="mut" style="font-size:12.5px;margin-bottom:0">Después, al añadir o editar la prenda, sube la de delante y pulsa el <b style="color:var(--a2)">+</b> para añadir la de detrás.</p></div>
-    <div class="sec">Un texto por categoría</div><div class="cols">${S.d.cats.map((c, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${esc(c.icono || '✨')}</span> ${esc(c.nombre)}</h3><div class="prompt" id="pr${i}">${esc(promptDe(c.nombre))}</div><button class="btn sm" onclick="copia('pr${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>
-    ${(() => { const fijos = ['Perfume', 'Anillo', 'Pulsera', 'Collar o cadena', 'Pendientes'].map(n => OTROS.find(o => o[0] === n)).filter(o => o && !S.d.cats.some(c => o[4].test(norm(c.nombre))));
-      return fijos.length ? `<div class="sec">Joyas y perfumes</div><div class="cols">${fijos.map((o, i) => `<div class="glass"><h3 class="h3"><span style="filter:grayscale(1) sepia(.9) saturate(1.6)">${o[1]}</span> ${esc(o[0])}</h3><div class="prompt" id="prj${i}">${esc(promptTxt(o[2], o[3]))}</div><button class="btn sm" onclick="copia('prj${i}',this)">${ic('copiar')} Copiar texto</button></div>`).join('')}</div>` : ''; })()}
     <div class="sec">¿No está lo que buscas?</div>
     <div class="glass glow"><h3 class="h3">${ic('fiesta')} Otros</h3><p class="mut" style="font-size:13.5px;margin-top:0">Textos ya preparados para ${OTROS.length} tipos de prenda y complemento más (camisas, botas, relojes, gafas, anillos, perfumes…) y, al final, uno <b style="color:var(--tx)">genérico</b> para cualquier otra cosa.</p>
       <button class="btn" onclick="otrosModal()">${ic('fiesta')} Ver los ${OTROS.length + 1} textos</button></div>`;
