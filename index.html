@@ -110,7 +110,7 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .cat:hover{transform:translateY(-4px);border-color:var(--a);box-shadow:0 20px 40px rgba(0,0,0,.5)}
 .cat .stk{position:relative;height:150px;margin-bottom:10px}
 .cat .stk .pc{position:absolute;left:50%;top:6px;width:96px;margin-left:-48px;border-radius:12px;pointer-events:none;transform:rotate(var(--r)) translateX(var(--x));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.cat .stk .pc .nm,.cat .stk .pc .rb,.cat .stk .pc .who{display:none}.cat .stk .pc img{inset:0;height:100%}
+.cat .stk .pc .nm,.cat .stk .pc .rb,.cat .stk .pc .who{display:none}.cat .stk .pc img:not(.dtg){inset:0;height:100%}
 .cat:hover .stk .pc{transform:rotate(calc(var(--r)*1.8)) translateX(calc(var(--x)*1.7)) translateY(-4px)}
 .cat .med{width:92px;height:92px;border-radius:50%;margin:28px auto 0;display:grid;place-items:center;font-size:44px;border:1px solid var(--bd2);background:radial-gradient(circle at 50% 30%,rgba(243,220,166,.18),transparent 70%);filter:grayscale(1) sepia(.9) saturate(1.6) brightness(1.05)}
 .cat b{display:block;font-family:var(--serif);font-size:22px;font-weight:600}.cat small{color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;font-size:11px}
@@ -132,9 +132,9 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .list{display:grid;gap:10px}
 .it{display:flex;gap:12px;align-items:center;border:1px solid var(--bd);border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.02)}
 .it .t{flex:1;min-width:0}.it .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .t small{color:var(--mut);font-size:12.5px;display:block}
-.it .th{width:54px;flex:none}.it .th .pc{border-radius:10px;pointer-events:none}.it .th .pc .nm,.it .th .pc .rb,.it .th .pc .who{display:none}.it .th .pc img{inset:0;height:100%}
+.it .th{width:54px;flex:none}.it .th .pc{border-radius:10px;pointer-events:none}.it .th .pc .nm,.it .th .pc .rb,.it .th .pc .who{display:none}.it .th .pc img:not(.dtg){inset:0;height:100%}
 .it.late{border-color:rgba(229,138,122,.55)}
-.stage{position:relative;width:min(300px,78%);margin:0 auto 14px}.stage .pc{cursor:default;border-radius:20px}.stage .pc .nm{display:none}.stage .pc img{inset:0;height:100%}
+.stage{position:relative;width:min(300px,78%);margin:0 auto 14px}.stage .pc{cursor:default;border-radius:20px}.stage .pc .nm{display:none}.stage .pc img:not(.dtg){inset:0;height:100%}
 .pick{position:relative;width:min(230px,64%);margin:0 auto}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:3;height:100%}
 .emo{display:flex;flex-wrap:wrap;gap:6px}.emo button{width:42px;height:42px;border-radius:12px;border:1px solid var(--bd);background:rgba(255,255,255,.03);font-size:21px;cursor:pointer}.emo button.on{border-color:var(--a);background:rgba(217,182,111,.15)}
 .prompt{white-space:pre-wrap;font-size:13.5px;line-height:1.55;background:rgba(0,0,0,.35);border:1px solid var(--bd);border-radius:14px;padding:14px;max-height:190px;overflow:auto;color:#d8d0c0;margin:10px 0 12px;user-select:all}
@@ -189,7 +189,10 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .th2 .dsm{position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:rgba(21,19,15,.85);border:1px solid var(--bd2);color:var(--a2);font-style:normal;font-size:11px;line-height:1}
 .deam.ds{background:#15130f;color:var(--a2);border:1px solid var(--bd2);font-family:inherit;font-size:.85em}
 .desn{display:flex;gap:10px;align-items:center;border:1px dashed var(--bd2);border-radius:14px;padding:10px 14px;margin:0 0 16px;color:var(--mut);font-size:13.5px}.desn .ic{flex:none;color:var(--a2);width:20px;height:20px}.desn b{color:var(--tx);font-weight:500}
-.pc.des{border-style:dashed}.pc .dsl{position:absolute;left:0;right:0;top:8px;z-index:2;text-align:center;font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--a2);text-shadow:0 1px 6px #000}
+.pc.des{border-style:dashed}
+/* etiqueta «Lo deseo · aún no lo tengo»: va en el borde de la prenda, media encima y media fuera (dtgPon la coloca según la silueta de cada foto) */
+.pc img.dtg{position:absolute;inset:auto;left:52%;top:55%;width:46%;height:auto;padding:0;z-index:3;object-fit:contain;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));transition:opacity .35s;transform:none!important}.pc img.dtg.on{opacity:1}
+.cat .stk .pc .dtg,.it .th .pc .dtg,.fan .pc .dtg{display:none}
 /* menú admin */
 .adst{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:0 0 14px}.adst .stat{cursor:default}
 .adav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.adav .chip.mal{color:var(--bad);border-color:rgba(229,138,122,.5);background:rgba(229,138,122,.08)}.adav .chip.bien{color:var(--ok);border-color:rgba(143,207,155,.4);background:rgba(143,207,155,.07)}
@@ -408,7 +411,7 @@ function modal(html) {
   const o = document.createElement('div'); o.className = 'ov'; o.id = 'modal';
   o.innerHTML = `<div class="glass">${html}</div>`;
   o.addEventListener('pointerdown', e => { if (e.target === o) closeModal(); });
-  document.body.appendChild(o);
+  document.body.appendChild(o); dtgPon();
 }
 function closeModal() { const m = $('#modal'); if (m) m.remove(); }
 function countUp(el, to, ms = 900) { const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(f); })(t0); }
@@ -692,11 +695,27 @@ const nomArt = a => a.nombre || (catDe(a) || {}).nombre || 'Prenda';
 // por debajo de 500 px Google devuelve la foto sin transparencia (con fondo negro)
 const fotoUrl = (id, w = 500) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + Math.max(500, w);
 function fotoErr(i) { if (i.dataset.f) return; i.dataset.f = 1; const id = (i.src.match(/\/d\/([^=]+)/) || [])[1]; if (id) i.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w600'; }
+// etiqueta de la lista de deseos sobre una prenda
+const dtg = a => `<img class="dtg" alt="Lo deseo: aún no lo tengo" src="deseo.png" data-f="${esc(a.foto)}" data-id="${esc(a.id)}" data-am="${esc(a._am || '')}">`;
+// la coloca en el borde derecho de la prenda (por la parte baja, donde ya no hay mangas): media etiqueta pisa la prenda y la otra media queda fuera
+function dtgPon() {
+  $$('.dtg').forEach(async t => {
+    const f = t.dataset.f; let m = pxOk(f) ? PX[f] : null;
+    if (!m && f) { try { m = await mide({ id: t.dataset.id, foto: f, _am: t.dataset.am }, f); } catch (e) {} }
+    const c = t.parentElement, im = c && c.querySelector('img:not(.dtg)'); if (!t.isConnected || !im) return;
+    const R = c.getBoundingClientRect(), I = im.getBoundingClientRect(); if (!R.width || !I.width) { t.classList.add('on'); return; }
+    const pad = R.width * .07, bw = I.width - 2 * pad, bh = I.height - 2 * pad, q = m ? m.q : .75, e = Math.min(bw / q, bh), dw = q * e, dh = e;
+    const ox = I.left - R.left + pad + (bw - dw) / 2, oy = I.top - R.top + pad + (bh - dh) / 2, b = m && !m.o ? m.b : [.12, .06, .76, .88];
+    const borde = ox + (b[0] + b[2] / 2) * dw + (m && m.ba > .15 ? m.ba : 1) * b[2] * dw / 2, Tw = R.width * .46, Th = Tw / 3;
+    const cx = Math.max(Tw / 2 + 2, Math.min(borde, R.width - Tw / 2 - R.width * .02)), cy = Math.min(oy + (b[1] + b[3] * .72) * dh, I.bottom - R.top - Th * .7);
+    t.style.left = ((cx - Tw / 2) / R.width * 100).toFixed(2) + '%'; t.style.top = ((cy - Th / 2) / R.height * 100).toFixed(2) + '%'; t.classList.add('on');
+  });
+}
 function pc(a, o = {}) {
   const p = prestamoDe(a.id);
   const tag = o.sinClick ? 'div' : 'button';
   const gira = o.gira && a.foto2;
-  return `<${tag} class="pc ${p ? 'lent' : ''} ${gira ? 'dual' : ''}" ${gira ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : o.sinClick ? '' : `data-id="${esc(a.id)}" onclick="artVer('${esc(a.id)}')"`} style="${o.style || ''}">${a.foto2 ? TOCA : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, o.w || 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${p ? `<span class="rb">PRESTADO</span><span class="who">${esc(p.persona)}</span>` : a.deseo ? '<span class="ds" title="En tu lista de deseos">♡</span>' : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></${tag}>`;
+  return `<${tag} class="pc ${p ? 'lent' : ''} ${gira ? 'dual' : ''}" ${gira ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : o.sinClick ? '' : `data-id="${esc(a.id)}" onclick="artVer('${esc(a.id)}')"`} style="${o.style || ''}">${a.foto2 ? TOCA : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, o.w || 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${p ? `<span class="rb">PRESTADO</span><span class="who">${esc(p.persona)}</span>` : a.deseo ? dtg(a) : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></${tag}>`;
 }
 
 /* ═════════ ESTRUCTURA ═════════ */
@@ -712,6 +731,7 @@ function render() {
   if (S.tab === 'inicio' && !S.cat) { pintaInicio(); const q = $('#q'); q.oninput = () => { S.q = q.value; pintaInicio(); }; }
   if (S.tab === 'ajustes') { totpBox(); llavesBox(); }
   if (S.tab === 'outfits') outfitsMide();
+  dtgPon();
 }
 
 /* ═════════ ARMARIO ═════════ */
@@ -729,7 +749,7 @@ function pintaInicio() {
   const el = $('#res'), d = S.d, q = norm(S.q).trim(); if (!el) return;
   if (q) {
     const r = d.arts.filter(a => norm([a.nombre, a.marca, a.color, a.talla, a.notas, (catDe(a) || {}).nombre, (prestamoDe(a.id) || {}).persona].join(' ')).includes(q));
-    el.innerHTML = `<div class="sec">${r.length} resultado${r.length === 1 ? '' : 's'}</div>` + (r.length ? `<div class="grid">${r.map(a => pc(a)).join('')}</div>` : `<div class="empty">${ic('buscar')}No hay nada con ese nombre en tu armario.</div>`);
+    el.innerHTML = `<div class="sec">${r.length} resultado${r.length === 1 ? '' : 's'}</div>` + (r.length ? `<div class="grid">${r.map(a => pc(a)).join('')}</div>` : `<div class="empty">${ic('buscar')}No hay nada con ese nombre en tu armario.</div>`); dtgPon();
     return;
   }
   el.innerHTML = `<div class="sec">Categorías<button class="secb" onclick="catsOrdena()">${ic('lapiz')} Editar y ordenar</button></div><div class="cats">${d.cats.map((c, i) => {
@@ -1619,12 +1639,12 @@ function vAmigo() {
   return `<div class="cathd"><button class="ib" onclick="S.am='';render();scrollTo(0,0)" title="Volver">${ic('atras')}</button><div style="flex:1;min-width:0"><h1 class="title" style="margin:0">El armario de <i class="gt">${esc(w.nombre)}</i></h1><small>${T.length} prenda${T.length === 1 ? '' : 's'} · ID ${esc(w.cod)} · solo ver</small></div><button class="ib" onclick="act(this,()=>amProbar('${esc(w.id)}'))" title="Probarme su ropa">${ic('look')}</button></div>
     <div class="pills" style="margin-bottom:16px">${pill('', 'Todo')}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}${W.length ? pill('♡', 'Lista de deseos', '🤍') : ''}</div>
     ${f === '♡' ? `<div class="desn">${ic('fiesta')}<span>Esto es lo que ${esc(w.nombre)} <b>quiere pero todavía no tiene</b>. ¿Buscas una idea de regalo?</span></div>` : ''}
-    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.lent ? 'lent' : ''} ${a.deseo ? 'des' : ''}" onclick="amVer('${esc(a.id)}')">${a.deseo ? '<span class="dsl">♡ Aún no lo tiene</span>' : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.lent ? '<span class="rb">PRESTADO</span>' : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}${esc(w.nombre)} todavía no tiene prendas a la vista.</div>`}`;
+    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.lent ? 'lent' : ''} ${a.deseo ? 'des' : ''}" onclick="amVer('${esc(a.id)}')">${a.deseo ? dtg(a) : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.lent ? '<span class="rb">PRESTADO</span>' : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}${esc(w.nombre)} todavía no tiene prendas a la vista.</div>`}`;
 }
 function amVer(id) {
   const a = AJ[id]; if (!a) return;
   const c = a._c, nom = nomArt(a);
-  modal(`<div class="stage"><div class="pc ${a.lent ? 'lent' : ''} ${a.foto2 ? 'dual' : ''}" ${a.foto2 ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : ''}>${a.foto2 ? TOCA : ''}<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">${a.lent ? '<span class="rb">PRESTADO</span>' : ''}</div></div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
+  modal(`<div class="stage"><div class="pc ${a.lent ? 'lent' : ''} ${a.foto2 ? 'dual' : ''}" ${a.foto2 ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : ''}>${a.foto2 ? TOCA : ''}<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">${a.deseo ? dtg(a) : ''}${a.lent ? '<span class="rb">PRESTADO</span>' : ''}</div></div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
     <h3 style="text-align:center;font-size:30px;margin:0">${esc(nom)}</h3>
     <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${['De ' + a._de, a.deseo && '♡ Lista de deseos · aún no la tiene', c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio), a.cod && 'ID ' + a.cod].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.lent ? `<p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">Ahora mismo la tiene prestada.</p>` : ''}
@@ -1759,14 +1779,15 @@ function vitPinta() {
     ${T.some(a => a.foto) ? `<div class="compbar rise" style="--i:1"><button class="btn sm" onclick="vitProb()">${ic('look')} Crear un outfit con esta ropa</button></div>` : ''}
     <div class="pills rise" style="--i:2;margin-bottom:16px">${pill('', 'Todo')}${nv ? pill('€', 'En venta', '🏷️') : ''}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}${W.length ? pill('♡', 'Lista de deseos', '🤍') : ''}</div>
     ${V.f === '♡' ? `<div class="desn">${ic('fiesta')}<span>Esto es lo que ${esc(V.empresa)} <b>quiere pero todavía no tiene</b>. ¿Buscas una idea de regalo?</span></div>` : ''}
-    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.deseo ? 'des' : ''}" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.deseo ? '<span class="dsl">♡ Aún no lo tiene</span>' : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
+    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.deseo ? 'des' : ''}" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.deseo ? dtg(a) : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
     <p style="text-align:center;margin-top:34px"><a class="link" href="${esc(SHARE_URL)}">¿Quieres tu propio armario? Créalo aquí</a></p><a class="creador" href="https://puntofibra.github.io/web/" target="_blank" rel="noopener"><span>Una creación de <b>FuturMovil</b></span><small>Descubre más apps y juegos ${ic('atras')}</small></a></div>`;
+  dtgPon();
 }
 function vitVer(id) {
   const a = V.arts.find(x => x.id === id); if (!a) return;
   const c = V.cats.find(x => x.id === a.cat), nom = a.nombre || (c || {}).nombre || 'Prenda', t = String(V.telefono || '').replace(/\D/g, '');
   const wa = t ? 'https://wa.me/' + (t.length === 9 ? '34' + t : t) + '?text=' + encodeURIComponent('¡Hola! He visto en tu armario «' + nom + '»' + (a.precio ? ' por ' + eur(a.precio) + ' y me interesa. ¿Sigue disponible?' : ' y quería preguntarte por ella.')) : '';
-  modal(`<div class="stage"><div class="pc ${a.foto2 ? 'dual' : ''}" ${a.foto2 ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : ''}>${a.foto2 ? TOCA : ''}${a.foto ? `<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">` : ''}</div></div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
+  modal(`<div class="stage"><div class="pc ${a.foto2 ? 'dual' : ''}" ${a.foto2 ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : ''}>${a.foto2 ? TOCA : ''}${a.foto ? `<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">` : ''}${a.deseo ? dtg(a) : ''}</div></div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
     <h3 style="text-align:center;font-size:30px;margin:0">${esc(nom)}</h3>
     <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[a.deseo && '♡ Lista de deseos · aún no la tiene', c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.precio ? `<div class="planbox"><span>En venta · segunda mano</span><b class="gt">${eur(a.precio)}</b></div>` : ''}
