@@ -84,7 +84,7 @@ const ACCIONES = {
   licEstado: licEstado_, licAlta: licAlta_, licAltaPon: licAltaPon_, conAbrir: conAbrir_, panLista: panLista_, panCrear: panCrear_, panEstado: panEstado_,
   panEntrar: panEntrar_, panLicPide: panLicPide_, panLicPon: panLicPon_, licVincula: licVincula_,
   limpieza: limpieza_, panAplaza: panAplaza_, panBorra: panBorra_,
-  codigos: codigos_, amigoPedir: amigoPedir_, amigoResponder: amigoResponder_, amigoBorrar: amigoBorrar_, amigoArmario: amigoArmario_, adminPanel: adminPanel_
+  codigos: codigos_, amigoPedir: amigoPedir_, amigoResponder: amigoResponder_, amigoBorrar: amigoBorrar_, amigoArmario: amigoArmario_, adminPanel: adminPanel_, admRegalaPide: admRegalaPide_, admRegalaPon: admRegalaPon_
 };
 
 /* ---------------- preparar ---------------- */
@@ -1012,8 +1012,8 @@ function licVincula_(d) {
   return { clave: k };
 }
 /* prepara la orden firmada para crear o cambiar la licencia de un subpanel */
-function panLicPide_(d) {
-  con_(d);
+function panLicPide_(d) { con_(d); return licPide_(d); }
+function licPide_(d) {
   const p = panel_(d.id), k = licKey_(); if (!p) throw new Error('Panel no encontrado');
   if (!k) throw new Error('SIN_VINCULO');
   const pub = panPub_(p), o = { ts: Date.now(), subpanel: pub.id, codigo: pub.licencia, cliente: pub.nombre, email: pub.admin, tipo: d.tipo === 'vitalicia' ? 'vitalicia' : 'mensual' };
@@ -1022,8 +1022,17 @@ function panLicPide_(d) {
   const body = JSON.stringify(o);
   return { body: body, firma: hmac_(k, body) };
 }
-function panLicPon_(d) {
-  con_(d);
+function panLicPon_(d) { con_(d); return licPon_(d); }
+/* regalar la cuenta para siempre desde el menú admin (sin pasar por la consola): solo el administrador del panel principal */
+function admRegalaPide_(d) { yo_(d, true); soloPrincipal_(); return licPide_({ id: d.id, tipo: 'vitalicia' }); }
+function admRegalaPon_(d) {
+  yo_(d, true); soloPrincipal_();
+  const r = licPon_({ id: d.id, res: d.res, tipo: 'vitalicia' }), p = panel_(d.id), c = conf_();
+  p.vence = 'vitalicia'; p.avisado = ''; p.aplazado = ''; guarda_('paneles', p);
+  if (r.item.admin) correo_(r.item.admin, '🎁 Tu armario es tuyo para siempre', 'Hola ' + limpia_(String(r.item.nombre).split(' ')[0]) + ',<br><br><b>' + limpia_(String(c.empresa)) + '</b> te ha regalado <b>Mi Armario para siempre</b>: tu cuenta ya es vitalicia, con todo incluido y sin pagar nada, ni ahora ni nunca.<br><br>¡A disfrutarlo!', c);
+  return r;
+}
+function licPon_(d) {
   const p = panel_(d.id), k = licKey_(), r = d.res || {}; if (!p) throw new Error('Panel no encontrado');
   if (!k || hmac_(k, ['crear', r.codigo, String(p.id), r.ts].join('|')) !== String(r.firma)) throw new Error('La respuesta de Licencias no es válida');
   p.licencia = String(r.codigo); if (d.tipo) p.tipo = d.tipo; if (d.tipo === 'fijo') p.precio = String(PRECIO); else if (d.tipo === 'vitalicia') p.precio = ''; else if (d.precio !== undefined && d.precio !== '') p.precio = String(d.precio);

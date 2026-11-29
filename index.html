@@ -1640,7 +1640,22 @@ function admVer(id) {
       ${f('Última conexión', u.ultima ? hace(u.ultima, S.adm.ahora) + ' · ' + new Date(u.ultima).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Sin datos aún')}${f('Entradas', u.entradas + (u.dias ? ' en ' + u.dias + ' día' + (u.dias === 1 ? '' : 's') + ' distinto' + (u.dias === 1 ? '' : 's') : ''))}
       ${f('Prendas', u.prendas + ' en ' + u.cats + ' categorías')}${f('Outfits guardados', u.outfits)}${f('Prestadas ahora', u.prestadas)}${f('En venta', u.venta)}${f('Amigos', u.amigos)}${f('Enlace compartido', u.comparte ? 'Activo' : 'No')}${f('Contraseña', u.sinClave ? 'Aún no ha creado la suya' : 'Creada')}</div>
     ${u.yo ? '' : `<div class="row" style="margin-top:16px">${t ? `<a class="btn ghost" href="https://wa.me/${t.length === 9 ? '34' + t : t}" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a>` : ''}<a class="btn ghost" href="mailto:${esc(u.email)}">${ic('compartir')} Correo</a></div>`}
+    ${u.yo || lic[0] === 'Vitalicia' ? '' : `<button class="btn big" style="margin-top:10px" onclick="admRegalo('${esc(u.id)}')">${ic('fiesta')} Regalarle la cuenta vitalicia</button>`}
     <button class="btn ghost big" style="margin-top:10px" onclick="closeModal()">Cerrar</button>`);
+}
+// regalar la cuenta para siempre: su licencia pasa a vitalicia en el programa de Licencias y deja de pagar
+function admRegalo(id) {
+  const u = S.adm.lista.find(x => x.id === id); if (!u) return;
+  modal(`<div class="pagobox"><div class="pagoic">${ic('fiesta')}</div><h3>¿Regalar la cuenta a ${esc(u.nombre)}?</h3></div>
+    <p class="mut" style="text-align:center">Su armario pasa a <b style="color:var(--a2)">vitalicio</b>: todo incluido y sin pagar nunca. Le llegará un correo avisándole del regalo a <b style="color:var(--tx)">${esc(u.email)}</b>.</p>
+    <p class="mut" style="text-align:center;font-size:12.5px">Si algún día cambias de idea, puedes volver a pasarla a mensual desde tu programa de Licencias.</p>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="admVer('${esc(id)}')">Cancelar</button><button class="btn" id="admrg">${ic('fiesta')} Sí, regalar</button></div>`);
+  $('#admrg').onclick = e => act(e.currentTarget, async () => {
+    const o = await call('admRegalaPide', { id }), r = await licApi({ op: 'crear', body: o.body, firma: o.firma });
+    if (!r || !r.ok) throw new Error(r && r.error === 'SIN_VINCULO' ? 'Este armario no está vinculado con tu programa de Licencias' : (r && r.error) || 'El programa de Licencias no responde');
+    await call('admRegalaPon', { id, res: { codigo: r.codigo, ts: r.ts, firma: r.firma } });
+    u.tipo = 'vitalicia'; u.vence = 'vitalicia'; closeModal(); render(); confetti(140); toast('Regalo hecho: la cuenta de ' + u.nombre + ' ya es vitalicia', 'ok');
+  });
 }
 
 /* ═════════ COMPARTIR MI ARMARIO (enlace de solo ver) Y PRENDAS EN VENTA ═════════ */
