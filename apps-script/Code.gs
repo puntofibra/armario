@@ -67,7 +67,7 @@ const ACCIONES = {
   artGuardar: artGuardar_, artBorrar: artBorrar_,
   prestar: prestar_, devolver: devolver_, prestamoBorrar: prestamoBorrar_,
   outfitGuardar: outfitGuardar_, outfitBorrar: outfitBorrar_, fotoDato: fotoDato_,
-  comparteGuardar: comparteGuardar_, escaparate: escaparate_,
+  comparteGuardar: comparteGuardar_, comparteOcultas: comparteOcultas_, escaparate: escaparate_,
   totpStatus: totpStatus_, totpStart: totpStart_, totpConfirm: totpConfirm_, totpDisable: totpDisable_,
   llaveNfc: llaveNfc_, llavePar: llavePar_, llaveParLeer: llaveParLeer_, llaveEstado: llaveEstado_,
   llaves: llaves_, llaveBorrar: llaveBorrar_, llaveAnadir: llaveAnadir_,
@@ -284,7 +284,7 @@ function me_(d) {
     role: adm ? 'admin' : 'usuario', user: publico_(u), v: ver_(), hoy: hoy_(), sub: !!_pan, lic: _pan && adm ? licInfo_() : null,
     config: { empresa: c.empresa, appUrl: c.appUrl },
     cats: cats_(), arts: filas_('articulos').map(artPub_), prestamos: filas_('prestamos').map(prePub_),
-    outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), pan: _pan
+    outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), comparteTodo: String(c.comparteTodo || ''), ocultas: ocultas_(c), pan: _pan
   };
 }
 function configGuardar_(d) {
@@ -412,15 +412,26 @@ function precio_(v) { v = Math.round(Number(String(v == null ? '' : v).replace('
 
 /* ---------------- compartir el armario (enlace de solo lectura) ---------------- */
 // El enlace lleva una clave al azar guardada en la configuración del armario; al dejar de compartir se borra y el enlace deja de valer.
+// Hay dos enlaces independientes: «comparte» (respeta las secciones ocultas) y «comparteTodo» (lo enseña todo).
 function comparteGuardar_(d) {
   yo_(d);
-  const f = filas_('config').filter(x => x.clave === 'comparte')[0];
+  const clave = d.todo ? 'comparteTodo' : 'comparte', f = filas_('config').filter(x => x.clave === clave)[0];
   let k = '';
   if (d.on) {
     if (f && f.valor) k = String(f.valor);
-    else { k = Utilities.getUuid().replace(/-/g, '').slice(0, 20); if (f) { f.valor = k; guarda_('config', f); } else anade_('config', { clave: 'comparte', valor: k }); }
+    else { k = Utilities.getUuid().replace(/-/g, '').slice(0, 20); if (f) { f.valor = k; guarda_('config', f); } else anade_('config', { clave: clave, valor: k }); }
   } else if (f) borra_('config', f);
   return { comparte: k, pan: _pan };
+}
+// categorías que el dueño no quiere enseñar al compartir (joyas, ropa interior…): se quitan aquí, en el servidor, y no viajan nunca al visitante
+function ocultas_(c) { try { const l = JSON.parse(c.ocultas || '[]'); return Array.isArray(l) ? l.map(String) : []; } catch (e) { return []; } }
+function comparteOcultas_(d) {
+  yo_(d);
+  const ok = {}; filas_('categorias').forEach(x => { ok[String(x.id)] = 1; });
+  const l = (Array.isArray(d.ids) ? d.ids.map(String) : []).filter((x, i, a) => ok[x] && a.indexOf(x) === i);
+  const f = filas_('config').filter(x => x.clave === 'ocultas')[0], v = JSON.stringify(l);
+  if (f) { f.valor = v; guarda_('config', f); } else anade_('config', { clave: 'ocultas', valor: v });
+  return { ocultas: l };
 }
 // lo que ve quien recibe el enlace: sin sesión, sin notas, sin préstamos y sin poder cambiar nada
 function escaparate_(d) {
@@ -430,11 +441,13 @@ function escaparate_(d) {
   _pan = '';
   if (pan) { const p = panel_(pan); if (!p || p.estado === 'suspendido') throw new Error(no); _pan = pan; }
   if (!ss_().getSheetByName(tab_('config'))) throw new Error(no);
-  const c = conf_(); if (!c.comparte || String(c.comparte) !== k) throw new Error(no);
+  const c = conf_(), todo = !!c.comparteTodo && String(c.comparteTodo) === k;
+  if (!todo && (!c.comparte || String(c.comparte) !== k)) throw new Error(no);
   const adm = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
+  const oc = {}; if (!todo) ocultas_(c).forEach(x => { oc[x] = 1; });
   return {
-    empresa: String(c.empresa), telefono: adm ? String(adm.telefono || '') : '', cats: cats_(),
-    arts: filas_('articulos').map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0 }))
+    empresa: String(c.empresa), telefono: adm ? String(adm.telefono || '') : '', cats: cats_().filter(x => !oc[String(x.id)]),
+    arts: filas_('articulos').filter(a => !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0 }))
   };
 }
 

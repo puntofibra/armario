@@ -233,6 +233,14 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 }
 .pc .pv{position:absolute;left:8px;top:8px;z-index:2;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--ga);color:#17120a;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .cat .stk .pc .pv,.it .th .pc .pv,.fan .pc .pv{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--bd);border-radius:14px;margin:12px 0}
+.seg button{position:relative;border:0;border-radius:10px;background:none;color:var(--mut);padding:9px 6px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}.seg button .ic{width:15px;height:15px}
+.seg button.on{background:var(--ga);color:#17120a;font-weight:600}.seg button i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.privl{display:grid;gap:6px;margin:12px 0}
+.priv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--bd);border-radius:14px;background:rgba(255,255,255,.02);padding:9px 12px;cursor:pointer;color:var(--tx);transition:border-color .2s,opacity .2s}
+.priv>span:first-child{font-size:19px;filter:grayscale(1) sepia(.9) saturate(1.6)}.priv .t{flex:1;min-width:0}.priv .t b{display:block;font-weight:500;font-size:14.5px}.priv .t small{color:var(--mut);font-size:12px}.priv .t u{color:var(--a2);text-decoration:none}
+.sw2{flex:none;width:42px;height:24px;border-radius:12px;background:var(--ga);position:relative;transition:background .25s}.sw2::after{content:"";position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:#17120a;transition:left .25s,background .25s}
+.priv.off{border-style:dashed}.priv.off .t b{color:var(--mut)}.priv.off>span:first-child{opacity:.45}.priv.off .sw2{background:var(--bd)}.priv.off .sw2::after{left:3px;background:var(--mut)}
 .compbar{display:flex;gap:8px;margin:0 0 16px}.compbar .btn{flex:1;white-space:nowrap;padding:8px 8px;font-size:13px;letter-spacing:0;max-width:240px}
 @media(min-width:900px){
   .auth{grid-template-columns:1.1fr .9fr;align-items:center;gap:60px;padding:40px}
@@ -610,7 +618,7 @@ function vInicio() {
   const d = S.d, n = activos().length;
   return `<h1 class="title rise">El armario de <i class="gt">${esc(d.config.empresa)}</i></h1>
     <div class="stats rise" style="--i:1"><div class="stat"><b id="st1">${d.arts.length}</b><small>Prendas</small></div><div class="stat"><b>${d.cats.length}</b><small>Categorías</small></div><div class="stat go ${n ? 'hot' : ''}" onclick="go('prestados')"><b>${n}</b><small>Prestadas</small></div></div>
-    <div class="compbar rise" style="--i:2"><button class="btn ghost sm" onclick="comparteModal()">${IC.share} ${d.comparte ? 'Armario compartido' : 'Compartir mi armario'}</button><button class="btn ghost sm" onclick="go('outfits')">${ic('look')} Crear mi outfit</button></div>
+    <div class="compbar rise" style="--i:2"><button class="btn ghost sm" onclick="comparteModal()">${IC.share} ${d.comparte || d.comparteTodo ? 'Armario compartido' : 'Compartir mi armario'}</button><button class="btn ghost sm" onclick="go('outfits')">${ic('look')} Crear mi outfit</button></div>
     <div class="search rise" style="--i:2">${ic('buscar')}<input id="q" type="search" placeholder="Buscar por nombre, marca, color…" value="${esc(S.q)}" autocomplete="off"></div>
     <div id="res"></div>`;
 }
@@ -1164,23 +1172,29 @@ async function pbImagen() {
 }
 
 /* ═════════ COMPARTIR MI ARMARIO (enlace de solo ver) Y PRENDAS EN VENTA ═════════ */
-const verUrl = () => SHARE_URL + '#ver=' + (S.d.pan || '') + '~' + S.d.comparte;
-function comparteModal() {
-  const on = !!S.d.comparte, nv = S.d.arts.filter(a => a.precio).length;
-  if (!on) {
-    modal(`<h3>Compartir mi armario</h3><p class="mut">Crea un enlace para enseñarle tu armario a quien quieras. Quien lo abra <b style="color:var(--tx)">solo puede mirar</b>: no puede cambiar ni borrar nada, y no ve tus notas, tus préstamos ni tus outfits.</p>
-      <p class="mut" style="font-size:13.5px">Las prendas a las que les pongas <b style="color:var(--a2)">precio de venta</b> saldrán marcadas «En venta» con su precio${S.d.user.telefono ? ' y un botón para escribirte por WhatsApp al ' + esc(S.d.user.telefono) : '. Si pones tu teléfono en Ajustes, saldrá un botón para escribirte por WhatsApp'}.</p>
-      <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" id="shon">Crear enlace</button></div>`);
-    $('#shon').onclick = e => act(e.currentTarget, async () => { const r = await call('comparteGuardar', { on: true }); S.d.comparte = r.comparte; S.d.pan = r.pan; comparteModal(); render(); });
+// dos enlaces independientes: el normal respeta las secciones ocultas de Ajustes; el completo lo enseña todo
+const verUrl = todo => SHARE_URL + '#ver=' + (S.d.pan || '') + '~' + (todo ? S.d.comparteTodo : S.d.comparte);
+function comparteModal(todo) {
+  todo = !!todo;
+  const k = todo ? S.d.comparteTodo : S.d.comparte, nv = S.d.arts.filter(a => a.precio).length, oc = (S.d.ocultas || []).filter(id => cat(id)), nOc = oc.length;
+  const tabs = `<div class="seg"><button class="${todo ? '' : 'on'}" onclick="comparteModal(0)">${ic('candado')} Con secciones ocultas${S.d.comparte ? '<i></i>' : ''}</button><button class="${todo ? 'on' : ''}" onclick="comparteModal(1)">${ic('ojo')} Completo${S.d.comparteTodo ? '<i></i>' : ''}</button></div>`;
+  const que = todo ? `Este enlace enseña <b style="color:var(--tx)">todo tu armario</b>, también las secciones que tienes ocultas${nOc ? ' (' + esc(oc.map(id => cat(id).nombre).join(', ')) + ')' : ''}. Dáselo solo a gente de confianza.`
+    : nOc ? `Este enlace <b style="color:var(--tx)">no enseña</b> ${esc(oc.map(id => cat(id).nombre).join(', '))}. <button class="link" onclick="closeModal();go('ajustes')">Cambiar</button>`
+      : `Ahora mismo enseña todas tus secciones. <button class="link" onclick="closeModal();go('ajustes')">Elegir cuáles ocultar</button>`;
+  const fijo = `<p class="mut" style="font-size:13px">Con cualquiera de los dos enlaces <b style="color:var(--tx)">solo se puede mirar</b>: nadie puede cambiar ni borrar nada, ni ver tus notas, préstamos u outfits.${nv ? ` Tus ${nv} prenda${nv === 1 ? '' : 's'} en venta salen con su precio.` : ''}</p>`;
+  if (!k) {
+    modal(`<h3>Compartir mi armario</h3>${tabs}<p class="mut">${que}</p>${fijo}
+      <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn" id="shon">Crear este enlace</button></div>`);
+    $('#shon').onclick = e => act(e.currentTarget, async () => { const r = await call('comparteGuardar', { on: true, todo }); S.d[todo ? 'comparteTodo' : 'comparte'] = r.comparte; S.d.pan = r.pan; comparteModal(todo); render(); });
     return;
   }
-  const u = verUrl();
-  modal(`<h3>Tu armario está compartido</h3><p class="mut" style="margin-top:0">Quien tenga este enlace puede ver tu armario, sin tocar nada. ${nv ? `Tienes <b style="color:var(--a2)">${nv} prenda${nv === 1 ? '' : 's'} en venta</b>.` : 'Para vender algo, edita la prenda y ponle precio.'}</p>
+  const u = verUrl(todo);
+  modal(`<h3>Compartir mi armario</h3>${tabs}<p class="mut" style="margin-bottom:0">${que}</p>
     <div style="text-align:center;margin:12px 0"><div id="shqr" style="background:#fff;padding:10px;border-radius:14px;display:inline-block"></div></div>
     <div class="prompt" id="shurl" style="max-height:none;word-break:break-all;font-size:12.5px;margin:0 0 12px">${esc(u)}</div>
     <div class="row"><button class="btn ghost" id="shcp">${ic('copiar')} Copiar</button><button class="btn" id="shgo">${IC.share} Enviar</button></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${ic('ojo')} Ver cómo se ve</a></div>
-    <div style="text-align:center;margin-top:10px"><button class="link" style="color:var(--bad)" id="shoff">Dejar de compartir</button></div>`);
+    <div style="text-align:center;margin-top:10px"><button class="link" style="color:var(--bad)" id="shoff">Anular este enlace</button></div>`);
   try { new QRCode($('#shqr'), { text: u, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { $('#shqr').remove(); }
   $('#shcp').onclick = () => navigator.clipboard.writeText(u).then(() => toast('Enlace copiado', 'ok')).catch(() => toast('Mantén pulsado el enlace y cópialo', 'bad'));
   $('#shgo').onclick = async () => {
@@ -1188,7 +1202,7 @@ function comparteModal() {
     if (navigator.share) { try { await navigator.share({ title: 'El armario de ' + S.d.config.empresa, text: txt, url: u }); } catch (e) {} }
     else window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + u), '_blank', 'noopener');
   };
-  $('#shoff').onclick = e => act(e.currentTarget, async () => { await call('comparteGuardar', { on: false }); S.d.comparte = ''; closeModal(); toast('Has dejado de compartir: el enlace ya no funciona'); render(); });
+  $('#shoff').onclick = e => act(e.currentTarget, async () => { await call('comparteGuardar', { on: false, todo }); S.d[todo ? 'comparteTodo' : 'comparte'] = ''; toast('Enlace anulado: ya no funciona'); comparteModal(todo); render(); });
 }
 /* lo que ve quien recibe el enlace */
 let V = null;
@@ -1268,8 +1282,28 @@ function vAjustes() {
       <button class="btn" style="margin-top:14px" onclick="act(this,guardaClave)">Cambiar contraseña</button></form></div>
     ${d.sub ? '' : '<div class="glass glow rise" style="--i:3" id="llavesbox"><span class="spin"></span></div><div class="glass glow rise" style="--i:4" id="totpbox"><span class="spin"></span></div>'}
     ${licCard()}
+    ${privCard()}
     <div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('fiesta')} La app</h3>
       <div style="display:grid;gap:10px"><button class="btn ghost inst" hidden onclick="install()">${ic('instalar')} Instalar la app</button><button class="btn ghost" onclick="comparteModal()">${ic('ojo')} Compartir mi armario</button><button class="btn ghost" onclick="shareApp()">${IC.share} Compartir la app</button><button class="btn red" onclick="logout()">${ic('salir')} Cerrar sesión</button></div></div></div>`;
+}
+/* privacidad al compartir: secciones que no salen en el enlace */
+function catSensible(c) {
+  const n = norm(c.nombre), P = PRENDAS.find(P => P[0].test(n));
+  return !!P && (P[1] ? !!{ joya: 1, dedo: 1, pulsera: 1, oreja: 1, muneca: 1, tobillo: 1 }[P[1]] : /interior|calzon|boxer|slip|braga|tanga|sujetador|lencer|sosten|brasier/.test(n));
+}
+function privCard() {
+  const oc = S.d.ocultas || [], nOc = S.d.cats.filter(c => oc.includes(c.id)).length;
+  return `<div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('ojo')} Privacidad al compartir</h3>
+    <p class="mut" style="font-size:13.5px;margin-top:0">Tú decides qué se enseña. Las secciones que apagues aquí <b style="color:var(--tx)">no salen en tu enlace compartido</b>: quien lo abra no verá ni la sección ni sus prendas. Tú las sigues viendo como siempre.</p>
+    <div class="privl">${S.d.cats.map(c => { const off = oc.includes(c.id), n = S.d.arts.filter(a => a.cat === c.id).length;
+      return `<button class="priv ${off ? 'off' : ''}" onclick="privTog('${esc(c.id)}')"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>${off ? 'Oculta · solo la ves tú' : n + ' prenda' + (n === 1 ? '' : 's') + ' · visible' + (catSensible(c) ? ' · <u>recomendado ocultar</u>' : '')}</small></span><i class="sw2"></i></button>`; }).join('')}</div>
+    <p class="mut" style="font-size:12.5px;margin-bottom:0">${S.d.comparte ? 'Tu enlace con secciones ocultas está activo: los cambios se aplican al momento.' : 'Ahora mismo no tienes activo el enlace con secciones ocultas.'}${S.d.comparteTodo ? ' Ojo: también tienes activo el enlace completo, que lo enseña todo.' : ''} <button class="link" onclick="comparteModal()">Ver mis enlaces</button>${nOc ? ` ${nOc} sección${nOc === 1 ? '' : 'es'} oculta${nOc === 1 ? '' : 's'}.` : ''}</p></div>`;
+}
+let privCola = Promise.resolve();
+function privTog(id) {
+  const antes = (S.d.ocultas || []).slice(), l = antes.includes(id) ? antes.filter(x => x !== id) : antes.concat(id);
+  S.d.ocultas = l; const y = scrollY; render(); scrollTo(0, y);
+  privCola = privCola.then(() => call('comparteOcultas', { ids: S.d.ocultas })).then(r => { S.d.ocultas = r.ocultas; }).catch(e => { S.d.ocultas = antes; toast(e.message || 'No se ha podido guardar', 'bad'); if (S.tab === 'ajustes') render(); });
 }
 async function guardaPerfil() {
   const nom = $('#jn').value.trim();
