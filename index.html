@@ -945,6 +945,7 @@ const holgura = (w, d) => { const n = (PX[d.f] || {}).n || 0, pide = n * d.w * (
 function colocar(pz) { const G = colocar0(pz), l = pzLista(pz);
   l.forEach(p => { const g = G[p.a]; if (!g || g.op || !esCollar(g.a)) return; let m = null;
     l.forEach(q => { const h = G[q.a]; if (!h || q === p || (q.s !== 'arriba' && q.s !== 'abrigo')) return; if (Math.abs(g.x - h.x) < h.w / 2 && Math.abs(g.y - h.y) < h.h / 2 && (!m || h.zi > m.zi)) m = h; });
+    const pr = m || g.en; if (pr && pr.p.c) g.oc = 1;      // la prenda está vuelta (se ve su espalda): el collar que lleva puesto no se enseña hasta que se le dé la vuelta otra vez
     if (m) { const e = holgura(g.w / (p.k || 1), m); g.w *= e; g.h *= e; g.m = m; g.r = m.r; g.x = m.x;      /* se centra solo de lado a lado; subirlo o bajarlo queda a gusto de cada uno */ g.zi = Math.max(g.zi, m.zi + 1); } });
   return G; }
 // máscara del collar puesto, en % de su propia foto: [tamaño, posición]
@@ -1022,7 +1023,7 @@ function colocar0(pz) {
 }
 function escHtml(pz, vivo) {
   const G = colocar(pz), f = n => n.toFixed(2);
-  return pzLista(pz).map(p => {
+  return pzLista(pz).filter(p => !G[p.a].oc).map(p => {
     const g = G[p.a];
     return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}${g.m ? ' pto' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%${mascCss(g, vivo ? 700 : 500)}">${vivo && g.a.foto2 ? TOCA : ''}</div>`;
   }).join('');
@@ -1351,7 +1352,7 @@ async function lookBlob(pz, nombre) {
   let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1f1b15'); g.addColorStop(1, '#0b0a09'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   g = x.createRadialGradient(W / 2, -60, 0, W / 2, -60, 900); g.addColorStop(0, 'rgba(243,220,166,.3)'); g.addColorStop(1, 'rgba(243,220,166,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const G = colocar(pz);
-  l.map((p, i) => ({ g: G[p.a], im: ims[i] })).sort((a, b) => a.g.zi - b.g.zi).forEach(({ g, im }) => {
+  l.map((p, i) => ({ g: G[p.a], im: ims[i] })).filter(o => !o.g.oc).sort((a, b) => a.g.zi - b.g.zi).forEach(({ g, im }) => {
     const pinta = (x, g, im, sombra) => { const w = g.w / 100 * W, h = g.h / 100 * HE, nw = im.naturalWidth, nh = im.naturalHeight;
       x.save(); x.translate(g.x / 100 * W, g.y / 100 * HE); x.rotate(g.r * Math.PI / 180); if (sombra === 2) { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 5; x.shadowOffsetY = 4; } else if (sombra) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 36; x.shadowOffsetY = 22; }
       x.drawImage(im, g.b[0] * nw, g.b[1] * nh, g.b[2] * nw, g.b[3] * nh, -w / 2, -h / 2, w, h); x.restore(); };
