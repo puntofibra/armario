@@ -13,7 +13,13 @@
 const APP_URL_DEF = 'https://puntofibra.github.io/armario/';
 const SESION_DIAS = 30;
 const PRECIO = 0.5;          // euros al mes por armario
-const PRUEBA_DIAS = 15;      // días gratis al darse de alta
+const PRUEBA_DIAS = 30;      // días gratis al darse de alta
+// Sin pago el armario no se bloquea: queda en «modo limitado» (se puede entrar y mirar, pero no añadir, borrar, prestar…).
+// Tras mucho tiempo sin pagar se avisa al cliente y, después, el administrador decide si borra la cuenta.
+const SIN_PAGO_AVISO = 335;  // días vencida para escribir al cliente (le queda un mes)
+const SIN_PAGO_BORRAR = 365; // días vencida para proponer el borrado al administrador
+const AVISO_MARGEN = 15;     // días mínimos entre el aviso al cliente y la propuesta de borrado
+const APLAZA_DIAS = 30;      // si el administrador decide mantenerla, no se le vuelve a preguntar hasta pasado este tiempo
 
 const HOJAS = {
   usuarios:   ['id', 'nombre', 'email', 'telefono', 'hash', 'sal', 'rol', 'estado', 'creado'],
@@ -23,7 +29,7 @@ const HOJAS = {
   outfits:    ['id', 'nombre', 'piezas', 'creado'],
   config:     ['clave', 'valor'],
   sesiones:   ['hash', 'uid', 'expira'],
-  paneles:    ['id', 'nombre', 'licencia', 'estado', 'creado', 'tipo', 'precio']
+  paneles:    ['id', 'nombre', 'licencia', 'estado', 'creado', 'tipo', 'precio', 'vence', 'avisado', 'aplazado']
 };
 // pestañas que cada subpanel tiene por separado
 const PROPIAS = { usuarios: 1, categorias: 1, articulos: 1, prestamos: 1, outfits: 1, config: 1 };
@@ -72,7 +78,8 @@ const ACCIONES = {
   llaveNfc: llaveNfc_, llavePar: llavePar_, llaveParLeer: llaveParLeer_, llaveEstado: llaveEstado_,
   llaves: llaves_, llaveBorrar: llaveBorrar_, llaveAnadir: llaveAnadir_,
   licEstado: licEstado_, licAlta: licAlta_, licAltaPon: licAltaPon_, conAbrir: conAbrir_, panLista: panLista_, panCrear: panCrear_, panEstado: panEstado_,
-  panEntrar: panEntrar_, panLicPide: panLicPide_, panLicPon: panLicPon_, licVincula: licVincula_
+  panEntrar: panEntrar_, panLicPide: panLicPide_, panLicPon: panLicPon_, licVincula: licVincula_,
+  limpieza: limpieza_, panAplaza: panAplaza_, panBorra: panBorra_
 };
 
 /* ---------------- preparar ---------------- */
@@ -96,7 +103,7 @@ function preparar() {
 }
 
 /* ---------------- hojas ---------------- */
-let _ss = null, _memo = {}, _anchas = {}, _pan = '';      // _pan: subpanel de esta petición ('' = panel principal)
+let _ss = null, _memo = {}, _anchas = {}, _pan = '', _lim = false;      // _pan: subpanel de esta petición ('' = panel principal)
 function tab_(n) { return _pan && PROPIAS[n] ? _pan + ' · ' + n : n; }
 function ss_() { return _ss || (_ss = SpreadsheetApp.getActiveSpreadsheet()); }
 function hoja_(n) {
@@ -112,7 +119,7 @@ function hoja_(n) {
     // pestaña creada con una versión anterior: se le añaden las columnas nuevas
     _anchas[nom] = 1;
     const falta = HOJAS[n].length - h.getMaxColumns();
-    if (falta > 0) { h.insertColumnsAfter(h.getMaxColumns(), falta); h.getRange(1, 1, 1, HOJAS[n].length).setValues([HOJAS[n]]).setFontWeight('bold'); }
+    if (falta > 0) { const antes = h.getMaxColumns(); h.insertColumnsAfter(antes, falta); h.getRange(1, antes + 1, h.getMaxRows(), falta).setNumberFormat('@'); h.getRange(1, 1, 1, HOJAS[n].length).setValues([HOJAS[n]]).setFontWeight('bold'); }
   }
   return h;
 }
@@ -227,7 +234,7 @@ function register_(d) {
   const id = panNuevo_(d.nombre, d.email, d.telefono, 'fijo');
   P.setProperty('ALTAS', kd + '|' + (hoy + 1));
   const a = panPub_(panel_(id));
-  try { correo_(admin_(), 'Nuevo armario: ' + a.nombre, 'Se ha dado de alta el armario de <b>' + limpia_(a.nombre) + '</b> (' + a.admin + '). Empieza con ' + PRUEBA_DIAS + ' días de prueba y después 0,50 € al mes.', conf_()); } catch (e) {}
+  try { correo_(admin_(), 'Nuevo armario: ' + a.nombre, 'Se ha dado de alta el armario de <b>' + limpia_(a.nombre) + '</b> (' + a.admin + '). Empieza con ' + PRUEBA_DIAS + ' días gratis y después 0,50 € al mes.', conf_()); } catch (e) {}
   return { email: a.admin };
 }
 function forgot_(d) {
@@ -297,7 +304,7 @@ function configGuardar_(d) {
 
 /* ---------------- categorías ---------------- */
 function catGuardar_(d) {
-  yo_(d);
+  yo_(d); pago_('categoria');
   const nom = txt_(d.nombre, 30), ico = String(d.icono || '').slice(0, 8); if (nom.length < 2) throw new Error('Escribe el nombre de la categoría');
   const fs = filas_('categorias');
   if (fs.some(x => String(x.id) !== String(d.id || '') && String(x.nombre).toLowerCase() === nom.toLowerCase())) throw new Error('Ya tienes una categoría con ese nombre');
@@ -306,13 +313,13 @@ function catGuardar_(d) {
   toca_(); return { cats: cats_() };
 }
 function catBorrar_(d) {
-  yo_(d);
+  yo_(d); pago_('categoria');
   const f = filas_('categorias').filter(x => String(x.id) === String(d.id))[0]; if (!f) throw new Error('Categoría no encontrada');
   if (filas_('articulos').some(a => String(a.cat) === String(d.id))) throw new Error('Esta categoría tiene prendas. Muévelas o bórralas antes');
   borra_('categorias', f); toca_(); return { cats: cats_() };
 }
 function catOrden_(d) {
-  yo_(d);
+  yo_(d); pago_('categoria');
   const ids = Array.isArray(d.ids) ? d.ids.map(String) : [];
   filas_('categorias').forEach(f => { const i = ids.indexOf(String(f.id)); if (i >= 0 && Number(f.orden) !== i + 1) { f.orden = i + 1; guarda_('categorias', f); } });
   toca_(); return { cats: cats_() };
@@ -340,7 +347,7 @@ function fotoBorra_(id) { if (id) { try { DriveApp.getFileById(String(id)).setTr
 
 /* ---------------- prendas ---------------- */
 function artGuardar_(d) {
-  yo_(d);
+  yo_(d); pago_('prenda');
   const nom = txt_(d.nombre, 60), cat = String(d.cat || '');
   if (!filas_('categorias').some(x => String(x.id) === cat)) throw new Error('Elige una categoría');
   const fs = filas_('articulos'), datos = { cat: cat, nombre: nom, marca: txt_(d.marca, 40), talla: txt_(d.talla, 20), color: txt_(d.color, 30), notas: txt_(d.notas, 300), precio: precio_(d.precio) };
@@ -364,7 +371,7 @@ function artGuardar_(d) {
   toca_(); return { item: artPub_(a) };
 }
 function artBorrar_(d) {
-  yo_(d);
+  yo_(d); pago_('prenda');
   const a = filas_('articulos').filter(x => String(x.id) === String(d.id))[0]; if (!a) throw new Error('Prenda no encontrada');
   filas_('prestamos').filter(p => String(p.art) === String(a.id)).sort((x, y) => y._f - x._f).forEach(p => hoja_('prestamos').deleteRow(p._f)); delete _memo[tab_('prestamos')];
   // la prenda sale también de los outfits donde estaba; el outfit que se queda vacío se borra
@@ -394,6 +401,7 @@ function outfitGuardar_(d) {
   const visto = {}, pz = (Array.isArray(d.piezas) ? d.piezas : []).filter(p => p && ids[String(p.a)] && HUECOS[String(p.s)] && !visto[p.a] && (visto[p.a] = 1)).slice(0, 30)
     .map(p => ({ s: String(p.s), a: String(p.a), dx: num(p.dx, -90, 90, 0), dy: num(p.dy, -90, 90, 0), k: num(p.k, .4, 2.5, 1), z: num(p.z, 0, 99, 0), c: p.c ? 1 : 0 }));
   if (!pz.length) throw new Error('Elige al menos una prenda');
+  if (_lim && pz.length > 3) throw new Error('PAGO|outfit');
   const fs = filas_('outfits'), nom = txt_(d.nombre, 40) || 'Outfit ' + (fs.length + 1);
   let o;
   if (d.id) {
@@ -418,7 +426,7 @@ function precio_(v) { v = Math.round(Number(String(v == null ? '' : v).replace('
 // El enlace lleva una clave al azar guardada en la configuración del armario; al dejar de compartir se borra y el enlace deja de valer.
 // Hay dos enlaces independientes: «comparte» (respeta las secciones ocultas) y «comparteTodo» (lo enseña todo).
 function comparteGuardar_(d) {
-  yo_(d);
+  yo_(d); if (d.on) pago_('compartir');
   const clave = d.todo ? 'comparteTodo' : 'comparte', f = filas_('config').filter(x => x.clave === clave)[0];
   let k = '';
   if (d.on) {
@@ -447,7 +455,7 @@ function escaparate_(d) {
   if (!/^[a-f0-9]{20}$/.test(k) || !/^[a-z0-9]{0,24}$/.test(pan)) throw new Error('Este enlace no es válido');
   const no = 'Este armario ya no se comparte';
   _pan = '';
-  if (pan) { const p = panel_(pan); if (!p || p.estado === 'suspendido') throw new Error(no); _pan = pan; }
+  if (pan) { const p = panel_(pan); if (!p || p.estado === 'suspendido') throw new Error(no); if (p.tipo !== 'vitalicia' && esFecha_(p.vence) && String(p.vence) < hoy_()) throw new Error('Este armario no está disponible en este momento'); _pan = pan; }
   if (!ss_().getSheetByName(tab_('config'))) throw new Error(no);
   const c = conf_(), todo = !!c.comparteTodo && String(c.comparteTodo) === k;
   if (!todo && (!c.comparte || String(c.comparte) !== k)) throw new Error(no);
@@ -461,7 +469,7 @@ function escaparate_(d) {
 
 /* ---------------- préstamos ---------------- */
 function prestar_(d) {
-  yo_(d);
+  yo_(d); pago_('prestar');
   const a = filas_('articulos').filter(x => String(x.id) === String(d.art))[0]; if (!a) throw new Error('Prenda no encontrada');
   if (filas_('prestamos').some(p => String(p.art) === String(a.id) && !p.devuelto)) throw new Error('Esta prenda ya está prestada');
   const persona = txt_(d.persona, 50); if (persona.length < 2) throw new Error('Escribe a quién se la prestas');
@@ -594,6 +602,8 @@ function licOrden_(p, o) {
 }
 const LIC_MAL = { vencida: 1, bloqueada: 1, inexistente: 1 };
 /* se llama en cada petición de un subpanel: sin un estado de licencia reciente y firmado, no se sirve nada */
+// modo limitado (licencia vencida): estas acciones piden reactivar la suscripción
+function pago_(q) { if (_lim) throw new Error('PAGO|' + q); }
 function licExige_() {
   const p = panel_(_pan);
   if (!p) throw new Error('Sesión caducada');
@@ -601,7 +611,7 @@ function licExige_() {
   if (!p.licencia && p.tipo === 'fijo' && licKey_()) throw new Error('LICNEW|');   // alta pública: falta registrar su licencia
   if (!p.licencia || !licKey_()) return;
   const v = CacheService.getScriptCache().get('lic_' + p.licencia);
-  if (v) { const o = JSON.parse(v); if (o.exp > Date.now()) { if (o.mal) throw new Error('LIC|' + p.licencia + '|mal'); return; } }
+  if (v) { const o = JSON.parse(v); if (o.exp > Date.now()) { if (o.mal) throw new Error('LIC|' + p.licencia + '|mal'); _lim = !!o.lim || (o.tipo !== 'vitalicia' && esFecha_(o.vence) && String(o.vence) < hoy_()); return; } }
   throw new Error('LIC|' + p.licencia);
 }
 /* el navegador trae el estado firmado por el programa de Licencias */
@@ -610,9 +620,16 @@ function licEstado_(d) {
   const base = ['estado', e.codigo, e.estado, e.vence || '', e.tipo || '', e.exp].join('|');
   if (!k || !e.firma || hmac_(k, base) !== String(e.firma)) throw new Error('Estado de licencia no válido');
   if (Number(e.exp) < Date.now()) throw new Error('Estado de licencia caducado');
-  const mal = !!LIC_MAL[e.estado];
-  CacheService.getScriptCache().put('lic_' + e.codigo, JSON.stringify({ exp: mal ? Date.now() + 60000 : Number(e.exp), mal: mal, estado: e.estado, vence: e.vence || '', tipo: e.tipo || '' }), mal ? 60 : 21600);
-  return { mal: mal };
+  // vencida ya no bloquea: deja el armario en modo limitado. Solo bloquean una licencia bloqueada a mano o que ya no existe
+  const mal = e.estado === 'bloqueada' || e.estado === 'inexistente';
+  const lim = !mal && e.tipo !== 'vitalicia' && (e.estado === 'vencida' || (esFecha_(e.vence) && String(e.vence) < hoy_()));
+  CacheService.getScriptCache().put('lic_' + e.codigo, JSON.stringify({ exp: mal ? Date.now() + 60000 : lim ? Date.now() + 600000 : Number(e.exp), mal: mal, lim: lim, estado: e.estado, vence: e.vence || '', tipo: e.tipo || '' }), mal ? 60 : lim ? 600 : 21600);
+  // se apunta hasta cuándo está pagado, para saber cuánto lleva cada armario sin pagar aunque su dueño no entre
+  try {
+    const p = paneles_().filter(x => String(x.licencia) === String(e.codigo))[0], nv = e.tipo === 'vitalicia' ? 'vitalicia' : esFecha_(e.vence) ? String(e.vence) : '';
+    if (p && nv && String(p.vence || '') !== nv) { if (nv === 'vitalicia' || nv > String(p.vence || '')) { p.avisado = ''; p.aplazado = ''; } p.vence = nv; guarda_('paneles', p); }
+  } catch (x) {}
+  return { mal: mal, lim: lim };
 }
 /* armario recién dado de alta: el navegador registra su licencia de prueba en Licencias y trae la respuesta firmada */
 var _sinLic = false;
@@ -634,7 +651,9 @@ function licAltaPon_(d) {
 function licInfo_() {
   const p = panel_(_pan); if (!p || !p.licencia) return null;
   const v = CacheService.getScriptCache().get('lic_' + p.licencia), o = v ? JSON.parse(v) : {};
-  return { codigo: String(p.licencia), vence: o.vence || '', tipo: o.tipo || (p.tipo === 'vitalicia' ? 'vitalicia' : 'mensual'), precio: p.tipo === 'vitalicia' ? '' : String(p.precio || PRECIO) };
+  const ve = esFecha_(o.vence) ? String(o.vence) : '', alta = p.creado ? ymd_(new Date(p.creado)) : '';
+  return { codigo: String(p.licencia), vence: o.vence || '', tipo: o.tipo || (p.tipo === 'vitalicia' ? 'vitalicia' : 'mensual'), precio: p.tipo === 'vitalicia' ? '' : String(p.precio || PRECIO),
+           lim: _lim, dias: ve ? Math.round((Date.parse(ve) - Date.parse(hoy_())) / 864e5) : null, prueba: !!ve && !!alta && ve <= suma_(alta, PRUEBA_DIAS + 2) };
 }
 
 /* ---------------- consola (solo el administrador del panel principal) ---------------- */
@@ -680,7 +699,7 @@ function panNuevo_(nom0, mail0, tel0, tipo) {
   anade_('usuarios', { id: id_(), nombre: nombre, email: mail, telefono: tel_(tel0), hash: hash_(tmp, sal), sal: sal, rol: 'admin', estado: 'activo', creado: new Date() });
   toca_();
   const c = conf_(), enl = c.appUrl + '#entrar=' + Utilities.base64EncodeWebSafe(mail + '\n' + tmp).replace(/=+$/, '');
-  correo_(mail, 'Tu armario ya está listo', 'Hola ' + nombre.split(' ')[0] + ', ya tienes tu armario digital para catalogar tu ropa, tus zapatos y tus bolsos, y saber siempre a quién le has prestado cada cosa.<br><br>Correo: <b>' + mail + '</b><br>Contraseña temporal: <b style="font-family:monospace;font-size:17px">' + tmp + '</b><br><br><a href="' + enl + '" style="color:#d9b66f;font-weight:700">Entrar ahora</a><br><br>Cámbiala en <b>Ajustes</b> en cuanto entres.' + (tipo === 'fijo' ? '<br><br>Tienes <b>' + PRUEBA_DIAS + ' días de prueba gratis</b>. Después son solo <b>0,50 € al mes</b>. Lo tienes todo en <b>Ajustes › Licencia</b>.' : ''), c);
+  correo_(mail, 'Tu armario ya está listo', 'Hola ' + nombre.split(' ')[0] + ', ya tienes tu armario digital para catalogar tu ropa, tus zapatos y tus bolsos, y saber siempre a quién le has prestado cada cosa.<br><br>Correo: <b>' + mail + '</b><br>Contraseña temporal: <b style="font-family:monospace;font-size:17px">' + tmp + '</b><br><br><a href="' + enl + '" style="color:#d9b66f;font-weight:700">Entrar ahora</a><br><br>Cámbiala en <b>Ajustes</b> en cuanto entres.' + (tipo === 'fijo' ? '<br><br>Tienes <b>1 mes gratis con todo incluido</b>. Después son solo <b>0,50 € al mes</b>, o puedes seguir gratis con algunas limitaciones. Lo tienes todo en <b>Ajustes › Suscripción</b>.' : ''), c);
   _pan = '';
   return id;
 }
@@ -702,6 +721,57 @@ function panEntrar_(d) {
   const t = sesion_(a.id); _pan = '';
   return { token: t };
 }
+/* ---------------- armarios que llevan mucho sin pagar ----------------
+   1) limpieza{}        → qué licencias conviene refrescar (el navegador del administrador trae su estado firmado de Licencias)
+   2) limpieza{ya:1}    → escribe a los clientes que entran en el último mes y devuelve los que ya se pueden borrar
+   3) panAplaza / panBorra → lo que decide el administrador con cada uno */
+function sinPago_(p) { return esFecha_(p.vence) ? Math.floor((Date.parse(hoy_()) - Date.parse(String(p.vence))) / 864e5) : -1; }
+function fEs_(f) { return String(f || '').split('-').reverse().join('/'); }
+function limpieza_(d) {
+  yo_(d, true); soloPrincipal_();
+  const hoy = hoy_(), ps = paneles_().filter(p => p.licencia && p.tipo !== 'vitalicia' && sinPago_(p) >= SIN_PAGO_AVISO);
+  if (!d.ya) return { revisar: ps.map(p => String(p.licencia)) };
+  const c = conf_(), borrar = [];
+  ps.forEach(p => {
+    const n = sinPago_(p), pub = panPub_(p);
+    if (!esFecha_(p.avisado)) {
+      const fin = suma_(hoy, Math.max(AVISO_MARGEN, SIN_PAGO_BORRAR - n));
+      correo_(pub.admin, 'Tu armario se eliminará el ' + fEs_(fin),
+        'Hola ' + limpia_(String(pub.nombre).split(' ')[0]) + ',<br><br>tu armario digital lleva sin suscripción activa desde el <b>' + fEs_(p.vence) + '</b>. Para no guardar datos de cuentas que ya no se usan, los armarios que pasan <b>un año sin ningún pago</b> se eliminan.'
+        + '<br><br>Si no haces nada, el <b>' + fEs_(fin) + '</b> podremos borrar tu cuenta con todas tus prendas, fotos y outfits, y no se podrá recuperar.'
+        + '<br><br><b>Conservarlo es muy fácil:</b> con un solo pago de <b>0,50 €</b> (un mes) tu armario queda a salvo otro año entero y recuperas todas sus funciones.'
+        + '<br><br><a href="' + c.appUrl + '" style="color:#d9b66f;font-weight:700">Entrar y conservar mi armario</a><br><br>Si ya no lo quieres, no tienes que hacer nada.', c);
+      p.avisado = hoy; guarda_('paneles', p); return;
+    }
+    const desdeAviso = Math.floor((Date.parse(hoy) - Date.parse(String(p.avisado))) / 864e5), aplazado = esFecha_(p.aplazado) && Math.floor((Date.parse(hoy) - Date.parse(String(p.aplazado))) / 864e5) < APLAZA_DIAS;
+    if (n >= SIN_PAGO_BORRAR && desdeAviso >= AVISO_MARGEN && !aplazado) borrar.push({ id: pub.id, nombre: pub.nombre, email: pub.admin, vence: String(p.vence), dias: n, prendas: pub.prendas, avisado: String(p.avisado), licencia: pub.licencia });
+  });
+  return { borrar: borrar };
+}
+function panAplaza_(d) {
+  yo_(d, true); soloPrincipal_();
+  const p = panel_(d.id); if (!p) throw new Error('Armario no encontrado');
+  p.aplazado = hoy_(); guarda_('paneles', p); return {};
+}
+// borra un armario entero: sus fotos de Drive, sus pestañas, sus sesiones y su ficha. No se puede deshacer
+function panBorra_(d) {
+  yo_(d, true); soloPrincipal_();
+  const p = panel_(d.id); if (!p) throw new Error('Armario no encontrado');
+  if (String(d.confirma || '') !== String(p.id)) throw new Error('Falta confirmar el borrado');
+  if (p.tipo === 'vitalicia' || sinPago_(p) < SIN_PAGO_BORRAR) throw new Error('Este armario todavía no lleva un año sin pagar');
+  const id = String(p.id), pub = panPub_(p), c = conf_(); let fotos = 0;
+  _pan = id;
+  filasSi_('articulos').forEach(a => { if (a.foto) { fotoBorra_(a.foto); fotos++; } if (a.foto2) { fotoBorra_(a.foto2); fotos++; } });
+  Object.keys(PROPIAS).forEach(n => { const h = ss_().getSheetByName(tab_(n)); if (h) ss_().deleteSheet(h); });
+  try { PropertiesService.getScriptProperties().deleteProperty(verK_()); } catch (e) {}
+  _pan = ''; _memo = {};
+  filas_('sesiones').filter(x => String(x.uid).indexOf(id + '|') === 0).sort((x, y) => y._f - x._f).forEach(x => borra_('sesiones', x));
+  const q = panel_(id); if (q) borra_('paneles', q);
+  try { CacheService.getScriptCache().remove('lic_' + pub.licencia); } catch (e) {}
+  if (pub.admin) correo_(pub.admin, 'Tu armario ha sido eliminado', 'Hola ' + limpia_(String(pub.nombre).split(' ')[0]) + ',<br><br>tal y como te avisamos, tu armario digital ha sido eliminado tras más de un año sin suscripción. Se han borrado tu cuenta, tus prendas, tus fotos y tus outfits.<br><br>Si algún día quieres volver, puedes crear un armario nuevo cuando quieras:<br><a href="' + c.appUrl + '" style="color:#d9b66f;font-weight:700">Mi Armario</a>', c);
+  return { fotos: fotos, licencia: pub.licencia };
+}
+
 /* vínculo con el programa de Licencias: la clave se genera aquí y solo viaja una vez */
 function licVincula_(d) {
   const P = PropertiesService.getScriptProperties();

@@ -10,9 +10,9 @@
 <meta property="og:title" content="Mi Armario">
 <meta property="og:description" content="Cataloga tu ropa, tus zapatos y tus bolsos con fotos de revista y no vuelvas a perder nada que hayas prestado.">
 <meta property="og:url" content="https://puntofibra.github.io/armario/">
-<meta property="og:image" content="https://puntofibra.github.io/armario/compartir.jpg?v=1">
+<meta property="og:image" content="https://puntofibra.github.io/armario/compartir2.jpg">
 <meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="628">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -148,6 +148,11 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 #doors i:first-child{transform-origin:left}#doors i:first-child::after{right:22px}#doors i:last-child{transform-origin:right}#doors i:last-child::after{left:22px}
 #doors.open i:first-child{transform:rotateY(-104deg);opacity:0}#doors.open i:last-child{transform:rotateY(104deg);opacity:0}
 /* licencia y consola */
+.pagobox{text-align:left}.pagobox h3{text-align:center;font-size:26px;margin:0}.pagoic{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--ga);color:#17120a;box-shadow:0 0 0 8px rgba(217,182,111,.12),0 12px 30px rgba(217,182,111,.25)}.pagoic .ic{width:30px;height:30px}
+.pagohero{text-align:center;margin:14px 0 10px;padding:12px;border:1px solid var(--bd2);border-radius:16px;background:radial-gradient(260px 120px at 50% 0,rgba(217,182,111,.16),transparent 70%)}.pagohero b.gt{display:block;font-family:var(--serif);font-size:40px;line-height:1}.pagohero span{font-size:12.5px;color:var(--mut)}.pagohero span b{color:var(--a2)}
+.pagols{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:13.5px}.pagols li{display:flex;gap:8px;align-items:flex-start}.pagols .ic{flex:none;width:16px;height:16px;color:var(--ok);margin-top:2px}
+.limbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--a);border-radius:16px;background:linear-gradient(135deg,rgba(217,182,111,.14),rgba(217,182,111,.04))}
+.limbar>div{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:220px;font-size:13.5px;color:var(--mut)}.limbar>div .ic{flex:none;width:20px;height:20px;color:var(--a2);margin-top:1px}.limbar b{color:var(--tx)}.limbar.suave{border-color:var(--bd2)}
 #licov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:18px;background:rgba(5,4,3,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto}
 .licbox{position:relative;width:min(470px,100%);padding:28px 24px 22px}.licbox .lx{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
 .licpl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
@@ -385,7 +390,7 @@ function llaveModal(modo) {
   const nfc = 'NDEFReader' in window, par = modo && modo !== 'add' ? modo : '';
   if (!nfc && !modo) return llaveQr();
   modal(`<h3><i class="ic i-llave"></i> ${par ? 'Pasa la llave para el otro dispositivo' : modo === 'add' ? 'Añadir otra llave' : 'Entrar con llave NFC'}</h3>
-    <p class="mut" style="font-size:13px">Pulsa el botón y acerca tu llave a la parte de atrás del móvil.</p>
+    <p class="mut" style="font-size:13px">Acerca tu llave a la parte de atrás del móvil.</p>
     <div style="display:grid;gap:10px;margin-top:16px">
       <button class="btn big" id="lvLeer"><i class="ic i-leer"></i> Leer llave NFC</button>
       ${modo ? '' : '<button class="btn ghost" id="lvQr"><i class="ic i-qr"></i> Pasarla con otro móvil (QR)</button>'}
@@ -393,10 +398,11 @@ function llaveModal(modo) {
     <p class="mut" id="lvSt" style="font-size:13px;margin-top:10px;text-align:center"></p>`);
   if (!nfc) { $('#lvLeer').remove(); $('#lvSt').textContent = 'Este dispositivo no puede leer la llave. Hace falta un Android con Chrome.'; return; }
   const q = $('#lvQr'); if (q) q.onclick = llaveQr;
-  $('#lvLeer').onclick = async () => {
+  const leer = async auto => {
     const st = $('#lvSt'), b = $('#lvLeer'), ctl = new AbortController(); let lector;
     try { lector = new NDEFReader(); await lector.scan({ signal: ctl.signal }); }
-    catch (e) { st.textContent = e.name === 'NotAllowedError' ? 'Permite el uso de NFC para leer la llave' : 'No se ha podido activar el lector NFC. ¿Tienes el NFC encendido?'; return; }
+    catch (e) { if (!$('#lvSt')) return; st.textContent = auto === true ? 'Pulsa «Leer llave NFC» y acerca la llave' : e.name === 'NotAllowedError' ? 'Permite el uso de NFC para leer la llave' : 'No se ha podido activar el lector NFC. ¿Tienes el NFC encendido?'; return; }
+    if (!$('#lvLeer')) { ctl.abort(); return; }
     b.disabled = true; b.innerHTML = '<i class="ic i-nfc"></i> Acerca la llave…'; st.textContent = '';
     let ocupado = false;
     const vigila = setInterval(() => { if (!$('#lvLeer')) { ctl.abort(); clearInterval(vigila); } }, 500);
@@ -415,6 +421,8 @@ function llaveModal(modo) {
       } catch (e) { ocupado = false; const s2 = $('#lvSt'); if (s2) s2.innerHTML = '<i class="ic i-error"></i> ' + esc(e.message); }
     };
   };
+  $('#lvLeer').onclick = () => leer();
+  leer(true);      // el lector se activa solo: basta con acercar la llave (el botón queda por si el móvil pide pulsarlo)
 }
 async function llaveEntra(r) { S.token = r.token; localStorage.setItem(TK, r.token); closeModal(); toast(r.nueva ? 'Llave guardada: desde ahora se pedirá siempre esta' : 'Hola, administrador', 'ok'); await boot(); }
 async function llaveQr() {
@@ -509,6 +517,7 @@ async function boot() {
     S.d = await call('me');
     render(); if (S.puertas) { S.puertas = false; puertas(); }
     clearInterval(S.poll); S.poll = setInterval(sondea, 25000);
+    setTimeout(limpiezaMira, 3000);
   } catch (e) { if (S.token) { authView('login'); toast(e.message, 'bad'); } }
 }
 async function sondea() {
@@ -560,7 +569,7 @@ function authView(mode, email = '') {
       <label>Tu correo</label><input id="em" type="email" autocomplete="username" value="${esc(email)}" placeholder="tu@correo.com">
       <label>Teléfono (opcional)</label><input id="tl" type="tel" autocomplete="tel" inputmode="tel" placeholder="600 000 000">
       <input id="rw" name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" aria-hidden="true">
-      <div class="planbox"><b class="gt">15 días gratis</b><span>Después, solo <b style="font-family:var(--sans);font-size:15px;color:var(--tx)">0,50 € al mes</b>. Sin tarjeta y sin compromiso.</span></div>
+      <div class="planbox"><b class="gt">1 mes gratis</b><span>Con todo incluido. Después, solo <b style="font-family:var(--sans);font-size:15px;color:var(--tx)">0,50 € al mes</b>, o sigue gratis con algunas limitaciones. Sin tarjeta y sin compromiso.</span></div>
       <button class="btn big" style="margin-top:16px" id="go">Crear mi armario gratis</button>
       <p class="mut" style="text-align:center;font-size:12.5px;margin:10px 0 0">Te enviaremos por correo tu contraseña y un enlace para entrar.</p>
       <div style="text-align:center;margin-top:8px"><button class="link" onclick="authView('login',$('#em').value)">← Ya tengo cuenta: iniciar sesión</button></div>`,
@@ -580,7 +589,7 @@ function authView(mode, email = '') {
       <h2>Todo lo que tienes, <i class="gt" style="font-style:italic">a la vista</i>.</h2><p>Cataloga tu ropa, tus zapatos y tus bolsos con fotos de revista. Y cuando prestes algo, apunta a quién: no volverás a perderle la pista.</p><div class="fan">${demo}</div></section>
     <div class="authcol"><form class="glass glow authbox rise" style="--i:1" onsubmit="return false"><img class="logo" src="icon-192.png" alt="">${forms[mode]}
       <div style="margin-top:12px"><button type="button" class="btn ghost inst big" hidden onclick="install()">${ic('instalar')} Instalar la app</button></div></form>
-      ${mode === 'login' ? `<div class="glass altacta rise" style="--i:2"><div><small>¿AÚN NO TIENES EL TUYO?</small><b>Tu armario, en el bolsillo</b><span class="mut">15 días gratis y después solo 0,50 € al mes.</span></div><button type="button" class="btn" onclick="authView('register')">Crear mi armario</button></div>` : ''}
+      ${mode === 'login' ? `<div class="glass altacta rise" style="--i:2"><div><small>¿AÚN NO TIENES EL TUYO?</small><b>Tu armario, en el bolsillo</b><span class="mut">1 mes gratis con todo. Después, solo 0,50 € al mes, o gratis con algunas limitaciones.</span></div><button type="button" class="btn" onclick="authView('register')">Crear mi armario</button></div>` : ''}
       <button class="sharebtn rise" style="--i:2" onclick="shareApp()">${IC.share}Compartir app</button></div></main>`;
   showInst();
   const go = $('#go');
@@ -592,7 +601,7 @@ function authView(mode, email = '') {
     else if (mode === 'register') {
       const d = await call('register', { nombre: $('#rn').value, email: em, telefono: $('#tl').value, web: $('#rw').value });
       authView('login', d.email); confetti(80);
-      modal(`<div style="text-align:center"><div style="font-size:54px;color:var(--a)">${ic('fiesta')}</div><h3>¡Tu armario está listo!</h3><p class="mut">Te hemos enviado un correo a <b style="color:#fff">${esc(d.email)}</b> con tu contraseña temporal y un botón para entrar. Tus 15 días de prueba empiezan hoy.</p><button class="btn big" style="margin-top:8px" onclick="closeModal()">Entendido</button></div>`);
+      modal(`<div style="text-align:center"><div style="font-size:54px;color:var(--a)">${ic('fiesta')}</div><h3>¡Tu armario está listo!</h3><p class="mut">Te hemos enviado un correo a <b style="color:#fff">${esc(d.email)}</b> con tu contraseña temporal y un botón para entrar. Tu mes gratis con todo incluido empieza hoy.</p><button class="btn big" style="margin-top:8px" onclick="closeModal()">Entendido</button></div>`);
     } else if (mode === 'forgot') { await call('forgot', { email: em }); toast('Si el correo existe, te hemos enviado un código', 'ok'); authView('reset', em); }
     else { await call('reset', { email: em, code: $('#cd').value, password: $('#pw').value }); const d = await call('login', { email: em, password: $('#pw').value }); S.token = d.token; localStorage.setItem(TK, d.token); toast('Contraseña guardada', 'ok'); S.puertas = true; await boot(); }
   }); };
@@ -635,6 +644,7 @@ function vInicio() {
   const d = S.d, n = activos().length;
   return `<h1 class="title rise">El armario de <i class="gt">${esc(d.config.empresa)}</i></h1>
     <div class="stats rise" style="--i:1"><div class="stat"><b id="st1">${d.arts.length}</b><small>Prendas</small></div><div class="stat"><b>${d.cats.length}</b><small>Categorías</small></div><div class="stat go ${n ? 'hot' : ''}" onclick="go('prestados')"><b>${n}</b><small>Prestadas</small></div></div>
+    ${limAviso()}
     <div class="compbar rise" style="--i:2"><button class="btn ghost sm" onclick="comparteModal()">${IC.share} ${d.comparte || d.comparteTodo ? 'Armario compartido' : 'Compartir mi armario'}</button><button class="btn ghost sm" onclick="go('outfits')">${ic('look')} Crear mi outfit</button></div>
     <div class="search rise" style="--i:2">${ic('buscar')}<input id="q" type="search" placeholder="Buscar por nombre, marca, color…" value="${esc(S.q)}" autocomplete="off"></div>
     <div id="res"></div>`;
@@ -661,6 +671,7 @@ function vCat() {
 }
 const EMOJIS = ['👟', '👞', '👠', '🥾', '👢', '🩴', '🧥', '🥼', '🧶', '👕', '👔', '👚', '🎽', '👖', '🩳', '🩲', '👗', '👘', '🧢', '🎩', '👒', '👜', '👛', '🎒', '⌚', '🕶️', '👓', '💍', '📿', '💎', '🧣', '🧤', '🧦', '👙', '🧴', '🥋', '⚽', '✨'];
 function catForm(id) {
+  if (sinPago('categoria')) return;
   const c = id ? cat(id) : { nombre: '', icono: '✨' }; let emo = c.icono || '✨';
   modal(`<h3>${id ? 'Editar categoría' : 'Nueva categoría'}</h3>
     <label>Nombre</label><input id="cn" maxlength="30" value="${esc(c.nombre)}" placeholder="Relojes, gorras, vestidos…">
@@ -698,6 +709,7 @@ async function fotoPrepara(file) {
 
 /* ═════════ PRENDAS ═════════ */
 function artForm(id, catPre) {
+  if (sinPago('prenda')) return;
   const a = id ? art(id) : { cat: catPre || S.cat || (S.d.cats[0] || {}).id, nombre: '', marca: '', talla: '', color: '', notas: '', foto: '', precio: 0 };
   S.foto = null; S.foto2 = null; S.quita2 = false; S.pickA = a;
   modal(`<h3>${id ? 'Editar prenda' : 'Nueva prenda'}</h3>
@@ -771,6 +783,7 @@ async function histDel(pid, aid) { try { await call('prestamoBorrar', { id: pid 
 
 /* ═════════ PRÉSTAMOS ═════════ */
 function prestarForm(id) {
+  if (sinPago('prestar')) return;
   const a = art(id), gente = {}; S.d.prestamos.forEach(p => { gente[p.persona] = p.telefono || gente[p.persona] || ''; });
   modal(`<h3>Prestar ${esc(nomArt(a))}</h3>
     <label>¿A quién se lo prestas?</label><input id="pp" maxlength="50" list="ppl" autocomplete="off" placeholder="Nombre"><datalist id="ppl">${Object.keys(gente).map(g => `<option value="${esc(g)}">`).join('')}</datalist>
@@ -1066,6 +1079,7 @@ function sugerir() {
   return r;
 }
 async function otraIdea(b) {
+  if (sinPago('ideas')) return;
   await mideVarias(S.d.arts);
   const r = sugerir(); if (!r) return toast('Con las prendas que hay no me sale otra combinación que pegue');
   S.sug = r.pz; S.sugI = r;
@@ -1079,7 +1093,7 @@ function vOutfits() {
   const sug = S.sug && pzLista(S.sug).length > 1 ? S.sug : null;
   return `<h1 class="title rise">Mis <i class="gt">outfits</i></h1>
     <div class="crea rise" style="--i:1;margin-top:16px"><div><h2>El <i class="gt">probador</i></h2><p>Junta unos zapatos, un pantalón, una sudadera… y mira cómo quedan y si combinan antes de sacarlos del armario.</p><div class="creab"><button class="btn" onclick="probador()">${ic('look')} Crear mi outfit</button>${sug ? `<button class="btn ghost" onclick="act(this,otraIdea)">${ic('dado')} Otra idea</button>` : ''}</div></div>
-      ${sug ? `<div class="esc mini" onclick="probador('', '', S.sug)" title="Probármelo">${escHtml(sug)}<em>Idea${S.sugI ? ' · ' + AMB[S.sugI.m] : ''}</em></div>` : ''}</div>
+      ${sug ? `<div class="esc mini" onclick="if(!sinPago('ideas'))probador('', '', S.sug)" title="Probármelo">${escHtml(sug)}<em>Idea${S.sugI ? ' · ' + AMB[S.sugI.m] : ''}</em></div>` : ''}</div>
     ${os.length ? `<div class="sec">Guardados · ${os.length}</div><div class="looks">${os.map((o, i) => { const l = pzLista(pzMapa(o.piezas)), fuera = l.filter(p => prestamoDe(p.a)).length;
       return `<button class="lk rise" style="--i:${Math.min(i, 8) + 2}" onclick="probador('${esc(o.id)}')"><div class="esc">${escHtml(l)}</div><b>${esc(o.nombre)}</b><small>${l.length} prenda${l.length === 1 ? '' : 's'}${fuera ? ` · <u>${fuera} prestada${fuera === 1 ? '' : 's'}</u>` : ''}</small></button>`; }).join('')}</div>`
       : `<div class="empty">${ic('look')}${hay ? 'Todavía no has guardado ningún outfit.<br>Crea el primero en el probador.' : 'Tu armario está vacío.<br>Añade primero tus prendas y vuelve para combinarlas.'}</div>`}`;
@@ -1140,11 +1154,12 @@ function pbAbre(id) { P.abre[id] = !P.abre[id]; pbTray(); }
 function pbTog(id) {
   const i = P.pz.findIndex(p => p.a === id);
   if (i >= 0) P.pz.splice(i, 1);
-  else { if (P.pz.length >= 30) return toast('Ya hay muchas prendas: quita alguna antes', 'bad'); P.pz.push(pzNueva(id)); }
+  else { if (lim() && P.pz.length >= 3) return pagoCartel('outfit'); if (P.pz.length >= 30) return toast('Ya hay muchas prendas: quita alguna antes', 'bad'); P.pz.push(pzNueva(id)); }
   P.sucio = true; P.sel = ''; pbEsc(i < 0 ? 'in' : '', id); pbTray(); pbArm();
   if (i < 0 && !PX[art(id).foto]) mide(art(id)).then(() => { if (P && pbDe(id)) { pbEsc(); pbArm(); } }).catch(() => {});
 }
 async function pbSorpresa() {
+  if (sinPago('ideas')) return;
   await mideVarias(S.d.arts); if (!P) return;
   const r = sugerir(); if (!r) return toast('Con las prendas que hay no me sale una combinación que pegue');
   P.pz = r.pz; P.sel = ''; P.sucio = true; pbEsc('rul'); pbTray(); pbArm();
@@ -1214,6 +1229,7 @@ async function lookBlob(pz, nombre) {
   return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('No se ha podido crear la imagen')), 'image/png'));
 }
 async function pbImagen() {
+  if (sinPago('imagen')) return;
   if (!pzLista(P.pz).length) throw new Error('Elige al menos una prenda');
   const b = await lookBlob(P.pz, P.nombre), nom = (norm(P.nombre).trim().replace(/ +/g, '-') || 'outfit') + '.png', f = new File([b], nom, { type: 'image/png' });
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: P.nombre || 'Mi outfit' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -1450,8 +1466,97 @@ async function guardaClave() {
 }
 function licCard() {
   const l = S.d.lic; if (!l) return '';
-  return `<div class="glass glow rise" style="--i:4"><h3 class="h3">${ic('auth')} Licencia</h3><p class="mut" style="font-size:13px;margin-top:0">${l.tipo === 'vitalicia' ? 'Licencia vitalicia: no tienes ningún pago pendiente.' : (l.vence ? 'Suscripción activa hasta el ' + fEs(l.vence) + '.' : 'Suscripción mensual.') + (l.precio ? ' Tu armario cuesta <b style="color:var(--a2)">' + eur(l.precio) + ' al mes</b>.' : '')} Código: <b style="font-family:ui-monospace,monospace">${esc(l.codigo)}</b></p><button class="btn ghost" onclick="act(this,async()=>{const f=await licFresca('${esc(l.codigo)}');licPantalla(f.e,true)})">Ver o renovar la licencia</button></div>`;
+  const d = l.dias, queda = d == null ? '' : d === 0 ? 'termina hoy' : d === 1 ? 'queda 1 día' : 'quedan ' + d + ' días';
+  const txt = l.tipo === 'vitalicia' ? 'Licencia vitalicia: no tienes ningún pago pendiente.'
+    : l.lim ? `<b style="color:var(--bad)">Modo limitado.</b> Tu ${l.prueba ? 'mes gratis' : 'suscripción'} terminó el ${fEs(l.vence)}. Sigues pudiendo entrar y ver tu armario; para volver a añadir, prestar y combinar sin límites, reactívala por <b style="color:var(--a2)">${eur(l.precio || .5)} al mes</b>.`
+    : l.prueba ? `<b style="color:var(--a2)">Mes gratis con todo incluido</b> hasta el ${fEs(l.vence)}${queda ? ' · ' + queda : ''}. Después, ${eur(l.precio || .5)} al mes, o sigue gratis con algunas limitaciones.`
+    : (l.vence ? 'Suscripción activa hasta el ' + fEs(l.vence) + (queda ? ' · ' + queda : '') + '.' : 'Suscripción mensual.') + (l.precio ? ' Tu armario cuesta <b style="color:var(--a2)">' + eur(l.precio) + ' al mes</b>. Puedes pagar varios meses por adelantado: se suman a tu fecha.' : '');
+  return `<div class="glass glow rise" style="--i:4"><h3 class="h3">${ic('auth')} Suscripción</h3><p class="mut" style="font-size:13px;margin-top:0">${txt} Código: <b style="font-family:ui-monospace,monospace">${esc(l.codigo)}</b></p><button class="btn ${l.lim ? '' : 'ghost'}" onclick="${l.lim ? "pagoCartel('general')" : `act(this,async()=>{const f=await licFresca('${esc(l.codigo)}');licPantalla(f.e,true)})`}">${l.lim ? 'Reactivar mi armario' : l.prueba ? 'Ver planes y pagar' : 'Ver o renovar la suscripción'}</button></div>`;
 }
+/* ═════════ MODO LIMITADO (suscripción terminada) ═════════
+   Sin pagar se puede entrar, verlo todo y montar outfits de hasta 3 prendas. El servidor rechaza lo demás con «PAGO|motivo»
+   y aquí se enseña el cartel correspondiente. */
+const lim = () => !!(S.d && S.d.lic && S.d.lic.lim);
+const sinPago = q => { if (!lim()) return false; pagoCartel(q); return true; };
+const PAGO_TXT = {
+  prenda: ['Tu armario sigue creciendo contigo', 'Puedes seguir entrando y viendo todo lo que tienes. Para <b>añadir, cambiar o quitar prendas</b> necesitas la suscripción activa.'],
+  categoria: ['Organízalo a tu manera', 'Para <b>crear, cambiar u ordenar tus secciones</b> necesitas la suscripción activa.'],
+  prestar: ['Que no se te pierda nada', 'Para <b>apuntar a quién le prestas una prenda</b> y que la app te lo recuerde necesitas la suscripción activa.'],
+  outfit: ['Tu look, al completo', 'Sin suscripción puedes combinar <b>hasta 3 prendas</b>. Actívala y monta outfits completos, con todas las prendas y complementos que quieras.'],
+  ideas: ['Ideas nuevas cada día', 'Las <b>ideas de outfit automáticas</b>, pensadas para la época del año y para que los colores combinen, están incluidas en la suscripción.'],
+  imagen: ['Llévate tu look', '<b>Guardar tu outfit como imagen</b> para enviarlo o enseñarlo está incluido en la suscripción.'],
+  compartir: ['Enseña tu armario', 'Para <b>compartir tu armario</b> y que vean lo que tienes en venta necesitas la suscripción activa. Mientras tanto, tus enlaces están en pausa.'],
+  general: ['Tu armario, al completo', 'Tu armario está en <b>modo limitado</b>: puedes entrar y verlo todo, pero hay funciones en pausa.']
+};
+async function pagoCartel(que) {
+  const t = PAGO_TXT[que] || PAGO_TXT.general, l = (S.d && S.d.lic) || {}, v = $('#licov'); if (v) v.remove(); clearTimeout(licT);
+  const o = document.createElement('div'); o.id = 'licov';
+  const pinta = L => {
+    const pagos = L && L.pagos && L.pagos.length, cod = (L && L.codigo) || l.codigo || '';
+    const sop = String((L && L.soporte) || '').replace(/\D/g, ''), wa = sop ? 'https://wa.me/' + (sop.length === 9 ? '34' + sop : sop) + '?text=' + encodeURIComponent('Hola, te escribo por la suscripción de Mi Armario' + (cod ? ' (' + cod + ')' : '') + '.') : '';
+    o.innerHTML = `<div class="glass licbox pagobox"><button class="lx" title="Cerrar">✕</button>
+      <div class="pagoic">${ic('fiesta')}</div>
+      <h3>${t[0]}</h3><p class="mut" style="text-align:center;font-size:14.5px;margin:6px 0 0">${t[1]}</p>
+      <div class="pagohero"><b class="gt">${eur(l.precio || .5)}</b><span>al mes · solo <b>${eur((Number(l.precio) || .5) * 12)} todo el año</b>, sin permanencia</span></div>
+      <ul class="pagols"><li>${ic('ok')} Añade, cambia y ordena todas las prendas que quieras</li><li>${ic('ok')} Outfits completos e ideas automáticas que combinan</li><li>${ic('ok')} Control de lo que prestas, con recordatorios</li><li>${ic('ok')} Comparte tu armario y vende lo que ya no usas</li></ul>
+      ${pagos ? `<div class="licpl">${L.pagos.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="${p.meses === 3 ? 'top' : ''}"><span>${p.meses === 12 ? '1 año' : p.meses === 1 ? '1 mes' : p.meses + ' meses'}</span><b>${eur(p.importe)}</b><small>Pagar</small></a>`).join('')}</div>
+        <p class="mut" style="text-align:center;font-size:13px;margin:0">Al pagar, escribe en el <b>motivo del pago</b> este código y todo se desbloquea solo en unos minutos. Si pagas varios meses, se suman.<br><button class="liccod" id="liccp">${esc(cod)} · Copiar</button></p>`
+        : L ? '<p class="mut" style="text-align:center;font-size:13px">Ahora mismo no se pueden cargar las opciones de pago. Vuelve a intentarlo en un momento.</p>' : '<p style="text-align:center;margin:16px 0"><span class="spin"></span></p>'}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px">${cod ? '<button class="btn" id="licok">Ya he pagado · comprobar</button>' : ''}<button class="btn ghost" id="licno">Ahora no</button>${wa ? `<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">Soporte</a>` : ''}</div></div>`;
+    o.querySelector('.lx').onclick = $('#licno').onclick = () => o.remove();
+    const cp = $('#liccp'); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(cod); cp.textContent = cod + ' · ¡Copiado!'; } catch (e) {} };
+    const ok = $('#licok'); if (ok) ok.onclick = () => act(ok, async () => { const f = await licFresca(cod); if (f.r.mal || f.r.lim) return toast('El pago todavía no ha llegado. Vuelve a probar en un minuto', 'bad'); o.remove(); await recarga(); confetti(80); toast('¡Gracias! Tu armario vuelve a estar completo', 'ok'); });
+  };
+  document.body.appendChild(o); pinta(null);
+  if (l.codigo) { try { const f = await licFresca(l.codigo); if (!f.r.lim && !f.r.mal) { o.remove(); await recarga(); return; } if (document.body.contains(o)) pinta(f.e); } catch (e) { if (document.body.contains(o)) pinta({}); } }
+}
+// aviso en la portada: modo limitado, o los últimos días del mes gratis
+function limAviso() {
+  const l = S.d.lic; if (!l || l.tipo === 'vitalicia') return '';
+  if (l.lim) return `<div class="limbar rise" style="--i:1"><div>${ic('candado')}<span><b>Tu armario está en modo limitado.</b> Puedes entrar y verlo todo, pero no añadir, prestar ni combinar más de 3 prendas.</span></div><button class="btn sm" onclick="pagoCartel('general')">Reactivar por ${eur(l.precio || .5)} al mes</button></div>`;
+  if (l.dias != null && l.dias <= 7) return `<div class="limbar suave rise" style="--i:1"><div>${ic('fiesta')}<span><b>${l.dias === 0 ? 'Hoy termina' : l.dias === 1 ? 'Mañana termina' : 'En ' + l.dias + ' días termina'} tu ${l.prueba ? 'mes gratis' : 'suscripción'}.</b> Sigue con todo por ${eur(l.precio || .5)} al mes.</span></div><button class="btn ghost sm" onclick="act(this,async()=>{const f=await licFresca('${esc(l.codigo)}');licPantalla(f.e,true)})">Ver planes</button></div>`;
+  return '';
+}
+/* ═════════ ARMARIOS ABANDONADOS (solo el administrador principal) ═════════
+   Al entrar se refresca el estado de las licencias que llevan mucho vencidas; el servidor escribe a esos clientes
+   y devuelve los que ya superan el año, para decidir uno a uno si se borran. */
+async function limpiezaMira() {
+  if (!adm() || S.d.sub || S.limpio) return; S.limpio = true;
+  try {
+    const r = await call('limpieza'); if (!r.revisar || !r.revisar.length) return;
+    for (const cod of r.revisar) { try { await licFresca(cod); } catch (e) {} }
+    const f = await call('limpieza', { ya: 1 }); S.borrables = f.borrar || []; limpiezaSig();
+  } catch (e) {}
+}
+function limpiezaSig() {
+  const x = (S.borrables || [])[0]; if (!x || $('#modal') || P) { if (x) setTimeout(limpiezaSig, 15000); return; }
+  const meses = Math.floor(x.dias / 30);
+  modal(`<h3>Armario sin pagar desde hace más de un año</h3>
+    <p class="mut" style="margin-top:0">El armario de <b style="color:var(--tx)">${esc(x.nombre)}</b> (<b style="color:var(--tx)">${esc(x.email)}</b>) lleva <b style="color:var(--a2)">${meses} meses</b> sin ningún pago: su suscripción terminó el ${fEs(x.vence)}. Tiene ${x.prendas} prenda${x.prendas === 1 ? '' : 's'} guardada${x.prendas === 1 ? '' : 's'}.</p>
+    <p class="mut" style="font-size:13.5px">Le avisamos por correo el ${fEs(x.avisado)} de que podía conservarlo con un solo pago, y no ha renovado.</p>
+    <p class="mut" style="font-size:13.5px">Si lo borras se eliminan <b style="color:var(--tx)">su cuenta, sus prendas, sus fotos de Drive y sus outfits</b>, y recibe un correo avisándole. No se puede deshacer.</p>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" id="lmno">Mantener de momento</button><button class="btn red" id="lmsi">Borrar su cuenta</button></div>
+    <p class="mut" style="font-size:12px;text-align:center;margin:10px 0 0">Si lo mantienes, te lo volveré a preguntar dentro de un mes.</p>`);
+  $('#lmno').onclick = e => act(e.currentTarget, async () => { await call('panAplaza', { id: x.id }); S.borrables.shift(); closeModal(); limpiezaSig(); });
+  $('#lmsi').onclick = () => {
+    modal(`<h3>¿Seguro que lo borras?</h3><p class="mut">Vas a eliminar para siempre el armario de <b style="color:#fff">${esc(x.nombre)}</b> (${esc(x.email)}) con sus ${x.prendas} prendas y sus fotos.</p><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal();limpiezaSig()">Cancelar</button><button class="btn red" id="lmok">Sí, borrar todo</button></div>`);
+    $('#lmok').onclick = e => act(e.currentTarget, async () => { const r = await call('panBorra', { id: x.id, confirma: x.id }); S.borrables.shift(); closeModal(); toast('Armario borrado: ' + r.fotos + ' fotos eliminadas' + (r.licencia ? '. Su licencia ' + r.licencia + ' sigue en tu programa de Licencias: bórrala allí' : ''), 'ok'); setTimeout(limpiezaSig, 1500); });
+  };
+}
+/* ═════════ ACTUALIZACIÓN AUTOMÁTICA ═════════
+   Cada pocos minutos (y al volver a la app) se mira si hay una versión nueva publicada; si la hay y no hay nada a medias, se recarga sola. */
+let VERWEB = '', verPend = false;
+const huella = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; };
+async function verMira() {
+  if (document.hidden) return;
+  try {
+    if (!verPend) { const r = await fetch('index.html?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const h = huella(await r.text()); if (!VERWEB) { VERWEB = h; return; } if (h === VERWEB) return; verPend = true; }
+    if ($('#modal') || $('#prob') || $('#licov') || (typeof CON !== 'undefined' && CON.el)) return;      // algo a medias: se espera a que termine
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return;
+    location.reload();
+  } catch (e) {}
+}
+setInterval(verMira, 180000); addEventListener('visibilitychange', () => { if (!document.hidden) verMira(); }); setTimeout(verMira, 4000);
 
 async function totpBox() {
   const el = $('#totpbox'); if (!el) return; let st;
@@ -1497,6 +1602,7 @@ async function call(action, data = {}) {
     const m = String(e.message || '');
     if (m.indexOf('SUSP|') === 0) { licPantalla({ estado: 'suspendido' }); throw new Error('Armario suspendido'); }
     if (m.indexOf('LICNEW|') === 0) { await licNueva(); return await call(action, data); }
+    if (m.indexOf('PAGO|') === 0) { pagoCartel(m.split('|')[1]); const x = new Error('Reactiva tu suscripción para hacer esto'); x.pago = 1; throw x; }
     if (m.indexOf('LIC|') !== 0) throw e;
     const r = await licTrae(m.split('|')[1]);
     if (r.mal) throw new Error('La licencia de este armario no está activa');
@@ -1532,10 +1638,10 @@ const eur = n => { n = Math.round(Number(n || 0) * 100) / 100; return (n % 1 ? n
 const fEs = f => String(f || '').split('-').reverse().join('/');
 function licPantalla(L, cerrable) {
   const v = $('#licov'); if (v) v.remove(); clearTimeout(licT);
-  const est = L.estado, mal = est === 'vencida' || est === 'bloqueada' || est === 'inexistente' || est === 'suspendido';
+  const est = L.estado, mal = est === 'bloqueada' || est === 'inexistente' || est === 'suspendido';      // vencida ya no bloquea: el armario queda en modo limitado
   const tit = est === 'vencida' ? 'Licencia pendiente de pago' : est === 'bloqueada' || est === 'suspendido' ? 'Armario suspendido' : est === 'inexistente' ? 'Licencia no válida' : 'Licencia de tu armario';
   const d = L.dias;
-  const txt = est === 'vencida' ? `La suscripción de este armario venció el ${fEs(L.vence)}. Renuévala para seguir usándolo: en cuanto llegue el pago se reactiva automáticamente.`
+  const txt = est === 'vencida' ? `Tu suscripción terminó el ${fEs(L.vence)} y tu armario está en modo limitado. Reactívala desde 0,50 € al mes: en cuanto llegue el pago se desbloquea todo solo. Puedes pagar varios meses de una vez.`
     : est === 'bloqueada' || est === 'suspendido' ? 'Este armario está suspendido temporalmente. Ponte en contacto con soporte para reactivarlo.'
     : est === 'inexistente' ? 'La licencia de este armario ya no está registrada. Ponte en contacto con soporte.'
     : L.tipo === 'vitalicia' ? 'Tu licencia es vitalicia: no tienes ningún pago pendiente.'
@@ -1550,11 +1656,11 @@ function licPantalla(L, cerrable) {
     ${pagos ? `${L.descuento > 0 ? `<p style="text-align:center;margin:0 0 10px"><span class="chip">Descuento aplicado: ${eur(L.descuento)} menos cada mes</span></p>` : ''}
       <div class="licpl">${L.pagos.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="${p.meses === 3 ? 'top' : ''}"><span>${p.meses === 12 ? '1 año' : p.meses === 1 ? '1 mes' : p.meses + ' meses'}</span>${L.descuento > 0 ? `<s>${eur((L.precio + L.descuento) * p.meses)}</s>` : ''}<b>${eur(p.importe)}</b><small>Pagar</small></a>`).join('')}</div>
       <p class="mut" style="text-align:center;font-size:13px">Al pagar, escribe en el <b>motivo del pago</b> este código y la licencia se renovará sola en unos minutos:<br><button class="liccod" id="liccp">${esc(L.codigo)} · Copiar</button></p>` : ''}
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px">${wa ? `<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp de soporte</a>` : ''}${mal && L.codigo ? '<button class="btn" id="licok">Ya he pagado · comprobar</button>' : ''}${mal ? '<button class="btn ghost" id="licout">Cerrar sesión</button>' : ''}</div></div>`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px">${wa ? `<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp de soporte</a>` : ''}${(mal || est === 'vencida') && L.codigo ? '<button class="btn" id="licok">Ya he pagado · comprobar</button>' : ''}${mal ? '<button class="btn ghost" id="licout">Cerrar sesión</button>' : ''}</div></div>`;
   document.body.appendChild(o);
   const x = o.querySelector('.lx'); if (x) x.onclick = () => o.remove();
   const cp = $('#liccp'); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(L.codigo); cp.textContent = L.codigo + ' · ¡Copiado!'; } catch (e) {} };
-  const ok = $('#licok'); if (ok) ok.onclick = () => act(ok, async () => { const r = await licTrae(L.codigo); if (r.mal) toast('El pago todavía no ha llegado. Vuelve a probar en un minuto', 'bad'); });
+  const ok = $('#licok'); if (ok) ok.onclick = () => act(ok, async () => { const r = await licTrae(L.codigo); if (r.mal || r.lim) return toast('El pago todavía no ha llegado. Vuelve a probar en un minuto', 'bad'); const v = $('#licov'); if (v) v.remove(); await recarga(); confetti(80); toast('¡Gracias! Tu armario vuelve a estar completo', 'ok'); });
   const out = $('#licout'); if (out) out.onclick = () => { o.remove(); logout(); };
   if (mal && L.codigo) licT = setTimeout(() => { if ($('#licov')) licTrae(L.codigo).catch(() => {}); }, 60000);
 }
