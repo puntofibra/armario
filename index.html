@@ -895,7 +895,7 @@ function armHtml(pz) {
    bañador con vaqueros ni tacones con chándal. Lo que no esté en la lista (o esté marcado «nunca») no se sugiere.
    El orden importa: va de lo más concreto a lo más general. */
 const PRENDAS = [
-  [/cordones de|cordoneras|plantilla|braguita|sosten|brasier|\bbras?\b|\bfajas?\b|liguero|picardias|camiseta interior|leotardo|batin|pelele|babucha|bolsa de aseo|neceser|maleta|pijama|camison|\bbatas?\b|albornoz|ropa interior|calzoncillo|\bboxers?\b|\bslips?\b|\bbragas?\b(?! de cuello)|\btangas?\b|sujetador|lenceria|calcetin|\bmedias\b|pantys?\b|zapatillas? de casa|pantufla|disfraz|uniforme|\bepis?\b/, null],
+  [/cordones de|cordoneras|plantilla|braguita|sosten|brasier|\bbras?\b|\bfajas?\b|liguero|picardias|camiseta interior|leotardo|batin|pelele|babucha|bolsa de aseo|neceser|maleta|pijama|camison|\bbatas?\b|albornoz|ropa interior|calzoncillo|\bboxers?\b|\bslips?\b|\bbragas?\b(?! de cuello)|\btangas?\b|sujetador|lenceria|\bmedias\b|pantys?\b|zapatillas? de casa|pantufla|disfraz|uniforme|\bepis?\b/, null],
   [/banador|bikini|biquini|trikini|traje de bano|(short|bermuda|pantalon(es)?) de bano|neopreno/, 'abajo', 'p', 'V'],
   [/pareo|kaftan|caftan/, 'abrigo', 'p', 'V'],
   // abrigo y capas de fuera
@@ -943,6 +943,7 @@ const PRENDAS = [
   [/bolso|\bbolsas?\b|bandolera|cartera|clutch|\btote\b|maletin|capazo|monedero|billetera|\bcesta\b|\bbolsito/, 'bolso', 'uaf', 'IMV'],
   // complementos: cada uno con su papel, así una idea puede llevar reloj y collar, pero nunca dos relojes
   [/maquillaje|llavero|funda|cargador|paraguas/, null],
+  [/calcetin|\bcalcetas?\b|\bsocks?\b|pinkies|tobilleros/, 'calcetin', 'duaf', 'IMV'],
   [/perfume|colonia|fragancia|\beau de (toilette|parfum|cologne)\b|\bparfum\b|locion|after ?shave|body ?mist|desodorante/, 'perfume', 'duafp', 'IMV'],
   [/bufanda|braga de cuello|\bcuellos?\b/, 'cuello', 'uaf', 'I'],
   [/\bfular|foulard|panuelo|panoleta|pashmina|\bchal(es)?\b|estola|bandana/, 'cuello', 'uaf', 'IM'],
@@ -963,7 +964,7 @@ const PRENDAS = [
 // En julio no saldrán sudaderas ni chaquetas, y en enero no saldrán chanclas ni bañadores.
 const CLIMA = [[8, 2, 0], [7, 3, 0], [3, 7, 0], [1, 8, 1], [0, 6, 4], [0, 2, 8], [0, 0, 10], [0, 0, 10], [0, 3, 7], [0, 8, 2], [4, 6, 0], [8, 2, 0]];
 const COMPLEMENTOS = ['cuello', 'manos', 'ojos', 'muneca', 'pulsera', 'tobillo', 'oreja', 'dedo', 'joya', 'cintura', 'pelo'];
-const SIN_COLOR = { perfume: 1, ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
+const SIN_COLOR = { perfume: 1, calcetin: 1, ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
 const MARCAS = /polo ralph lauren|ralph lauren|us polo assn|us polo|polo club|la martina polo|(pepe|tommy|armani|versace|guess|trussardi|calvin klein|liu jo|ck|cross|lois) jeans|the north face|north face|top ?shop|\bboss\b|new balance|capa ?bomber/g;
 const AMB = { d: 'deportivo', u: 'urbano', a: 'arreglado', f: 'formal', p: 'playa' };
 const PAPEL_HUECO = { pies: 'pies', abajo: 'abajo', arriba: 'arriba', entero: 'arriba', abrigo: 'abrigo', cabeza: 'cabeza' };      // el resto, a la columna de complementos
@@ -973,7 +974,14 @@ function tipoDe(a) {
   const t = s => { s = norm(s).replace(MARCAS, ' ').trim(); let m = null, mi = 1e9; if (s) PRENDAS.forEach(P => { const i = s.search(P[0]); if (i >= 0 && i < mi) { mi = i; m = P; } }); return m || undefined; };
   const tc = t((cat(a.cat) || {}).nombre), tn = t(a.nombre);
   if ((tc && !tc[1]) || (tn && !tn[1])) return null;
-  return (tn && (!tc || tn[1] === tc[1]) ? tn : tc) || null;
+  const r = (tn && (!tc || tn[1] === tc[1]) ? tn : tc) || null; if (!r) return null;
+  // matices que cambian la época, estén en la sección o en el nombre: «manga larga», «manga corta», «corto», «de invierno», «de lino»…
+  const x = norm(((cat(a.cat) || {}).nombre || '') + ' ' + (a.nombre || '')); let ep = r[3], am = r[2];
+  const quita = l => { const e = ep.replace(l, ''); if (e) ep = e; };
+  if (/manga larga|mangas largas|invierno|termic|\blana\b|forrad|borreg|\bpolar\b|\bpana\b|cuello alto/.test(x)) quita('V');
+  if (/manga corta|mangas cortas|sin mangas|verano|\blino\b|tirantes|playa/.test(x)) quita('I');
+  if (r[1] === 'abajo' && /\bcort[oa]s?\b|pirata|capri/.test(x) && !/falda/.test(x)) { ep = 'V'; am = am.replace('f', '') || am; }      // pantalón corto: solo con calor y nunca formal
+  return ep === r[3] && am === r[2] ? r : [r[0], r[1], am, ep];
 }
 // nota de una sugerencia: [color, total]. El color parte de «¿Combinan?» y añade reglas de estilismo; el total premia que el look esté completo
 function notaLook(pz) {
@@ -1007,6 +1015,7 @@ function sugerir() {
     pon('pies');
     if (e !== 'V' && !rol.abrigo && !rol.arriba && !rol.entero) pon('abrigo');
     if (Math.random() < .25) pon('cabeza'); if (Math.random() < .3) pon('bolso');
+    if (rol.pies && Math.random() < .5) pon('calcetin');      // calcetines solo si hay calzado (y nunca en ambiente de playa)
     if (Math.random() < .65) pon('perfume');      // el perfume va aparte: no cuenta como complemento ni para el color
     let nc = 0; COMPLEMENTOS.slice().sort(() => Math.random() - .5).forEach(r => { if (nc < 3 && pool[r] && Math.random() < .2 && pon(r)) nc++; });
     if (pz.length < 2 || !(rol.arriba || rol.abajo || rol.entero || rol.abrigo)) continue;
