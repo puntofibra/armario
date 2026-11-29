@@ -183,6 +183,13 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .pbsrc{flex:none}.pbsrc:empty,#pbped:empty{display:none}.pbsrc .pill{padding:5px 12px 5px 6px}.pbsrc .pill.on .avt{background:#17120a;color:var(--a2)}.pbsrc .pill.yo{padding-left:12px}
 .pbpd{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--bd2);border-radius:14px;background:rgba(217,182,111,.07);color:var(--mut);padding:8px 12px;font-size:13px;cursor:pointer;text-align:left;animation:rise .3s both}.pbpd .ic{flex:none;color:var(--a2);width:18px;height:18px}.pbpd span{flex:1;min-width:0}.pbpd b{color:var(--tx);font-weight:500}.pbpd u{flex:none;color:#17120a;background:var(--ga);border-radius:999px;padding:4px 11px;font-weight:600;text-decoration:none;font-size:12px}
 #amc{text-align:center;font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:10px;text-transform:uppercase;color:var(--a2);padding:10px 6px}
+/* lista de deseos: prendas que aún no tengo; solo las veo yo */
+.pc .ds{position:absolute;left:8px;top:8px;z-index:2;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(21,19,15,.8);border:1px solid var(--bd2);color:var(--a2);font-size:13px;line-height:1}.cat .stk .pc .ds,.it .th .pc .ds,.fan .pc .ds{display:none}
+.cat.des{border-style:dashed;border-color:var(--bd2);background:radial-gradient(260px 150px at 50% 0,rgba(217,182,111,.1),transparent 70%)}.cat.des small u{text-decoration:none;color:var(--a2)}
+.th2 .dsm{position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:rgba(21,19,15,.85);border:1px solid var(--bd2);color:var(--a2);font-style:normal;font-size:11px;line-height:1}
+.deam.ds{background:#15130f;color:var(--a2);border:1px solid var(--bd2);font-family:inherit;font-size:.85em}
+.desn{display:flex;gap:10px;align-items:center;border:1px dashed var(--bd2);border-radius:14px;padding:10px 14px;margin:0 0 16px;color:var(--mut);font-size:13.5px}.desn .ic{flex:none;color:var(--a2);width:20px;height:20px}.desn b{color:var(--tx);font-weight:500}
+.pc.des{border-style:dashed}.pc .dsl{position:absolute;left:0;right:0;top:8px;z-index:2;text-align:center;font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--a2);text-shadow:0 1px 6px #000}
 /* menú admin */
 .adst{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:0 0 14px}.adst .stat{cursor:default}
 .adav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.adav .chip.mal{color:var(--bad);border-color:rgba(229,138,122,.5);background:rgba(229,138,122,.08)}.adav .chip.bien{color:var(--ok);border-color:rgba(143,207,155,.4);background:rgba(143,207,155,.07)}
@@ -689,7 +696,7 @@ function pc(a, o = {}) {
   const p = prestamoDe(a.id);
   const tag = o.sinClick ? 'div' : 'button';
   const gira = o.gira && a.foto2;
-  return `<${tag} class="pc ${p ? 'lent' : ''} ${gira ? 'dual' : ''}" ${gira ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : o.sinClick ? '' : `data-id="${esc(a.id)}" onclick="artVer('${esc(a.id)}')"`} style="${o.style || ''}">${a.foto2 ? TOCA : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, o.w || 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${p ? `<span class="rb">PRESTADO</span><span class="who">${esc(p.persona)}</span>` : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></${tag}>`;
+  return `<${tag} class="pc ${p ? 'lent' : ''} ${gira ? 'dual' : ''}" ${gira ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : o.sinClick ? '' : `data-id="${esc(a.id)}" onclick="artVer('${esc(a.id)}')"`} style="${o.style || ''}">${a.foto2 ? TOCA : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, o.w || 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${p ? `<span class="rb">PRESTADO</span><span class="who">${esc(p.persona)}</span>` : a.deseo ? '<span class="ds" title="En tu lista de deseos">♡</span>' : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></${tag}>`;
 }
 
 /* ═════════ ESTRUCTURA ═════════ */
@@ -698,7 +705,7 @@ function render() {
   if (!S.d) return;
   const n = activos().length, nAm = (S.d.amigos || []).filter(a => a.estado === 'recibida').length;
   const tabs = [['inicio', 'percha', 'Armario'], ['outfits', 'look', 'Outfits'], ['prestados', 'mano', 'Prestados'], ['amigos', 'amigos', 'Amigos'], ['prompts', 'fiesta', 'Fotos pro'], ['ajustes', 'ajustes', 'Ajustes']];
-  const v = S.tab === 'admin' && adm() && !S.d.sub ? vAdmin() : S.tab === 'amigos' ? (S.am && AM[S.am] ? vAmigo() : vAmigos()) : S.tab === 'outfits' ? vOutfits() : S.tab === 'prestados' ? vPrestados() : S.tab === 'prompts' ? vPrompts() : S.tab === 'ajustes' ? vAjustes() : S.cat && cat(S.cat) ? vCat() : vInicio();
+  const v = S.tab === 'admin' && adm() && !S.d.sub ? vAdmin() : S.tab === 'amigos' ? (S.am && AM[S.am] ? vAmigo() : vAmigos()) : S.tab === 'outfits' ? vOutfits() : S.tab === 'prestados' ? vPrestados() : S.tab === 'prompts' ? vPrompts() : S.tab === 'ajustes' ? vAjustes() : S.cat === DES ? vDeseos() : S.cat && cat(S.cat) ? vCat() : vInicio();
   $('#app').innerHTML = `<div class="shell"><div class="top"><div class="brand"><img src="icon-192.png" alt=""><span>${APP}</span></div><button class="ib" onclick="shareApp()" title="Compartir">${IC.share}</button></div>${v}</div>
     <nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] || (S.tab === 'admin' && t[0] === 'ajustes') ? 'on' : ''}" onclick="go('${t[0]}')">${ic(t[1])}<span>${t[2]}</span>${t[0] === 'prestados' && n ? `<span class="dot">${n}</span>` : t[0] === 'amigos' && nAm ? `<span class="dot">${nAm}</span>` : ''}</button>`).join('')}</nav>`;
   showInst(); volverPill();
@@ -708,10 +715,11 @@ function render() {
 }
 
 /* ═════════ ARMARIO ═════════ */
+const DES = '~deseos';      // la lista de deseos se abre como una sección más, pero es privada
 function vInicio() {
   const d = S.d, n = activos().length;
   return `<h1 class="title rise">El armario de <i class="gt">${esc(d.config.empresa)}</i></h1>
-    <div class="stats rise" style="--i:1"><div class="stat"><b id="st1">${d.arts.length}</b><small>Prendas</small></div><div class="stat"><b>${d.cats.length}</b><small>Categorías</small></div><div class="stat go ${n ? 'hot' : ''}" onclick="go('prestados')"><b>${n}</b><small>Prestadas</small></div></div>
+    <div class="stats rise" style="--i:1"><div class="stat"><b id="st1">${d.arts.filter(a => !a.deseo).length}</b><small>Prendas</small></div><div class="stat"><b>${d.cats.length}</b><small>Categorías</small></div><div class="stat go ${n ? 'hot' : ''}" onclick="go('prestados')"><b>${n}</b><small>Prestadas</small></div></div>
     ${limAviso()}
     <div class="compbar rise" style="--i:2"><button class="btn ghost sm" onclick="comparteModal()">${IC.share} ${d.comparte || d.comparteTodo ? 'Armario compartido' : 'Compartir mi armario'}</button><button class="btn ghost sm" onclick="go('outfits')">${ic('look')} Crear mi outfit</button></div>
     <div class="search rise" style="--i:2">${ic('buscar')}<input id="q" type="search" placeholder="Buscar por nombre, marca, color…" value="${esc(S.q)}" autocomplete="off"></div>
@@ -725,16 +733,43 @@ function pintaInicio() {
     return;
   }
   el.innerHTML = `<div class="sec">Categorías<button class="secb" onclick="catsOrdena()">${ic('lapiz')} Editar y ordenar</button></div><div class="cats">${d.cats.map((c, i) => {
-    const as = d.arts.filter(a => a.cat === c.id), tres = as.slice(-3), pos = [[-13, '-34px'], [13, '34px'], [0, '0px']].slice(3 - tres.length);
+    const as = d.arts.filter(a => a.cat === c.id && !a.deseo), tres = as.slice(-3), pos = [[-13, '-34px'], [13, '34px'], [0, '0px']].slice(3 - tres.length);
     return `<button class="cat rise" style="--i:${Math.min(i, 8) + 3}" onclick="abreCat('${esc(c.id)}')"><div class="stk">${tres.length ? tres.map((a, j) => pc(a, { sinClick: 1, w: 300, style: `--r:${pos[j][0]}deg;--x:${pos[j][1]}` })).join('') : `<div class="med">${esc(c.icono || '✨')}</div>`}</div><b>${esc(c.nombre)}</b><small>${as.length} prenda${as.length === 1 ? '' : 's'}</small></button>`;
-  }).join('')}<button class="cat add" onclick="catForm()"><div>${ic('mas')}<br><small style="display:block;margin-top:8px">Nueva categoría</small></div></button></div>
-  ${d.arts.length ? '' : `<p class="mut" style="text-align:center;margin-top:26px">Tu armario está vacío. Entra en una categoría y añade tu primera prenda.<br>En <b style="color:var(--a)">Fotos pro</b> tienes los textos para pedirle a ChatGPT fotos de revista.</p>`}`;
+  }).join('')}${(() => { const ds = d.arts.filter(a => a.deseo), tres = ds.slice(-3), pos = [[-13, '-34px'], [13, '34px'], [0, '0px']].slice(3 - tres.length);
+    return `<button class="cat des rise" style="--i:9" onclick="abreCat(DES)"><div class="stk">${tres.length ? tres.map((a, j) => pc(a, { sinClick: 1, w: 300, style: `--r:${pos[j][0]}deg;--x:${pos[j][1]}` })).join('') : '<div class="med">🤍</div>'}</div><b>Lista de deseos</b><small>${ds.length} de ${deseosMax()} · <u>${S.d.deseosVer ? 'visible' : 'solo tú'}</u></small></button>`; })()}<button class="cat add" onclick="catForm()"><div>${ic('mas')}<br><small style="display:block;margin-top:8px">Nueva categoría</small></div></button></div>
+  ${d.arts.some(a => !a.deseo) ? '' : `<p class="mut" style="text-align:center;margin-top:26px">Tu armario está vacío. Entra en una categoría y añade tu primera prenda.<br>En <b style="color:var(--a)">Fotos pro</b> tienes los textos para pedirle a ChatGPT fotos de revista.</p>`}`;
 }
 function abreCat(id) { S.cat = id; render(); scrollTo(0, 0); }
 function vCat() {
-  const c = cat(S.cat), as = S.d.arts.filter(a => a.cat === c.id).slice().reverse();
+  const c = cat(S.cat), as = S.d.arts.filter(a => a.cat === c.id && !a.deseo).slice().reverse();
   return `<div class="cathd"><button class="ib" onclick="go('inicio')" title="Volver">${ic('atras')}</button><div style="flex:1;min-width:0"><h1 class="title" style="margin:0">${esc(c.nombre)}</h1><small>${as.length} prenda${as.length === 1 ? '' : 's'}</small></div><button class="ib" onclick="catForm('${esc(c.id)}')" title="Editar categoría">${ic('lapiz')}</button></div>
     <div class="grid"><button class="pc add rise" onclick="artForm('', '${esc(c.id)}')"><div>${ic('mas')}<small>Añadir</small></div></button>${as.map(a => pc(a)).join('')}</div>`;
+}
+// lista de deseos: prendas que todavía no tengo. Se prueban en el probador como las demás, pero no salen al compartir el armario ni las ven los amigos
+function vDeseos() {
+  const as = S.d.arts.filter(a => a.deseo).slice().reverse();
+  return `<div class="cathd"><button class="ib" onclick="go('inicio')" title="Volver">${ic('atras')}</button><div style="flex:1;min-width:0"><h1 class="title" style="margin:0">Lista de <i class="gt">deseos</i></h1><small>${as.length} de ${deseosMax()} · ${S.d.deseosVer ? 'visible, marcada' : 'solo las ves tú'}</small></div>${as.length ? `<button class="ib" onclick="go('outfits')" title="Probármelas">${ic('look')}</button>` : ''}</div>
+    <div class="desn">${ic('ojo')}<span>Sube aquí lo que aún no tienes y <b>pruébatelo en el probador</b> con tu ropa. ${S.d.deseosVer ? 'Ahora <b>se enseña</b> en tu enlace compartido y a tus amigos, marcada como «aún no lo tiene»' : '<b>Nadie más lo ve</b>: ni en tu enlace compartido ni tus amigos'} (se cambia en Ajustes › Privacidad). Cuando lo consigas, ábrelo y pulsa «¡Ya la tengo!».</span></div>
+    <div class="grid"><button class="pc add rise" onclick="artForm('', '', 1)"><div>${ic('mas')}<small>Añadir deseo</small></div></button>${as.map(a => pc(a)).join('')}</div>`;
+}
+// tope de la lista de deseos: 10 con el armario activo, 2 en modo gratis
+const deseosMax = () => S.d.deseosMax || (lim() ? 2 : 10);
+function deseoLleno() {
+  const n = S.d.arts.filter(a => a.deseo).length, mx = deseosMax(); if (n < mx) return false;
+  modal(`<div class="pagobox"><div class="pagoic">${ic('aviso')}</div><h3>Tu lista de deseos está llena</h3></div>
+    <p class="mut" style="text-align:center">${lim() ? `En el modo gratis caben <b style="color:var(--tx)">${mx} prendas</b>. Con tu armario activo caben <b style="color:var(--a2)">10</b>.` : `Caben <b style="color:var(--tx)">${mx} prendas</b>. Pasa alguna a tu armario con «¡Ya la tengo!» o borra la que ya no quieras para añadir otra.`}</p>
+    ${lim() ? `<button class="btn big" style="margin-top:14px" onclick="pagoCartel('general')">Reactivar mi armario</button>` : ''}<button class="btn ghost big" style="margin-top:10px" onclick="closeModal()">Entendido</button>`);
+  return true;
+}
+function deseoTengo(id) {
+  const a = art(id); if (!a || sinPago('prenda')) return;
+  modal(`<div class="pagobox"><div class="pagoic">${ic('fiesta')}</div><h3>¡Ya la tienes!</h3></div><p class="mut" style="text-align:center"><b style="color:var(--tx)">${esc(nomArt(a))}</b> sale de tu lista de deseos y pasa a tu armario. Desde ahora se verá como las demás: también en tu enlace compartido y para tus amigos.</p>
+    <label>¿En qué sección la guardas?</label><select id="dtc">${S.d.cats.map(c => `<option value="${esc(c.id)}" ${c.id === a.cat ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="artVer('${esc(id)}')">Cancelar</button><button class="btn" id="dtok">${ic('ok')} Pasar a mi armario</button></div>`);
+  $('#dtok').onclick = e => act(e.currentTarget, async () => {
+    const r = await call('deseoTengo', { id, cat: $('#dtc').value }), i = S.d.arts.findIndex(x => x.id === id); if (i >= 0) S.d.arts[i] = r.item;
+    closeModal(); if (S.tab === 'inicio') S.cat = r.item.cat; render(); scrollTo(0, 0); confetti(90); toast('Ya está en tu armario', 'ok');
+  });
 }
 const EMOJIS = ['👟', '👞', '👠', '🥾', '👢', '🩴', '🧥', '🥼', '🧶', '👕', '👔', '👚', '🎽', '👖', '🩳', '🩲', '👗', '👘', '🧢', '🎩', '👒', '👜', '👛', '🎒', '⌚', '🕶️', '👓', '💍', '📿', '💎', '🧣', '🧤', '🧦', '👙', '🧴', '🥋', '⚽', '✨'];
 // editar las secciones y cambiar su orden: flechas para subir y bajar, lápiz para cambiar nombre e icono
@@ -791,27 +826,28 @@ async function fotoPrepara(file) {
 }
 
 /* ═════════ PRENDAS ═════════ */
-function artForm(id, catPre) {
-  if (sinPago('prenda')) return;
-  const a = id ? art(id) : { cat: catPre || S.cat || (S.d.cats[0] || {}).id, nombre: '', marca: '', talla: '', color: '', notas: '', foto: '', precio: 0 };
+function artForm(id, catPre, deseo) {
+  if (!(id ? (art(id) || {}).deseo : deseo) && sinPago('prenda')) return;      // la lista de deseos se puede tocar también en modo gratis
+  if (!id && deseo && deseoLleno()) return;
+  const a = id ? art(id) : { deseo: deseo ? 1 : 0, cat: catPre || (cat(S.cat) ? S.cat : '') || (S.d.cats[0] || {}).id, nombre: '', marca: '', talla: '', color: '', notas: '', foto: '', precio: 0 };
   S.foto = null; S.foto2 = null; S.quita2 = false; S.pickA = a;
-  modal(`<h3>${id ? 'Editar prenda' : 'Nueva prenda'}</h3>
+  modal(`<h3>${a.deseo ? (id ? 'Editar deseo' : 'Nuevo deseo') : id ? 'Editar prenda' : 'Nueva prenda'}</h3>${a.deseo ? '<p class="mut" style="text-align:center;font-size:13px;margin:0 0 10px">Va a tu lista de deseos: solo la ves tú.</p>' : ''}
     <div id="pickbox">${pickHtml(a)}</div>
     <p class="mut" style="text-align:center;font-size:12.5px;margin:8px 0 0">Sube el PNG sin fondo de ChatGPT: la app lo centra y lo deja igual que las demás. Toca una foto para cambiarla; con el <b style="color:var(--a2)">+</b> puedes añadir una segunda (la prenda por detrás).</p>
     <label>Nombre</label><input id="an" maxlength="60" value="${esc(a.nombre)}" placeholder="Air Max blancas, bómber negra…">
-    <label>Categoría</label><select id="ac">${S.d.cats.map(c => `<option value="${esc(c.id)}" ${c.id === a.cat ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+    <label>${a.deseo ? 'Qué es (para colocarla bien en el probador)' : 'Categoría'}</label><select id="ac">${S.d.cats.map(c => `<option value="${esc(c.id)}" ${c.id === a.cat ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
     <div class="row"><div><label>Marca</label><input id="am" maxlength="40" value="${esc(a.marca)}"></div><div><label>Talla</label><input id="at" maxlength="20" value="${esc(a.talla)}"></div></div>
     <label>Color</label><input id="acl" maxlength="30" value="${esc(a.color)}">
-    <label>Precio de venta en € (solo si la vendes)</label><input id="apr" inputmode="decimal" maxlength="9" value="${a.precio ? String(a.precio).replace('.', ',') : ''}" placeholder="Vacío = no está en venta">
-    <label>Notas</label><textarea id="ano" maxlength="300" placeholder="Dónde la guardas, cuándo la compraste…">${esc(a.notas)}</textarea>
+    ${a.deseo ? '<input id="apr" type="hidden" value="">' : `<label>Precio de venta en € (solo si la vendes)</label><input id="apr" inputmode="decimal" maxlength="9" value="${a.precio ? String(a.precio).replace('.', ',') : ''}" placeholder="Vacío = no está en venta">`}
+    <label>Notas</label><textarea id="ano" maxlength="300" placeholder="${a.deseo ? 'Dónde la has visto, cuánto cuesta, enlace…' : 'Dónde la guardas, cuándo la compraste…'}">${esc(a.notas)}</textarea>
     <div class="row" style="margin-top:18px"><button class="btn ghost" onclick="${id ? `artVer('${esc(id)}')` : 'closeModal()'}">Cancelar</button><button class="btn" id="aok">Guardar</button></div>
     ${id ? `<div style="text-align:center;margin-top:10px"><button class="link" style="color:var(--bad)" id="adel">Borrar esta prenda</button></div>` : ''}`);
   $('#aok').onclick = e => act(e.currentTarget, async () => {
     if (!id && !S.foto) throw new Error('Añade la foto de la prenda');
-    const r = await call('artGuardar', { id: id || '', cat: $('#ac').value, nombre: $('#an').value, marca: $('#am').value, talla: $('#at').value, color: $('#acl').value, notas: $('#ano').value, precio: $('#apr').value, foto: S.foto ? { mime: S.foto.mime, b64: S.foto.b64 } : null, foto2: S.foto2 ? { mime: S.foto2.mime, b64: S.foto2.b64 } : null, quita2: !!S.quita2 });
+    const r = await call('artGuardar', { id: id || '', cat: $('#ac').value, nombre: $('#an').value, marca: $('#am').value, talla: $('#at').value, color: $('#acl').value, notas: $('#ano').value, precio: $('#apr').value, deseo: a.deseo ? 1 : 0, foto: S.foto ? { mime: S.foto.mime, b64: S.foto.b64 } : null, foto2: S.foto2 ? { mime: S.foto2.mime, b64: S.foto2.b64 } : null, quita2: !!S.quita2 });
     const i = S.d.arts.findIndex(x => x.id === r.item.id); if (i >= 0) S.d.arts[i] = r.item; else S.d.arts.push(r.item);
-    S.foto = null; S.foto2 = null; closeModal(); toast(id ? 'Prenda guardada' : 'Ya está en tu armario', 'ok'); if (!id) confetti(50);
-    if (S.tab === 'inicio' && S.cat && S.cat !== r.item.cat) S.cat = r.item.cat;
+    S.foto = null; S.foto2 = null; closeModal(); toast(id ? 'Prenda guardada' : r.item.deseo ? 'Añadida a tu lista de deseos' : 'Ya está en tu armario', 'ok'); if (!id) confetti(50);
+    if (S.tab === 'inicio' && S.cat) S.cat = r.item.deseo ? DES : r.item.cat;
     render();
   });
   const del = $('#adel'); if (del) del.onclick = () => {
@@ -852,13 +888,14 @@ function artVer(id) {
   const p = prestamoDe(id), c = catDe(a), hist = S.d.prestamos.filter(x => x.art === id && x.devuelto).sort((x, y) => x.desde < y.desde ? 1 : -1), t = p ? txtPrestamo(p) : null, wa = p ? waUrl(p, a) : '';
   modal(`<div class="stage">${pc(a, { sinClick: 1, w: 800, gira: 1 })}</div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
     <h3 style="text-align:center;font-size:30px;margin:0">${esc(nomArt(a))}</h3>
-    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio), a.cod && 'ID ' + a.cod].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
+    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio), a.cod && 'ID ' + a.cod, a.deseo && '♡ Lista de deseos'].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.notas ? `<p class="mut" style="text-align:center;font-size:14px;margin:10px 0 0">${esc(a.notas)}</p>` : ''}
     ${p ? `<div class="it ${t.tarde ? 'late' : ''}" style="margin-top:16px"><span style="color:var(--a);font-size:22px">${ic('mano')}</span><div class="t"><b>Prestado a ${esc(p.persona)}</b><small>Desde el ${fcorta(p.desde)} · ${t.dias}${t.vuelve ? ' · ' + t.vuelve : ''}</small>${p.nota ? `<small>${esc(p.nota)}</small>` : ''}</div>${wa ? `<a class="ib" href="${wa}" target="_blank" rel="noopener" title="Recordárselo por WhatsApp">${ic('chat')}</a>` : ''}</div>
       <button class="btn big" style="margin-top:12px" id="vdev">${ic('ok')} Me lo ha devuelto</button>`
+      : a.deseo ? `<button class="btn big" style="margin-top:16px" onclick="deseoTengo('${esc(id)}')">${ic('fiesta')} ¡Ya la tengo!</button>`
       : `<button class="btn big" style="margin-top:16px" onclick="prestarForm('${esc(id)}')">${ic('mano')} Prestar</button>`}
     <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn ghost" onclick="artForm('${esc(id)}')">${ic('lapiz')} Editar</button></div>
-    <button class="btn ghost big" style="margin-top:10px;font-size:14.5px;padding:11px" onclick="probador('', '${esc(id)}')">${ic('look')} Crear un outfit con esta prenda</button>
+    <button class="btn ghost big" style="margin-top:10px;font-size:14.5px;padding:11px" onclick="probador('', '${esc(id)}')">${ic('look')} ${a.deseo ? 'Probármela con mi ropa' : 'Crear un outfit con esta prenda'}</button>
     ${hist.length ? `<div class="sec">Historial de préstamos</div><div class="list">${hist.map(h => `<div class="it"><div class="t"><b>${esc(h.persona)}</b><small>${fcorta(h.desde)} → ${fcorta(h.devuelto)}${h.nota ? ' · ' + esc(h.nota) : ''}</small></div><button class="ib" onclick="histDel('${esc(h.id)}','${esc(id)}')" title="Borrar del historial">${ic('papelera')}</button></div>`).join('')}</div>` : ''}`);
   const dv = $('#vdev'); if (dv) dv.onclick = e => act(e.currentTarget, () => devolver(p.id, id));
 }
@@ -1080,7 +1117,7 @@ function escHtml(pz, vivo) {
   const G = colocar(pz), f = n => n.toFixed(2);
   return pzLista(pz).filter(p => !G[p.a].oc).map(p => {
     const g = G[p.a];
-    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}${g.m ? ' pto' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%${mascCss(g, vivo ? 700 : 500)}">${vivo && g.a.foto2 ? TOCA : ''}${vivo && AJ[p.a] ? `<i class="deam" title="De ${esc(AJ[p.a]._de)}">${esc(ini(AJ[p.a]._de))}</i>` : ''}</div>`;
+    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}${g.m ? ' pto' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%${mascCss(g, vivo ? 700 : 500)}">${vivo && g.a.foto2 ? TOCA : ''}${vivo && AJ[p.a] ? `<i class="deam" title="De ${esc(AJ[p.a]._de)}">${esc(ini(AJ[p.a]._de))}</i>` : vivo && g.a.deseo ? '<i class="deam ds" title="De tu lista de deseos">♡</i>' : ''}</div>`;
   }).join('');
 }
 
@@ -1225,7 +1262,7 @@ function notaLook(pz) {
 }
 // propone un look coherente y distinto de los que ya ha enseñado; null si con este armario no sale nada que pegue
 function sugerir() {
-  const fuera = S.d.noSugerir || [], ok = S.d.arts.filter(a => a.foto && !prestamoDe(a.id) && !fuera.includes(a.cat)).map(a => ({ a, t: tipoDe(a) })).filter(x => x.t);
+  const fuera = S.d.noSugerir || [], ok = S.d.arts.filter(a => a.foto && !a.deseo && !prestamoDe(a.id) && !fuera.includes(a.cat)).map(a => ({ a, t: tipoDe(a) })).filter(x => x.t);
   const rnd = l => l[Math.floor(Math.random() * l.length)], cs = {};
   const w = CLIMA[(new Date(S.d.hoy || Date.now()).getMonth() + 12) % 12] || [1, 1, 1], epocas = []; 'IMV'.split('').forEach((e, i) => { for (let k = 0; k < w[i]; k++) epocas.push(e); });
   for (let i = 0; i < 240; i++) {
@@ -1327,7 +1364,7 @@ function pbArm() { const el = $('#pbarm'); if (el) el.innerHTML = armHtml(P.pz);
 const pbMq = matchMedia('(max-width:899px)');
 pbMq.addEventListener('change', () => { if (P) pbTray(); });
 // de dónde salen las prendas de la bandeja: de mi armario o del de un amigo
-const pbFuente = () => P.src && AM[P.src] ? AM[P.src] : { cats: S.d.cats, arts: S.d.arts };
+const pbFuente = () => P.src && AM[P.src] ? { cats: AM[P.src].cats, arts: AM[P.src].arts.filter(a => !a.deseo) } : { cats: S.d.cats, arts: S.d.arts };      // de un amigo, solo lo que ya tiene
 const pbCats = () => { const F = pbFuente(); return F.cats.filter(c => F.arts.some(a => a.cat === c.id && a.foto)); };
 const pbVacio = () => `<p class="mut" style="margin:auto;text-align:center;font-size:13.5px;padding:14px">${P.src ? esc(AM[P.src].nombre) + ' todavía no tiene prendas a la vista.' : 'Tu armario está vacío.'}</p>`;
 function pbSrc() {
@@ -1352,7 +1389,7 @@ function pbPide() {
   const ks = Object.keys(g); if (ks.length === 1) return amPide(ks[0], g[ks[0]]);
   modal(`<h3>¿A quién se lo pides?</h3><div class="list" style="margin-top:12px">${ks.map(k => `<div class="it"><i class="avt">${esc(ini(AJ[g[k][0]]._de))}</i><div class="t"><b>${esc(AJ[g[k][0]]._de)}</b><small>${g[k].length} prenda${g[k].length === 1 ? '' : 's'}</small></div><button class="btn sm" onclick='amPide("${esc(k)}", ${esc(JSON.stringify(g[k]))})'>Pedir</button></div>`).join('')}</div><button class="btn ghost big" style="margin-top:14px" onclick="closeModal()">Cerrar</button>`);
 }
-const pbTh = a => { const l = prestamoDe(a.id); return `<button class="th2 ${pbDe(a.id) ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbTog('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onerror="fotoErr(this)">${l ? '<small>Prestado</small>' : ''}</button>`; };
+const pbTh = a => { const l = prestamoDe(a.id); return `<button class="th2 ${pbDe(a.id) ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbTog('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onerror="fotoErr(this)">${a.deseo ? '<i class="dsm" title="De tu lista de deseos">♡</i>' : ''}${l ? '<small>Prestado</small>' : ''}</button>`; };
 // en el móvil: fila de iconos (con el nº de prendas puestas) y, al tocar uno, su hoja con ◀ ▶ para pasar de categoría y ✕ para cerrarla
 function pbTrayM() {
   const el = $('#pbacc'), h = $('#pbhoja'), cs = pbCats(), sx = el.scrollLeft, F = pbFuente();
@@ -1385,7 +1422,7 @@ function pbTray() {
   const cs = pbCats(), F = pbFuente();
   el.innerHTML = !cs.length ? pbVacio() : cs.map(c => {
     const as = F.arts.filter(a => a.cat === c.id && a.foto).reverse(), n = as.filter(a => pbDe(a.id)).length, ab = P.abre[c.id];
-    return `<div class="ac ${ab ? 'ab' : ''}"><button class="ach" onclick="pbAbre('${esc(c.id)}')"><span>${esc(c.icono || '✨')}</span><b>${esc(c.nombre)}</b>${n ? `<em>${n}</em>` : ''}<small>${as.length}</small>${ic('atras')}</button>${ab ? `<div class="strip" data-c="${esc(c.id)}">${as.map(a => { const l = prestamoDe(a.id); return `<button class="th2 ${pbDe(a.id) ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbTog('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onerror="fotoErr(this)">${l ? '<small>Prestado</small>' : ''}</button>`; }).join('')}</div>` : ''}</div>`;
+    return `<div class="ac ${ab ? 'ab' : ''}"><button class="ach" onclick="pbAbre('${esc(c.id)}')"><span>${esc(c.icono || '✨')}</span><b>${esc(c.nombre)}</b>${n ? `<em>${n}</em>` : ''}<small>${as.length}</small>${ic('atras')}</button>${ab ? `<div class="strip" data-c="${esc(c.id)}">${as.map(a => { const l = prestamoDe(a.id); return `<button class="th2 ${pbDe(a.id) ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbTog('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onerror="fotoErr(this)">${a.deseo ? '<i class="dsm" title="De tu lista de deseos">♡</i>' : ''}${l ? '<small>Prestado</small>' : ''}</button>`; }).join('')}</div>` : ''}</div>`;
   }).join('');
   $$('#pbacc .strip').forEach(s => { if (sc[s.dataset.c]) s.scrollLeft = sc[s.dataset.c]; });
 }
@@ -1567,7 +1604,7 @@ function amigoQuita(id) {
   $('#amq').onclick = e => act(e.currentTarget, async () => { await amigoFuera(id); toast('Ya no sois amigos'); });
 }
 async function amigoAbre(id) { await amCarga(id); S.tab = 'amigos'; S.am = id; S.amF = ''; render(); scrollTo(0, 0); }
-async function amProbar(id) { await amCarga(id); if (!AM[id].arts.length) throw new Error(AM[id].nombre + ' todavía no tiene prendas a la vista'); if (!S.d.arts.some(a => a.foto) && !AM[id].arts.length) return; amProb('', id); }
+async function amProbar(id) { await amCarga(id); if (!AM[id].arts.some(a => !a.deseo)) throw new Error(AM[id].nombre + ' todavía no tiene prendas a la vista'); if (!S.d.arts.some(a => a.foto) && !AM[id].arts.length) return; amProb('', id); }
 // abre el probador aunque mi armario esté vacío: se puede montar un look solo con ropa del amigo
 function amProb(artPre, src) {
   if (S.d.arts.some(a => a.foto)) return probador('', artPre, null, src);
@@ -1575,23 +1612,25 @@ function amProb(artPre, src) {
 }
 /* el armario de un amigo: solo se mira; desde cada prenda, probársela o pedírsela */
 function vAmigo() {
-  const w = AM[S.am], f = S.amF || '', cs = w.cats.filter(c => w.arts.some(a => a.cat === c.id));
-  const as = w.arts.slice().reverse().filter(a => !f || a.cat === f), oc = {}; w.cats.forEach((c, i) => { oc[c.id] = i; });
+  const w = AM[S.am], f = S.amF || '', T = w.arts.filter(a => !a.deseo), W = w.arts.filter(a => a.deseo), cs = w.cats.filter(c => T.some(a => a.cat === c.id));
+  const as = (f === '♡' ? W : T).slice().reverse().filter(a => !f || f === '♡' || a.cat === f), oc = {}; w.cats.forEach((c, i) => { oc[c.id] = i; });
   as.map((a, i) => [a, i]).sort((p, q) => (oc[p[0].cat] ?? 999) - (oc[q[0].cat] ?? 999) || p[1] - q[1]).forEach((p, i) => { as[i] = p[0]; });
   const pill = (id, t, e) => `<button class="pill ${f === id ? 'on' : ''}" onclick="S.amF='${id}';render()">${e ? `<span>${e}</span>` : ''}${t}</button>`;
-  return `<div class="cathd"><button class="ib" onclick="S.am='';render();scrollTo(0,0)" title="Volver">${ic('atras')}</button><div style="flex:1;min-width:0"><h1 class="title" style="margin:0">El armario de <i class="gt">${esc(w.nombre)}</i></h1><small>${w.arts.length} prenda${w.arts.length === 1 ? '' : 's'} · ID ${esc(w.cod)} · solo ver</small></div><button class="ib" onclick="act(this,()=>amProbar('${esc(w.id)}'))" title="Probarme su ropa">${ic('look')}</button></div>
-    <div class="pills" style="margin-bottom:16px">${pill('', 'Todo')}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}</div>
-    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.lent ? 'lent' : ''}" onclick="amVer('${esc(a.id)}')">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.lent ? '<span class="rb">PRESTADO</span>' : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}${esc(w.nombre)} todavía no tiene prendas a la vista.</div>`}`;
+  return `<div class="cathd"><button class="ib" onclick="S.am='';render();scrollTo(0,0)" title="Volver">${ic('atras')}</button><div style="flex:1;min-width:0"><h1 class="title" style="margin:0">El armario de <i class="gt">${esc(w.nombre)}</i></h1><small>${T.length} prenda${T.length === 1 ? '' : 's'} · ID ${esc(w.cod)} · solo ver</small></div><button class="ib" onclick="act(this,()=>amProbar('${esc(w.id)}'))" title="Probarme su ropa">${ic('look')}</button></div>
+    <div class="pills" style="margin-bottom:16px">${pill('', 'Todo')}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}${W.length ? pill('♡', 'Lista de deseos', '🤍') : ''}</div>
+    ${f === '♡' ? `<div class="desn">${ic('fiesta')}<span>Esto es lo que ${esc(w.nombre)} <b>quiere pero todavía no tiene</b>. ¿Buscas una idea de regalo?</span></div>` : ''}
+    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.lent ? 'lent' : ''} ${a.deseo ? 'des' : ''}" onclick="amVer('${esc(a.id)}')">${a.deseo ? '<span class="dsl">♡ Aún no lo tiene</span>' : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.lent ? '<span class="rb">PRESTADO</span>' : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}${esc(w.nombre)} todavía no tiene prendas a la vista.</div>`}`;
 }
 function amVer(id) {
   const a = AJ[id]; if (!a) return;
   const c = a._c, nom = nomArt(a);
   modal(`<div class="stage"><div class="pc ${a.lent ? 'lent' : ''} ${a.foto2 ? 'dual' : ''}" ${a.foto2 ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : ''}>${a.foto2 ? TOCA : ''}<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">${a.lent ? '<span class="rb">PRESTADO</span>' : ''}</div></div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
     <h3 style="text-align:center;font-size:30px;margin:0">${esc(nom)}</h3>
-    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${['De ' + a._de, c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio), a.cod && 'ID ' + a.cod].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
+    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${['De ' + a._de, a.deseo && '♡ Lista de deseos · aún no la tiene', c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio), a.cod && 'ID ' + a.cod].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.lent ? `<p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">Ahora mismo la tiene prestada.</p>` : ''}
-    <button class="btn big" style="margin-top:16px" onclick="closeModal();amProb('${esc(id)}')">${ic('look')} Probármela con mi ropa</button>
-    <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn ghost" onclick="amPide('${esc(a._am)}',['${esc(id)}'])">${ic('mano')} Pedírsela</button></div>`);
+    ${a.deseo ? `<p class="mut" style="text-align:center;font-size:13.5px;margin:12px 0 0">${esc(a._de)} la quiere pero todavía no la tiene. ¿Idea de regalo? 🎁</p><button class="btn ghost big" style="margin-top:14px" onclick="closeModal()">Cerrar</button>`
+    : `<button class="btn big" style="margin-top:16px" onclick="closeModal();amProb('${esc(id)}')">${ic('look')} Probármela con mi ropa</button>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn ghost" onclick="amPide('${esc(a._am)}',['${esc(id)}'])">${ic('mano')} Pedírsela</button></div>`}`);
 }
 // mensaje para pedir prestadas una o varias prendas a un amigo (con su ID, para que sepa cuál es)
 async function amPide(am, ids) {
@@ -1707,18 +1746,20 @@ async function vitrina(h) {
   catch (e) { $('#app').innerHTML = `<div class="auth" style="grid-template-columns:1fr;max-width:460px"><div class="glass authbox" style="text-align:center"><img class="logo" src="icon-192.png" alt=""><h1 style="font-size:28px">No se puede ver</h1><p class="mut">${esc(e.message)}.</p><a class="btn big" href="${esc(SHARE_URL)}" style="margin-top:8px">Ir a Mi Armario</a></div></div>`; }
 }
 function vitPinta() {
-  const nv = V.arts.filter(a => a.precio).length, cs = V.cats.filter(c => V.arts.some(a => a.cat === c.id));
-  const as = V.arts.filter(a => V.f === '€' ? a.precio : V.f ? a.cat === V.f : true);
+  const T = V.arts.filter(a => !a.deseo), W = V.arts.filter(a => a.deseo);      // lo que tiene y su lista de deseos (si la enseña)
+  const nv = T.filter(a => a.precio).length, cs = V.cats.filter(c => T.some(a => a.cat === c.id));
+  const as = V.f === '♡' ? W : T.filter(a => V.f === '€' ? a.precio : V.f ? a.cat === V.f : true);
   // todo junto, pero en el orden de las secciones del dueño: primero las prendas de la primera, luego las de la segunda…
   const oc = {}; V.cats.forEach((c, i) => { oc[c.id] = i; }); as.map((a, i) => [a, i]).sort((p, q) => (oc[p[0].cat] ?? 999) - (oc[q[0].cat] ?? 999) || p[1] - q[1]).forEach((p, i) => { as[i] = p[0]; });
   const pill = (id, t, e) => `<button class="pill ${V.f === id ? 'on' : ''}" onclick="V.f='${id}';vitPinta()">${e ? `<span>${e}</span>` : ''}${t}</button>`;
   $('#app').innerHTML = `<div class="shell" style="padding:22px 16px 60px;max-width:1180px">
     <div class="brand" style="margin-bottom:18px"><img src="icon-192.png" alt=""><span>${APP}</span></div>
     <h1 class="title rise">El armario de <i class="gt">${esc(V.empresa)}</i></h1>
-    <p class="mut rise" style="--i:1;margin:4px 0 12px">${V.arts.length} prenda${V.arts.length === 1 ? '' : 's'}${nv ? ` · <b style="color:var(--a2)">${nv} en venta</b>` : ''} · solo lectura</p>
-    ${V.arts.some(a => a.foto) ? `<div class="compbar rise" style="--i:1"><button class="btn sm" onclick="vitProb()">${ic('look')} Crear un outfit con esta ropa</button></div>` : ''}
-    <div class="pills rise" style="--i:2;margin-bottom:16px">${pill('', 'Todo')}${nv ? pill('€', 'En venta', '🏷️') : ''}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}</div>
-    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
+    <p class="mut rise" style="--i:1;margin:4px 0 12px">${T.length} prenda${T.length === 1 ? '' : 's'}${nv ? ` · <b style="color:var(--a2)">${nv} en venta</b>` : ''} · solo lectura</p>
+    ${T.some(a => a.foto) ? `<div class="compbar rise" style="--i:1"><button class="btn sm" onclick="vitProb()">${ic('look')} Crear un outfit con esta ropa</button></div>` : ''}
+    <div class="pills rise" style="--i:2;margin-bottom:16px">${pill('', 'Todo')}${nv ? pill('€', 'En venta', '🏷️') : ''}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}${W.length ? pill('♡', 'Lista de deseos', '🤍') : ''}</div>
+    ${V.f === '♡' ? `<div class="desn">${ic('fiesta')}<span>Esto es lo que ${esc(V.empresa)} <b>quiere pero todavía no tiene</b>. ¿Buscas una idea de regalo?</span></div>` : ''}
+    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.deseo ? 'des' : ''}" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.deseo ? '<span class="dsl">♡ Aún no lo tiene</span>' : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
     <p style="text-align:center;margin-top:34px"><a class="link" href="${esc(SHARE_URL)}">¿Quieres tu propio armario? Créalo aquí</a></p><a class="creador" href="https://puntofibra.github.io/web/" target="_blank" rel="noopener"><span>Una creación de <b>FuturMovil</b></span><small>Descubre más apps y juegos ${ic('atras')}</small></a></div>`;
 }
 function vitVer(id) {
@@ -1727,15 +1768,15 @@ function vitVer(id) {
   const wa = t ? 'https://wa.me/' + (t.length === 9 ? '34' + t : t) + '?text=' + encodeURIComponent('¡Hola! He visto en tu armario «' + nom + '»' + (a.precio ? ' por ' + eur(a.precio) + ' y me interesa. ¿Sigue disponible?' : ' y quería preguntarte por ella.')) : '';
   modal(`<div class="stage"><div class="pc ${a.foto2 ? 'dual' : ''}" ${a.foto2 ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : ''}>${a.foto2 ? TOCA : ''}${a.foto ? `<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">` : ''}</div></div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
     <h3 style="text-align:center;font-size:30px;margin:0">${esc(nom)}</h3>
-    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
+    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[a.deseo && '♡ Lista de deseos · aún no la tiene', c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.precio ? `<div class="planbox"><span>En venta · segunda mano</span><b class="gt">${eur(a.precio)}</b></div>` : ''}
     ${a.precio && wa ? `<a class="btn big" style="margin-top:14px" href="${wa}" target="_blank" rel="noopener">${ic('chat')} Me interesa</a>` : ''}
-    ${a.foto ? `<button class="btn ${a.precio && wa ? 'ghost' : ''} big" style="margin-top:${a.precio && wa ? 10 : 16}px" onclick="vitProb('${esc(a.id)}')">${ic('look')} Probarla en un outfit</button>` : ''}
+    ${a.foto && !a.deseo ? `<button class="btn ${a.precio && wa ? 'ghost' : ''} big" style="margin-top:${a.precio && wa ? 10 : 16}px" onclick="vitProb('${esc(a.id)}')">${ic('look')} Probarla en un outfit</button>` : ''}
     <button class="btn ghost big" style="margin-top:10px" onclick="closeModal()">Cerrar</button>`);
 }
 // quien mira un armario compartido también puede montar outfits con lo que ve: es solo para probar, no se guarda ni cambia nada
 function vitProb(artPre) {
-  if (!S.d || !S.d.vit) S.d = { vit: V.pk, role: '', cats: V.cats, arts: V.arts.slice().reverse(), prestamos: [], outfits: [], amigos: [], noSugerir: [], config: { empresa: V.empresa }, hoy: hoyL() };
+  if (!S.d || !S.d.vit) S.d = { vit: V.pk, role: '', cats: V.cats, arts: V.arts.filter(a => !a.deseo).reverse(), prestamos: [], outfits: [], amigos: [], noSugerir: [], config: { empresa: V.empresa }, hoy: hoyL() };
   probador('', artPre || '');
 }
 
@@ -1878,11 +1919,12 @@ function privCard() {
   const oc = S.d.ocultas || [], nOc = S.d.cats.filter(c => oc.includes(c.id)).length;
   return `<div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('ojo')} Privacidad al compartir</h3>
     <p class="mut" style="font-size:13.5px;margin-top:0">Tú decides qué se enseña. Las secciones que apagues aquí <b style="color:var(--tx)">no salen en tu enlace compartido ni las ven tus amigos</b>: no verán ni la sección ni sus prendas. Tú las sigues viendo como siempre.</p>
-    <div class="privl">${S.d.cats.map(c => { const off = oc.includes(c.id), n = S.d.arts.filter(a => a.cat === c.id).length;
+    <div class="privl"><button class="priv ${S.d.deseosVer ? '' : 'off'}" onclick="deseosVerTog()"><span>🤍</span><span class="t"><b>Lista de deseos</b><small>${S.d.deseosVer ? 'Visible · marcada como «aún no lo tengo»' : 'Oculta · solo la ves tú'}</small></span><i class="sw2"></i></button>${S.d.cats.map(c => { const off = oc.includes(c.id), n = S.d.arts.filter(a => a.cat === c.id && !a.deseo).length;
       return `<button class="priv ${off ? 'off' : ''}" onclick="privTog('${esc(c.id)}')"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>${off ? 'Oculta · solo la ves tú' : n + ' prenda' + (n === 1 ? '' : 's') + ' · visible' + (catSensible(c) ? ' · <u>recomendado ocultar</u>' : '')}</small></span><i class="sw2"></i></button>`; }).join('')}</div>
     <p class="mut" style="font-size:12.5px;margin-bottom:0">${S.d.comparte ? 'Tu enlace con secciones ocultas está activo: los cambios se aplican al momento.' : 'Ahora mismo no tienes activo el enlace con secciones ocultas.'}${S.d.comparteTodo ? ' Ojo: también tienes activo el enlace completo, que lo enseña todo.' : ''} <button class="link" onclick="comparteModal()">Ver mis enlaces</button>${nOc ? ` ${nOc} sección${nOc === 1 ? '' : 'es'} oculta${nOc === 1 ? '' : 's'}.` : ''}</p></div>`;
 }
 let privCola = Promise.resolve();
+async function deseosVerTog() { const on = !S.d.deseosVer; S.d.deseosVer = on; render(); try { await call('deseosVer', { on }); toast(on ? 'Tu lista de deseos ya se enseña, marcada como «aún no lo tengo»' : 'Tu lista de deseos vuelve a ser solo tuya', 'ok'); } catch (e) { S.d.deseosVer = !on; render(); toast(e.message, 'bad'); } }
 function privTog(id, campo = 'ocultas', accion = 'comparteOcultas') {
   const antes = (S.d[campo] || []).slice(), l = antes.includes(id) ? antes.filter(x => x !== id) : antes.concat(id);
   S.d[campo] = l; if (campo === 'noSugerir') { S.sug = null; S.sugNo = -1; S.vistas = {}; }
