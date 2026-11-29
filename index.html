@@ -1315,9 +1315,9 @@ function pbMove(e) {
 function pbUp() {
   const m = P && P.mv; if (!m) return; P.mv = null; m.el.classList.remove('mv');
   if (m.ok) { P.sucio = true;
-    // collar soltado sobre una prenda (o sacado de ella): se engancha a esa prenda y deja libre su hueco en la columna, sin moverse de donde se ha soltado
+    // collar soltado sobre una prenda: se engancha a ella, se coloca solo en el cuello y deja libre su hueco en la columna; sacado de ella, se queda donde se suelta
     const q = pbDe(m.a); if (q && esCollar(art(q.a))) { const g = colocar(P.pz)[q.a], va = g.m ? g.m.a.id : '', esta = g.en ? g.en.a.id : '';
-      if (va !== esta) { const X = g.x, Y = g.y; if (va) q.en = va; else delete q.en; q.dx = q.dy = 0; const g2 = colocar(P.pz)[q.a]; q.dx = g2.m ? 0 : X - g2.x; q.dy = Y - g2.y; } }
+      if (va !== esta) { const X = g.x, Y = g.y; if (va) q.en = va; else delete q.en; q.dx = q.dy = 0; if (!va) { const g2 = colocar(P.pz)[q.a]; q.dx = X - g2.x; q.dy = Y - g2.y; } } }      // al engancharlo sube solo a su sitio en el cuello; después se puede subir o bajar a mano
     return pbEsc(); }
   const p = pbDe(m.a), a = art(m.a);
   if (!a.foto2) { P.sel = P.sel === m.a ? '' : m.a; return pbEsc(); }
