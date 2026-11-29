@@ -24,16 +24,20 @@ const APLAZA_DIAS = 30;      // si el administrador decide mantenerla, no se le 
 const HOJAS = {
   usuarios:   ['id', 'nombre', 'email', 'telefono', 'hash', 'sal', 'rol', 'estado', 'creado'],
   categorias: ['id', 'nombre', 'icono', 'orden'],
-  articulos:  ['id', 'cat', 'nombre', 'foto', 'marca', 'talla', 'color', 'notas', 'creado', 'precio', 'foto2'],
+  articulos:  ['id', 'cat', 'nombre', 'foto', 'marca', 'talla', 'color', 'notas', 'creado', 'precio', 'foto2', 'cod'],
   prestamos:  ['id', 'art', 'persona', 'telefono', 'desde', 'previsto', 'devuelto', 'nota'],
   outfits:    ['id', 'nombre', 'piezas', 'creado'],
   config:     ['clave', 'valor'],
   sesiones:   ['hash', 'uid', 'expira'],
-  paneles:    ['id', 'nombre', 'licencia', 'estado', 'creado', 'tipo', 'precio', 'vence', 'avisado', 'aplazado']
+  paneles:    ['id', 'nombre', 'licencia', 'estado', 'creado', 'tipo', 'precio', 'vence', 'avisado', 'aplazado'],
+  // comunes a todos los armarios: el registro de IDs (de armario y de prenda, únicos entre todos) y las amistades
+  codigos:    ['cod', 'tipo', 'pan', 'ref'],
+  amigos:     ['id', 'de', 'a', 'estado', 'creado', 'deNom', 'aNom', 'deCod', 'aCod']
 };
 // pestañas que cada subpanel tiene por separado
 const PROPIAS = { usuarios: 1, categorias: 1, articulos: 1, prestamos: 1, outfits: 1, config: 1 };
-const TEXTO = { usuarios: 'D:D', categorias: 'A:A', articulos: 'A:D', prestamos: 'A:G', outfits: 'A:C', paneles: 'A:C' };
+const TEXTO = { usuarios: 'D:D', categorias: 'A:A', articulos: 'A:D', prestamos: 'A:G', outfits: 'A:C', paneles: 'A:C', codigos: 'A:D', amigos: 'A:I' };
+const TEXTO2 = { articulos: ['cod'] };      // columnas sueltas que también van como texto
 const CATS_DEF = [['zapatos', 'Zapatos', '👟', 1], ['chaquetas', 'Chaquetas', '🧥', 2], ['bolsos', 'Bolsos', '👜', 3], ['camisetas', 'Camisetas', '👕', 4], ['sudaderas', 'Sudaderas', '👚', 5], ['pantalones', 'Pantalones', '👖', 6]];
 const CONFIG_DEF = { empresa: 'Manu', appUrl: APP_URL_DEF };
 
@@ -64,7 +68,7 @@ function doPost(e) {
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
-const LECTURA = { me: true, ver: true, fotoDato: true, escaparate: true, totpStatus: true, llaveEstado: true, llaves: true, licEstado: true, panLista: true };
+const LECTURA = { me: true, ver: true, fotoDato: true, escaparate: true, totpStatus: true, llaveEstado: true, llaves: true, licEstado: true, panLista: true, amigoArmario: true };
 const ACCIONES = {
   login: login_, register: register_, forgot: forgot_, reset: reset_, logout: logout_,
   me: me_, ver: d => ({ v: ver_() }),
@@ -79,7 +83,8 @@ const ACCIONES = {
   llaves: llaves_, llaveBorrar: llaveBorrar_, llaveAnadir: llaveAnadir_,
   licEstado: licEstado_, licAlta: licAlta_, licAltaPon: licAltaPon_, conAbrir: conAbrir_, panLista: panLista_, panCrear: panCrear_, panEstado: panEstado_,
   panEntrar: panEntrar_, panLicPide: panLicPide_, panLicPon: panLicPon_, licVincula: licVincula_,
-  limpieza: limpieza_, panAplaza: panAplaza_, panBorra: panBorra_
+  limpieza: limpieza_, panAplaza: panAplaza_, panBorra: panBorra_,
+  codigos: codigos_, amigoPedir: amigoPedir_, amigoResponder: amigoResponder_, amigoBorrar: amigoBorrar_, amigoArmario: amigoArmario_
 };
 
 /* ---------------- preparar ---------------- */
@@ -114,6 +119,7 @@ function hoja_(n) {
     h.getRange(1, 1, 1, HOJAS[n].length).setValues([HOJAS[n]]).setFontWeight('bold');
     h.setFrozenRows(1);
     if (TEXTO[n]) h.getRange(TEXTO[n]).setNumberFormat('@');
+    (TEXTO2[n] || []).forEach(c => h.getRange(1, HOJAS[n].indexOf(c) + 1, h.getMaxRows(), 1).setNumberFormat('@'));
     try { const sob = h.getMaxColumns() - HOJAS[n].length; if (sob > 0) h.deleteColumns(HOJAS[n].length + 1, sob); } catch (e) {}   // sin columnas vacías: el libro aguanta muchos más paneles
   } else if (!_anchas[nom]) {
     // pestaña creada con una versión anterior: se le añaden las columnas nuevas
@@ -283,7 +289,7 @@ function correo_(para, asunto, html, c) {
 
 /* ---------------- estado general ---------------- */
 function cats_() { return filas_('categorias').map(x => ({ id: String(x.id), nombre: String(x.nombre), icono: String(x.icono || ''), orden: Number(x.orden) || 0 })).sort((a, b) => a.orden - b.orden); }
-function artPub_(a) { return { id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), notas: String(a.notas || ''), creado: a.creado, precio: Number(a.precio) || 0, foto2: String(a.foto2 || '') }; }
+function artPub_(a) { return { id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), notas: String(a.notas || ''), creado: a.creado, precio: Number(a.precio) || 0, foto2: String(a.foto2 || ''), cod: String(a.cod || '') }; }
 function prePub_(p) { return { id: String(p.id), art: String(p.art), persona: String(p.persona), telefono: String(p.telefono || ''), desde: String(p.desde || ''), previsto: String(p.previsto || ''), devuelto: String(p.devuelto || ''), nota: String(p.nota || '') }; }
 function me_(d) {
   const u = yo_(d), c = conf_(), adm = u.rol === 'admin';
@@ -291,6 +297,7 @@ function me_(d) {
     role: adm ? 'admin' : 'usuario', user: publico_(u), v: ver_(), hoy: hoy_(), sub: !!_pan, lic: _pan && adm ? licInfo_() : null,
     config: { empresa: c.empresa, appUrl: c.appUrl },
     cats: cats_(), arts: filas_('articulos').map(artPub_), prestamos: filas_('prestamos').map(prePub_),
+    cod: String(c.cod || ''), amigos: amigosLista_(), ajenas: ajenas_(),
     outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), comparteTodo: String(c.comparteTodo || ''), ocultas: ocultas_(c), noSugerir: listaConf_(c.noSugerir), pan: _pan
   };
 }
@@ -299,6 +306,7 @@ function configGuardar_(d) {
   const nom = txt_(d.empresa, 40); if (!nom) throw new Error('Pon un nombre');
   const f = filas_('config').filter(x => x.clave === 'empresa')[0];
   if (f) { f.valor = nom; guarda_('config', f); } else anade_('config', { clave: 'empresa', valor: nom });
+  amigosNombre_(nom);
   toca_(); return {};
 }
 
@@ -363,10 +371,10 @@ function artGuardar_(d) {
   } else {
     if (fs.length >= 3000) throw new Error('Has llegado al máximo de prendas');
     if (!d.foto) throw new Error('Añade la foto de la prenda');
-    a = Object.assign({ id: id_(), creado: new Date() }, datos);
+    a = Object.assign({ id: id_(), creado: new Date(), cod: codRegistra_('a', '') }, datos);
     a.foto = fotoGuarda_(d.foto, a.id);
     a.foto2 = d.foto2 ? fotoGuarda_(d.foto2, a.id + 'b') : '';
-    anade_('articulos', a);
+    anade_('articulos', a); codRef_(a.cod, a.id);
   }
   toca_(); return { item: artPub_(a) };
 }
@@ -380,12 +388,15 @@ function artBorrar_(d) {
     if (pz.length === antes.length) return;
     if (pz.length) { o.piezas = JSON.stringify(pz); guarda_('outfits', o); } else borra_('outfits', o);
   });
-  fotoBorra_(a.foto); fotoBorra_(a.foto2); borra_('articulos', a); toca_(); return {};
+  fotoBorra_(a.foto); fotoBorra_(a.foto2); codSuelta_(a.cod); borra_('articulos', a); toca_(); return {};
 }
 // la foto de una prenda en base64: el probador la pide solo si el navegador no deja leer los píxeles desde Drive
 function fotoDato_(d) {
-  yo_(d);
+  let vis = null;
+  if (d.k) vis = escPan_(d); else yo_(d);      // con el enlace de solo ver también se pueden medir las fotos para el probador
+  if (d.am && !vis) { const r = amigoDe_(d.am); _pan = r.pan; }      // prenda de un amigo: solo si la amistad sigue en pie y no está en una sección que él oculta
   const a = filas_('articulos').filter(x => String(x.id) === String(d.id))[0]; if (!a || !a.foto) throw new Error('Prenda no encontrada');
+  if ((d.am || (vis && !vis.todo)) && ocultas_(conf_()).indexOf(String(a.cat)) >= 0) throw new Error('Prenda no encontrada');
   const b = DriveApp.getFileById(String(Number(d.n) === 2 && a.foto2 ? a.foto2 : a.foto)).getBlob();
   return { mime: b.getContentType(), b64: Utilities.base64Encode(b.getBytes()) };
 }
@@ -397,9 +408,12 @@ function outPub_(o) { let p = []; try { p = JSON.parse(o.piezas || '[]'); } catc
 function outfitGuardar_(d) {
   yo_(d);
   const ids = {}; filas_('articulos').forEach(a => { ids[String(a.id)] = 1; });
+  // prendas de amigos (o = ID del amigo): valen si la amistad está aceptada y la prenda sigue a la vista en su armario
+  const aj = {}, cods = {}; (Array.isArray(d.piezas) ? d.piezas : []).forEach(p => { if (p && p.o) cods[String(p.o)] = 1; });
+  ajenasDe_(Object.keys(cods)).forEach(a => { aj[a.id] = a.o; ids[a.id] = 1; });
   const num = (v, a, b, def) => { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, Math.round(v * 100) / 100)) : def; };
   const visto = {}, pz = (Array.isArray(d.piezas) ? d.piezas : []).filter(p => p && ids[String(p.a)] && HUECOS[String(p.s)] && !visto[p.a] && (visto[p.a] = 1)).slice(0, 30)
-    .map(p => ({ s: String(p.s), a: String(p.a), dx: num(p.dx, -90, 90, 0), dy: num(p.dy, -90, 90, 0), k: num(p.k, .4, 2.5, 1), z: num(p.z, 0, 99, 0), c: p.c ? 1 : 0, en: p.en && ids[String(p.en)] ? String(p.en) : '' }));      // en: prenda sobre la que va puesto un collar
+    .map(p => ({ s: String(p.s), a: String(p.a), dx: num(p.dx, -90, 90, 0), dy: num(p.dy, -90, 90, 0), k: num(p.k, .4, 2.5, 1), z: num(p.z, 0, 99, 0), c: p.c ? 1 : 0, en: p.en && ids[String(p.en)] ? String(p.en) : '', o: aj[String(p.a)] || '' }));      // en: prenda sobre la que va puesto un collar
   if (!pz.length) throw new Error('Elige al menos una prenda');
   if (_lim && pz.length > 3) throw new Error('PAGO|outfit');
   const fs = filas_('outfits'), nom = txt_(d.nombre, 40) || 'Outfit ' + (fs.length + 1);
@@ -451,6 +465,16 @@ function comparteOcultas_(d) { return { ocultas: catsConf_(d, 'ocultas') }; }
 function sugExcluir_(d) { return { noSugerir: catsConf_(d, 'noSugerir') }; }
 // lo que ve quien recibe el enlace: sin sesión, sin notas, sin préstamos y sin poder cambiar nada
 function escaparate_(d) {
+  const e = escPan_(d), c = e.c, todo = e.todo;
+  const adm = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
+  const oc = {}; if (!todo) ocultas_(c).forEach(x => { oc[x] = 1; });
+  return {
+    empresa: String(c.empresa), telefono: adm ? String(adm.telefono || '') : '', cats: cats_().filter(x => !oc[String(x.id)]),
+    arts: filas_('articulos').filter(a => !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, foto2: String(a.foto2 || ''), cod: String(a.cod || '') }))
+  };
+}
+/* comprueba el enlace compartido y deja la petición apuntando a ese armario */
+function escPan_(d) {
   const pan = String(d.p || ''), k = String(d.k || '');
   if (!/^[a-f0-9]{20}$/.test(k) || !/^[a-z0-9]{0,24}$/.test(pan)) throw new Error('Este enlace no es válido');
   const no = 'Este armario ya no se comparte';
@@ -459,12 +483,7 @@ function escaparate_(d) {
   if (!ss_().getSheetByName(tab_('config'))) throw new Error(no);
   const c = conf_(), todo = !!c.comparteTodo && String(c.comparteTodo) === k;
   if (!todo && (!c.comparte || String(c.comparte) !== k)) throw new Error(no);
-  const adm = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
-  const oc = {}; if (!todo) ocultas_(c).forEach(x => { oc[x] = 1; });
-  return {
-    empresa: String(c.empresa), telefono: adm ? String(adm.telefono || '') : '', cats: cats_().filter(x => !oc[String(x.id)]),
-    arts: filas_('articulos').filter(a => !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, foto2: String(a.foto2 || '') }))
-  };
+  return { c: c, todo: todo };
 }
 
 /* ---------------- préstamos ---------------- */
@@ -489,6 +508,146 @@ function prestamoBorrar_(d) {
   const p = filas_('prestamos').filter(x => String(x.id) === String(d.id))[0]; if (!p) throw new Error('Préstamo no encontrado');
   borra_('prestamos', p); toca_(); return {};
 }
+/* =====================================================================
+   IDs ÚNICOS Y AMIGOS
+   · Cada armario (usuario) y cada prenda tienen un ID de 6 caracteres, único entre TODOS los armarios
+     (pestaña común «codigos»). El del armario se guarda además en su config («cod») y el de la prenda en su fila.
+   · Dos armarios se hacen amigos con el ID: uno lo pide y el otro acepta (pestaña común «amigos»).
+     Siendo amigos, cada uno ve el armario del otro (sin las secciones que tenga ocultas, sin notas ni préstamos)
+     y puede probarse sus prendas en el probador junto a las suyas.
+   ===================================================================== */
+const COD_L = 'ABCDEFGHJKLMNPQRSTUVWXYZ', COD_T = COD_L + '23456789';      // sin I, O, 0 ni 1 para que no se confundan; empieza siempre por letra
+function pk_() { return _pan || '*'; }                    // clave del armario de esta petición ('*' = el principal)
+function panDe_(pk) { return pk === '*' ? '' : String(pk); }
+function comun_(n) { return ss_().getSheetByName(n) ? filas_(n) : []; }      // lectura sin crear la pestaña
+function codNorm_(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); }
+function codUno_(us) { let c; do { c = COD_L.charAt(Math.floor(Math.random() * COD_L.length)); for (let i = 0; i < 5; i++) c += COD_T.charAt(Math.floor(Math.random() * COD_T.length)); } while (us[c]); us[c] = 1; return c; }
+function codUsados_() { const us = {}; filas_('codigos').forEach(r => { us[String(r.cod)] = 1; }); return us; }
+function codRegistra_(tipo, ref) { const c = codUno_(codUsados_()); anade_('codigos', { cod: c, tipo: tipo, pan: pk_(), ref: ref }); return c; }
+function codRef_(cod, ref) { const f = filas_('codigos').filter(r => String(r.cod) === String(cod))[0]; if (f) { f.ref = ref; guarda_('codigos', f); } }
+function codSuelta_(cod) { if (!cod) return; try { const f = comun_('codigos').filter(r => String(r.cod) === String(cod))[0]; if (f) borra_('codigos', f); } catch (e) {} }
+function confPon_(clave, valor) { const f = filas_('config').filter(x => x.clave === clave)[0]; if (f) { f.valor = valor; guarda_('config', f); } else anade_('config', { clave: clave, valor: valor }); }
+/* pone ID al armario y a todas las prendas que aún no lo tengan (las de antes de esta mejora); se llama sola una vez */
+function codigos_(d) {
+  yo_(d);
+  const pk = pk_(), us = codUsados_(), nuevas = [];
+  let mio = String(conf_().cod || '');
+  if (!mio) { mio = codUno_(us); nuevas.push([mio, 'u', pk, '']); confPon_('cod', mio); }
+  const sin = filas_('articulos').filter(a => !a.cod);
+  if (sin.length) {
+    const h = hoja_('articulos'), col = HOJAS.articulos.indexOf('cod') + 1, rg = h.getRange(2, col, h.getLastRow() - 1, 1), v = rg.getValues();
+    sin.forEach(a => { a.cod = codUno_(us); v[a._f - 2][0] = a.cod; nuevas.push([a.cod, 'a', pk, String(a.id)]); });
+    h.getRange(1, col).setValue('cod').setFontWeight('bold'); rg.setNumberFormat('@'); rg.setValues(v); delete _memo[tab_('articulos')];
+  }
+  if (nuevas.length) { const hc = hoja_('codigos'); hc.getRange(hc.getLastRow() + 1, 1, nuevas.length, 4).setValues(nuevas); delete _memo.codigos; toca_(); }
+  return { cod: mio, arts: filas_('articulos').map(a => [String(a.id), String(a.cod || '')]) };
+}
+
+/* ---------------- amigos ---------------- */
+function tocaPk_(pk) { const p = _pan; _pan = panDe_(pk); try { toca_(); } catch (e) {} _pan = p; }
+function enPan_(pan, fn) { const p = _pan, l = _lim; _pan = pan; try { return fn(); } finally { _pan = p; _lim = l; } }
+function amigosLista_() {
+  const pk = pk_();
+  return comun_('amigos').filter(r => String(r.de) === pk || String(r.a) === pk).map(r => { const yo = String(r.de) === pk;
+    return { id: String(r.id), cod: String(yo ? r.aCod : r.deCod), nombre: String(yo ? r.aNom : r.deNom), estado: r.estado === 'ok' ? 'ok' : yo ? 'enviada' : 'recibida' }; });
+}
+/* la amistad (aceptada) con ese identificador, vista desde el armario de esta petición */
+function amigoDe_(id) {
+  const pk = pk_(), r = comun_('amigos').filter(x => String(x.id) === String(id) && x.estado === 'ok' && (String(x.de) === pk || String(x.a) === pk))[0];
+  if (!r) throw new Error('Ya no sois amigos');
+  const otro = String(r.de) === pk ? String(r.a) : String(r.de), pan = panDe_(otro);
+  if (pan) { const p = panel_(pan); if (!p || p.estado === 'suspendido') throw new Error('Este armario no está disponible en este momento'); }
+  return { fila: r, pk: otro, pan: pan, cod: String(String(r.de) === pk ? r.aCod : r.deCod), nombre: String(String(r.de) === pk ? r.aNom : r.deNom) };
+}
+/* el armario de un amigo tal y como puede verlo otro: sin secciones ocultas, sin notas, sin precios de compra ni a quién presta */
+function armarioAmigo_(pan) {
+  return enPan_(pan, () => {
+    if (!ss_().getSheetByName(tab_('articulos'))) return { cats: [], arts: [], telefono: '' };
+    const c = conf_(), oc = {}; ocultas_(c).forEach(x => { oc[x] = 1; });
+    const fuera = {}; filasSi_('prestamos').forEach(p => { if (!p.devuelto) fuera[String(p.art)] = 1; });
+    const adm = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
+    return { telefono: adm ? String(adm.telefono || '') : '', cats: cats_().filter(x => !oc[String(x.id)]),
+      arts: filas_('articulos').filter(a => a.foto && !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), foto2: String(a.foto2 || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, cod: String(a.cod || ''), lent: fuera[String(a.id)] ? 1 : 0 })) };
+  });
+}
+function amigoArmario_(d) {
+  yo_(d);
+  const r = amigoDe_(d.id), w = armarioAmigo_(r.pan);
+  return { id: String(r.fila.id), cod: r.cod, nombre: r.nombre, telefono: w.telefono, cats: w.cats, arts: w.arts };
+}
+/* prendas de amigos (por el ID de cada amigo) que este armario puede usar ahora mismo; cada una lleva su sección y de quién es */
+function ajenasDe_(cods) {
+  if (!cods.length) return [];
+  const pk = pk_(), out = [];
+  comun_('amigos').filter(r => r.estado === 'ok' && (String(r.de) === pk || String(r.a) === pk)).forEach(r => {
+    const yo = String(r.de) === pk, cod = String(yo ? r.aCod : r.deCod); if (cods.indexOf(cod) < 0) return;
+    const pan = panDe_(String(yo ? r.a : r.de)); if (pan) { const p = panel_(pan); if (!p || p.estado === 'suspendido') return; }
+    const w = armarioAmigo_(pan), cs = {}; w.cats.forEach(c => { cs[c.id] = c; });
+    w.arts.forEach(a => { const c = cs[a.cat] || {}; out.push(Object.assign(a, { o: cod, am: String(r.id), de: String(yo ? r.aNom : r.deNom), cn: String(c.nombre || ''), ci: String(c.icono || '') })); });
+  });
+  return out;
+}
+/* de esas, solo las que están puestas en algún outfit guardado: viajan con el arranque para poder pintar los outfits */
+function ajenas_() {
+  const usa = {}, cods = {};
+  filasSi_('outfits').forEach(o => outPub_(o).piezas.forEach(p => { if (p && p.o) { usa[String(p.a)] = 1; cods[String(p.o)] = 1; } }));
+  return ajenasDe_(Object.keys(cods)).filter(a => usa[a.id]);
+}
+function amigoPedir_(d) {
+  yo_(d);
+  const pk = pk_(), cod = codNorm_(d.cod); if (cod.length !== 6) throw new Error('El ID tiene 6 letras y números');
+  freno_('am_' + pk, 30);
+  const c = conf_(), mio = String(c.cod || ''); if (!mio) throw new Error('Tu armario aún no tiene ID. Vuelve a abrir la app');
+  if (cod === mio) throw new Error('Ese es tu propio ID 🙂');
+  const reg = comun_('codigos').filter(r => String(r.cod) === cod && r.tipo === 'u')[0];
+  if (!reg) throw new Error('No hay ningún armario con ese ID');
+  const otro = String(reg.pan), pan = panDe_(otro);
+  if (pan) { const p = panel_(pan); if (!p || p.estado === 'suspendido') throw new Error('No hay ningún armario con ese ID'); }
+  const fs = filas_('amigos'), ya = fs.filter(r => (String(r.de) === pk && String(r.a) === otro) || (String(r.de) === otro && String(r.a) === pk))[0];
+  let hecho = 'enviada';
+  if (ya) {
+    if (ya.estado === 'ok') throw new Error('Ya sois amigos');
+    if (String(ya.de) === pk) throw new Error('Ya le has enviado la solicitud. Falta que la acepte');
+    ya.estado = 'ok'; guarda_('amigos', ya); hecho = 'ok';      // él ya me lo había pedido: quedamos amigos
+  } else {
+    if (fs.filter(r => String(r.de) === pk || String(r.a) === pk).length >= 100) throw new Error('Has llegado al máximo de amigos');
+    const su = enPan_(pan, () => { const k = conf_(), a = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0]; return { nom: String(k.empresa || ''), mail: a ? a.email : '', conf: k }; });
+    anade_('amigos', { id: id_(), de: pk, a: otro, estado: 'pendiente', creado: new Date(), deNom: String(c.empresa || ''), aNom: su.nom, deCod: mio, aCod: cod });
+    if (su.mail) correo_(su.mail, limpia_(String(c.empresa)) + ' quiere ser tu amigo en Mi Armario', '<b>' + limpia_(String(c.empresa)) + '</b> te ha enviado una solicitud de amistad.<br><br>Si la aceptas, cada uno podrá ver el armario del otro y probarse su ropa en el probador junto a la suya (y así saber qué pedirle prestado 😉).<br><br>Entra en la app y abre <b>Amigos</b> para aceptarla o rechazarla.', su.conf);
+  }
+  toca_(); tocaPk_(otro);
+  return { amigos: amigosLista_(), hecho: hecho };
+}
+function amigoResponder_(d) {
+  yo_(d);
+  const pk = pk_(), r = filas_('amigos').filter(x => String(x.id) === String(d.id) && String(x.a) === pk && x.estado !== 'ok')[0];
+  if (!r) throw new Error('Esa solicitud ya no está');
+  const otro = String(r.de);
+  if (d.ok) { r.estado = 'ok'; guarda_('amigos', r); } else borra_('amigos', r);
+  toca_(); tocaPk_(otro);
+  return { amigos: amigosLista_() };
+}
+function amigoBorrar_(d) {
+  yo_(d);
+  const pk = pk_(), r = filas_('amigos').filter(x => String(x.id) === String(d.id) && (String(x.de) === pk || String(x.a) === pk))[0];
+  if (r) { const otro = String(r.de) === pk ? String(r.a) : String(r.de); borra_('amigos', r); tocaPk_(otro); }
+  toca_();
+  return { amigos: amigosLista_() };
+}
+/* al cambiar el nombre del armario, sus amigos lo ven con el nombre nuevo */
+function amigosNombre_(nom) {
+  const pk = pk_();
+  comun_('amigos').forEach(r => { if (String(r.de) === pk && r.deNom !== nom) { r.deNom = nom; guarda_('amigos', r); tocaPk_(String(r.a)); } else if (String(r.a) === pk && r.aNom !== nom) { r.aNom = nom; guarda_('amigos', r); tocaPk_(String(r.de)); } });
+}
+/* armario eliminado: se van sus amistades y sus IDs */
+function amigosLimpia_(pan) {
+  const pk = String(pan);
+  comun_('amigos').filter(r => String(r.de) === pk || String(r.a) === pk).sort((x, y) => y._f - x._f).forEach(r => { tocaPk_(String(r.de) === pk ? String(r.a) : String(r.de)); hoja_('amigos').deleteRow(r._f); }); delete _memo.amigos;
+  const h = ss_().getSheetByName('codigos'); if (!h) return;
+  const fs = filas_('codigos'), q = fs.filter(r => String(r.pan) !== pk);
+  if (q.length !== fs.length) { h.getRange(2, 1, Math.max(1, h.getLastRow() - 1), 4).clearContent(); if (q.length) h.getRange(2, 1, q.length, 4).setValues(q.map(r => [r.cod, r.tipo, r.pan, r.ref])); delete _memo.codigos; }
+}
+
 function claveTemp_() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 10; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
 
 /* ---------------- Google Authenticator ---------------- */
@@ -806,6 +965,7 @@ function panBorra_(d) {
   Object.keys(PROPIAS).forEach(n => { const h = ss_().getSheetByName(tab_(n)); if (h) ss_().deleteSheet(h); });
   try { PropertiesService.getScriptProperties().deleteProperty(verK_()); } catch (e) {}
   _pan = ''; _memo = {};
+  try { amigosLimpia_(id); } catch (e) {}
   filas_('sesiones').filter(x => String(x.uid).indexOf(id + '|') === 0).sort((x, y) => y._f - x._f).forEach(x => borra_('sesiones', x));
   const q = panel_(id); if (q) borra_('paneles', q);
   try { CacheService.getScriptCache().remove('lic_' + pub.licencia); } catch (e) {}
