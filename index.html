@@ -985,16 +985,19 @@ const altoExtra = (p, m, ref, tope) => { const t = tipoDe(art(p.a)), f = t && TA
 // collar «puesto»: un collar, cordón o cadena colocado encima de una prenda con cuello (camiseta, jersey, sudadera, chaqueta…)
 // solo se ve por donde pisa la prenda; lo que queda sobre el fondo se recorta, como si pasara por detrás del cuello
 const ES_COLLAR = /collar|cadena|cordon|colgante|gargantilla|choker|medalla|rosario|\bdijes?\b/;
-const esCollar = a => { const t = tipoDe(a); return !!t && t[1] === 'joya' && ES_COLLAR.test(norm(((catDe(a) || {}).nombre || '') + ' ' + (a.nombre || ''))); };
+// corbatas y pajaritas también se ponen en el cuello de la prenda. Devuelve cuánto miden de ancho respecto al cuello (0 = no es ni corbata ni pajarita)
+const esCorb = a => { const t = tipoDe(a); if (!t || t[1] !== 'cuello') return 0; const x = norm(((catDe(a) || {}).nombre || '') + ' ' + (a.nombre || '')); return /pajarita|corbatin/.test(x) ? .85 : /corbata/.test(x) ? .6 : 0; };
+// todo lo que se cuelga del cuello de una prenda: collares, cadenas, cordones… y corbatas y pajaritas
+const esCollar = a => { const t = tipoDe(a); return (!!t && t[1] === 'joya' && ES_COLLAR.test(norm(((catDe(a) || {}).nombre || '') + ' ' + (a.nombre || '')))) || !!esCorb(a); };
 // el collar se ajusta al cuello de la prenda, solo un pelín más abierto: ni por dentro del cuello ni colgando enorme sobre el pecho (luego + y − siguen mandando)
 // Con cuello alto (jersey de cremallera, chaqueta) el collar va por fuera: más abierto que el cuello, y solo se ve desde los hombros hacia abajo
 const CUELLO_ALTO = .058, cuelloAlto = d => ((PX[d.f] || {}).ca || 0) >= CUELLO_ALTO;
-const holgura = (w, d) => { const n = (PX[d.f] || {}).n || 0, pide = n * d.w * (cuelloAlto(d) ? 1.34 : 1.08); return n ? Math.max(.6, Math.min(1.6, pide / w)) : 1; };
+const holgura = (w, d, f) => { const n = (PX[d.f] || {}).n || 0, pide = n * d.w * (f || (cuelloAlto(d) ? 1.34 : 1.08)); return n ? Math.max(.6, Math.min(1.6, pide / w)) : 1; };
 function colocar(pz) { const G = colocar0(pz), l = pzLista(pz);
   l.forEach(p => { const g = G[p.a]; if (!g || g.op || !esCollar(g.a)) return; let m = null;
     l.forEach(q => { const h = G[q.a]; if (!h || q === p || (q.s !== 'arriba' && q.s !== 'abrigo')) return; if (Math.abs(g.x - h.x) < h.w / 2 && Math.abs(g.y - h.y) < h.h / 2 && (!m || h.zi > m.zi)) m = h; });
     const pr = m || g.en; if (pr && pr.p.c) g.oc = 1;      // la prenda está vuelta (se ve su espalda): el collar que lleva puesto no se enseña hasta que se le dé la vuelta otra vez
-    if (m) { const e = holgura(g.w / (p.k || 1), m); g.w *= e; g.h *= e; g.m = m; g.r = m.r; g.x = m.x;      /* se centra solo de lado a lado; subirlo o bajarlo queda a gusto de cada uno */ g.zi = Math.max(g.zi, m.zi + 1); } });
+    if (m) { const e = holgura(g.w / (p.k || 1), m, esCorb(g.a)); g.w *= e; g.h *= e; g.m = m; g.r = m.r; g.x = m.x;      /* se centra solo de lado a lado; subirlo o bajarlo queda a gusto de cada uno */ g.zi = Math.max(g.zi, m.zi + 1); } });
   return G; }
 // máscara del collar puesto, en % de su propia foto: [tamaño, posición]
 function mascDe(g) {
@@ -1003,7 +1006,7 @@ function mascDe(g) {
   const t = g.m.r * Math.PI / 180, vx = (g.m.x - g.x) * 3, vy = (g.m.y - g.y) * 4, m = Object.assign({}, g.m, { x: g.x + (vx * Math.cos(t) + vy * Math.sin(t)) / 3, y: g.y + (vy * Math.cos(t) - vx * Math.sin(t)) / 4 }), eje = (c, t, i) => { const iL = g[c] - g[t] / 2 - g.b[i] / g.b[i + 2] * g[t], iW = g[t] / g.b[i + 2], fL = m[c] - m[t] / 2 - m.b[i] / m.b[i + 2] * m[t], fW = m[t] / m.b[i + 2], d = Math.abs(iW - fW) < .01 ? .01 : iW - fW; return [(fW / iW * 100).toFixed(2) + '%', ((fL - iL) / d * 100).toFixed(2) + '%']; };
   const X = eje('x', 'w', 0), Y = eje('y', 'h', 1);
   // cuello alto: además se oculta lo que quede a la altura del cuello, para que el collar no lo cruce por delante
-  const iT = g.y - g.h / 2 - g.b[1] / g.b[3] * g.h, iH = g.h / g.b[3], ct = cuelloAlto(g.m) ? Math.max(0, Math.min(100, (m.y - m.h / 2 + PX[g.m.f].ca * m.h - iT) / iH * 100)) : 0;
+  const iT = g.y - g.h / 2 - g.b[1] / g.b[3] * g.h, iH = g.h / g.b[3], ct = cuelloAlto(g.m) && !esCorb(g.a) ? Math.max(0, Math.min(100, (m.y - m.h / 2 + PX[g.m.f].ca * m.h - iT) / iH * 100)) : 0;
   return [X[0] + ' ' + Y[0], X[1] + ' ' + Y[1], ct];
 }
 const mascCss = (g, w) => { const k = mascDe(g); if (!k) return ''; const u = `url(${fotoUrl(g.m.f, w)})`; return `;clip-path:inset(${k[2].toFixed(2)}% 0 0 0);-webkit-mask:${u} ${k[1]}/${k[0]} no-repeat;mask:${u} ${k[1]}/${k[0]} no-repeat`; };
@@ -1022,7 +1025,11 @@ function colocar0(pz) {
   const pon = (p, m, x, y, w, h, z, r, n) => { const c = p.z || z; return G[p.a] = { f: fotoCara(art(p.a), p.c), x, y, w, h, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op, p }; };
   // de entrada, el collar o cordón sale ya puesto sobre la prenda de arriba (asomando un poco por encima del cuello); el resto de complementos, en columna a la derecha
   // Cuelga poco: por debajo del cuello asoma más o menos lo mismo que mide de ancho (el resto queda por detrás de la nuca, recortado), para que no parezca una cadena hasta la barriga
-  const cuelga = (p, m, d, ref, n) => { let h = altoExtra(p, m, ref, 22); h *= holgura(h * m.ar, d); const w = h * m.ar, cae = Math.min(h * .9, w * .75 * 1.05), base = d.y - d.h / 2 + (cuelloAlto(d) ? PX[d.f].ca * d.h : 0);
+  const cuelga = (p, m, d, ref, n) => {
+    // corbata: el nudo en la base del cuello y cae recta por delante; pajarita: centrada en la base del cuello. De ancho, en proporción al cuello de la prenda
+    const fc = esCorb(art(p.a)); if (fc) { let hc = fc > .7 ? Math.min(altoExtra(p, m, ref, 22), .12 * ref) : altoExtra(p, m, ref, 22); hc *= holgura(hc * m.ar, d, fc);
+      const arriba = d.y - d.h / 2 + Math.max((PX[d.f] || {}).ca || 0, .06) * d.h; pon(p, m, d.x, arriba + (fc > .7 ? hc * .15 : hc / 2) + hc * .1 * n, hc * m.ar, hc, 5, 0, n).en = d; return; }
+    let h = altoExtra(p, m, ref, 22); h *= holgura(h * m.ar, d); const w = h * m.ar, cae = Math.min(h * .9, w * .75 * 1.05), base = d.y - d.h / 2 + (cuelloAlto(d) ? PX[d.f].ca * d.h : 0);
     pon(p, m, d.x, base + cae - h / 2 + h * .12 * n, w, h, 5, 0, n).en = d; };
   // columna de complementos, centrada en vertical, con su borde izquierdo en x0
   const columna = (ex, x0, ref, yc) => { const ne = ex.length; if (!ne) return;
@@ -1471,7 +1478,7 @@ async function lookBlob(pz, nombre) {
     // collar puesto: se pinta aparte y se recorta con la silueta de la prenda
     const c2 = document.createElement('canvas'); c2.width = W; c2.height = HE; const y = c2.getContext('2d');
     pinta(y, g, im, 2); y.globalCompositeOperation = 'destination-in'; pinta(y, g.m, ims[q], 0);
-    if (cuelloAlto(g.m)) { const m = g.m; y.save(); y.translate(m.x / 100 * W, m.y / 100 * HE); y.rotate(m.r * Math.PI / 180); y.clearRect(-W, -HE * 2, W * 2, HE * 2 + (PX[m.f].ca - .5) * m.h / 100 * HE); y.restore(); } x.drawImage(c2, 0, 0);
+    if (cuelloAlto(g.m) && !esCorb(g.a)) { const m = g.m; y.save(); y.translate(m.x / 100 * W, m.y / 100 * HE); y.rotate(m.r * Math.PI / 180); y.clearRect(-W, -HE * 2, W * 2, HE * 2 + (PX[m.f].ca - .5) * m.h / 100 * HE); y.restore(); } x.drawImage(c2, 0, 0);
   });
   x.strokeStyle = 'rgba(217,182,111,.45)'; x.lineWidth = 2; x.strokeRect(24, 24, W - 48, H - 48);
   x.textAlign = 'center'; x.fillStyle = '#f3dca6'; x.font = '600 60px "Cormorant Garamond", Georgia, serif'; x.fillText(nombre || 'Mi outfit', W / 2, H - 104, W - 120);
