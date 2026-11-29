@@ -268,6 +268,12 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 @media(min-width:900px){.cathd{margin:-34px -40px 20px;padding:14px 40px}}
 .creador{display:flex;flex-direction:column;align-items:center;gap:2px;margin:18px auto 0;padding:10px 18px;width:fit-content;max-width:100%;border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--mut);font-size:12.5px;letter-spacing:.3px;transition:border-color .2s,transform .2s,background .2s}
 .creador:hover{border-color:var(--a);transform:translateY(-2px);background:rgba(217,182,111,.06)}.creador b{color:var(--a2);font-family:var(--serif);font-size:16px;letter-spacing:1px}.creador small{display:flex;align-items:center;gap:5px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--a)}.creador small .ic{width:11px;height:11px;transform:rotate(180deg)}
+.secb{order:2;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd2);border-radius:999px;background:rgba(217,182,111,.05);color:var(--a2);font-size:11.5px;letter-spacing:.6px;text-transform:none;padding:6px 12px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}.secb:hover{background:rgba(217,182,111,.14);border-color:var(--a)}.secb .ic{width:13px;height:13px}
+.ordl{display:grid;gap:6px;max-height:54vh;overflow-y:auto;padding-right:2px}
+.ordr{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:14px;padding:7px 8px 7px 12px;background:rgba(255,255,255,.02)}.ordr.mov{animation:ordmov .45s ease-out}
+@keyframes ordmov{from{background:rgba(217,182,111,.22);border-color:var(--a)}}
+.ordr .oe{font-size:19px;filter:grayscale(1) sepia(.9) saturate(1.6)}.ordr .ot{flex:1;min-width:0}.ordr .ot b{display:block;font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ordr .ot small{color:var(--mut);font-size:11.5px}
+.ordr .ib{width:36px;height:36px;flex:none}.ordr .ib .ic{transform:rotate(90deg)}.ordr .ib.baja .ic{transform:rotate(-90deg)}.ordr .ib:last-child .ic{transform:none}.ordr .ib:disabled{opacity:.25;cursor:default}
 .compbar{display:flex;gap:8px;margin:0 0 16px}.compbar .btn{flex:1;white-space:nowrap;padding:8px 8px;font-size:13px;letter-spacing:0;max-width:240px}
 @media(min-width:900px){
   .auth{grid-template-columns:1.1fr .9fr;align-items:center;gap:60px;padding:40px}
@@ -665,7 +671,7 @@ function pintaInicio() {
     el.innerHTML = `<div class="sec">${r.length} resultado${r.length === 1 ? '' : 's'}</div>` + (r.length ? `<div class="grid">${r.map(a => pc(a)).join('')}</div>` : `<div class="empty">${ic('buscar')}No hay nada con ese nombre en tu armario.</div>`);
     return;
   }
-  el.innerHTML = `<div class="sec">Categorías</div><div class="cats">${d.cats.map((c, i) => {
+  el.innerHTML = `<div class="sec">Categorías<button class="secb" onclick="catsOrdena()">${ic('lapiz')} Editar y ordenar</button></div><div class="cats">${d.cats.map((c, i) => {
     const as = d.arts.filter(a => a.cat === c.id), tres = as.slice(-3), pos = [[-13, '-34px'], [13, '34px'], [0, '0px']].slice(3 - tres.length);
     return `<button class="cat rise" style="--i:${Math.min(i, 8) + 3}" onclick="abreCat('${esc(c.id)}')"><div class="stk">${tres.length ? tres.map((a, j) => pc(a, { sinClick: 1, w: 300, style: `--r:${pos[j][0]}deg;--x:${pos[j][1]}` })).join('') : `<div class="med">${esc(c.icono || '✨')}</div>`}</div><b>${esc(c.nombre)}</b><small>${as.length} prenda${as.length === 1 ? '' : 's'}</small></button>`;
   }).join('')}<button class="cat add" onclick="catForm()"><div>${ic('mas')}<br><small style="display:block;margin-top:8px">Nueva categoría</small></div></button></div>
@@ -678,6 +684,22 @@ function vCat() {
     <div class="grid"><button class="pc add rise" onclick="artForm('', '${esc(c.id)}')"><div>${ic('mas')}<small>Añadir</small></div></button>${as.map(a => pc(a)).join('')}</div>`;
 }
 const EMOJIS = ['👟', '👞', '👠', '🥾', '👢', '🩴', '🧥', '🥼', '🧶', '👕', '👔', '👚', '🎽', '👖', '🩳', '🩲', '👗', '👘', '🧢', '🎩', '👒', '👜', '👛', '🎒', '⌚', '🕶️', '👓', '💍', '📿', '💎', '🧣', '🧤', '🧦', '👙', '🧴', '🥋', '⚽', '✨'];
+// editar las secciones y cambiar su orden: flechas para subir y bajar, lápiz para cambiar nombre e icono
+function catsOrdena(orden) {
+  if (sinPago('categoria')) return;
+  const ids = orden || S.d.cats.map(c => c.id), base = S.d.cats.map(c => c.id).join(), cambiado = ids.join() !== base;
+  modal(`<h3>Tus secciones</h3><p class="mut" style="margin-top:0;font-size:13.5px">Usa las flechas para cambiar el orden en que salen en tu armario, y el lápiz para cambiar el nombre o el icono.</p>
+    <div class="ordl">${ids.map((id, i) => { const c = cat(id), n = S.d.arts.filter(a => a.cat === id).length;
+      return `<div class="ordr"><span class="oe">${esc(c.icono || '✨')}</span><div class="ot"><b>${esc(c.nombre)}</b><small>${n} prenda${n === 1 ? '' : 's'}</small></div><button class="ib" ${i ? '' : 'disabled'} onclick="catsMueve(${i},-1)" title="Subir">${ic('atras')}</button><button class="ib baja" ${i < ids.length - 1 ? '' : 'disabled'} onclick="catsMueve(${i},1)" title="Bajar">${ic('atras')}</button><button class="ib" onclick="catForm('${esc(id)}')" title="Editar nombre e icono">${ic('lapiz')}</button></div>`; }).join('')}</div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="closeModal()">${cambiado ? 'Cancelar' : 'Cerrar'}</button>${cambiado ? '<button class="btn" id="ordok">Guardar orden</button>' : `<button class="btn ghost" onclick="catForm()">${ic('mas')} Nueva sección</button>`}</div>`);
+  S.ordIds = ids;
+  const ok = $('#ordok'); if (ok) ok.onclick = e => act(e.currentTarget, async () => { const r = await call('catOrden', { ids }); S.d.cats = r.cats; closeModal(); toast('Orden guardado', 'ok'); render(); });
+}
+function catsMueve(i, d) {
+  const ids = S.ordIds.slice(), j = i + d; if (j < 0 || j >= ids.length) return;
+  const y = $('.ordl') ? $('.ordl').scrollTop : 0; [ids[i], ids[j]] = [ids[j], ids[i]]; catsOrdena(ids);
+  const l = $('.ordl'); if (l) { l.scrollTop = y; const f = l.children[j]; if (f) f.classList.add('mov'); }
+}
 function catForm(id) {
   if (sinPago('categoria')) return;
   const c = id ? cat(id) : { nombre: '', icono: '✨' }; let emo = c.icono || '✨';
