@@ -167,6 +167,22 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 #con .cr{display:flex;gap:8px;align-items:center;padding-top:6px}
 #conin{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;text-shadow:inherit;text-transform:uppercase;caret-color:#35ff7a;padding:0;width:auto;border-radius:0;box-shadow:none!important}
 #volver{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:800;border:1px solid var(--a);border-radius:999px;padding:9px 18px;background:rgba(11,10,9,.94);color:var(--a2);font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 8px 30px rgba(217,182,111,.3);max-width:calc(100% - 24px)}
+.i-amigos{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%229%22 cy=%227.5%22 r=%223.5%22/%3E%3Cpath d=%22M2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18.2 14.3a6.5 6.5 0 0 1 3.3 5.7%22/%3E%3C/svg%3E")}
+/* amigos: tu ID, solicitudes y los armarios de tus amigos */
+.idcod{position:relative;border:1px solid var(--bd2);border-radius:18px;background:linear-gradient(#1f1b15,#100e0b);padding:14px 14px 24px;cursor:pointer;display:flex;gap:5px;box-shadow:0 16px 34px rgba(0,0,0,.55);transition:transform .25s,border-color .25s}.idcod:hover{transform:translateY(-3px);border-color:var(--a)}
+.idcod b{width:clamp(26px,6.4vw,40px);height:clamp(38px,9vw,54px);display:grid;place-items:center;border-radius:9px;border:1px solid var(--bd);background:rgba(217,182,111,.07);font-family:var(--serif);font-size:clamp(22px,5.6vw,34px);font-weight:600;color:var(--a2);text-shadow:0 0 18px rgba(217,182,111,.45)}
+.idcod em{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:normal;font-size:9.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut)}
+@media(max-width:560px){.crea.idc{grid-template-columns:1fr}.crea.idc .idcod{justify-self:center}}
+.amgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.amg{position:relative;border:1px solid var(--bd);border-radius:20px;background:radial-gradient(300px 160px at 100% 0,rgba(217,182,111,.12),transparent 70%),#12100d;padding:16px;display:flex;flex-direction:column;gap:12px;transition:transform .25s,border-color .25s,box-shadow .25s}.amg:hover{transform:translateY(-3px);border-color:var(--a);box-shadow:0 18px 38px rgba(0,0,0,.5)}
+.amg .hd{display:flex;align-items:center;gap:12px;min-width:0}.amg .hd div{flex:1;min-width:0}.amg .hd b{display:block;font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amg .hd small{color:var(--mut);font-size:11px;letter-spacing:1.6px}
+.amg .bt{display:flex;gap:8px}.amg .bt .btn{flex:1;padding:9px 8px;font-size:13.5px;white-space:nowrap}.amg .bt .ib{width:38px;height:38px}
+.avt{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--ga);color:#17120a;font-family:var(--serif);font-size:24px;font-weight:700;box-shadow:0 0 0 4px rgba(217,182,111,.12)}.avt.sm{width:22px;height:22px;font-size:13px;box-shadow:none}
+.it .btn.sm{white-space:nowrap}
+.deam{position:absolute;left:-3%;top:-3%;z-index:6;width:1.7em;height:1.7em;min-width:19px;min-height:19px;border-radius:50%;display:grid;place-items:center;background:var(--ga);color:#17120a;font-style:normal;font-family:var(--serif);font-weight:700;font-size:.95em;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+.pbsrc{flex:none}.pbsrc:empty,#pbped:empty{display:none}.pbsrc .pill{padding:5px 12px 5px 6px}.pbsrc .pill.on .avt{background:#17120a;color:var(--a2)}.pbsrc .pill.yo{padding-left:12px}
+.pbpd{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--bd2);border-radius:14px;background:rgba(217,182,111,.07);color:var(--mut);padding:8px 12px;font-size:13px;cursor:pointer;text-align:left;animation:rise .3s both}.pbpd .ic{flex:none;color:var(--a2);width:18px;height:18px}.pbpd span{flex:1;min-width:0}.pbpd b{color:var(--tx);font-weight:500}.pbpd u{flex:none;color:#17120a;background:var(--ga);border-radius:999px;padding:4px 11px;font-weight:600;text-decoration:none;font-size:12px}
+#amc{text-align:center;font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:10px;text-transform:uppercase;color:var(--a2);padding:10px 6px}
 /* outfits y probador */
 .i-look{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8.5 3.5 3 6.5l2 4 2.5-1.2v11.2h9V9.3l2.5 1.2 2-4-5.5-3a3.5 3.5 0 0 1-7 0z%22/%3E%3C/svg%3E")}.i-dado{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%223.5%22/%3E%3Ccircle cx=%228.7%22 cy=%228.7%22 r=%22.8%22/%3E%3Ccircle cx=%2215.3%22 cy=%228.7%22 r=%22.8%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%22.8%22/%3E%3Ccircle cx=%228.7%22 cy=%2215.3%22 r=%22.8%22/%3E%3Ccircle cx=%2215.3%22 cy=%2215.3%22 r=%22.8%22/%3E%3C/svg%3E")}.i-frente{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12 4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4%22/%3E%3C/svg%3E")}.i-foto{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%225%22 width=%2218%22 height=%2214%22 rx=%222%22/%3E%3Ccircle cx=%228.5%22 cy=%2210%22 r=%221.5%22/%3E%3Cpath d=%22m4 18 5-5 4 4 3-3 4 4%22/%3E%3C/svg%3E")}.i-centro{--m:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4%22/%3E%3C/svg%3E")}
 .esc{position:relative;aspect-ratio:3/4;overflow:hidden;background:radial-gradient(ellipse 75% 48% at 50% -4%,rgba(243,220,166,.26),transparent 70%),linear-gradient(#1f1b15,#0d0b09)}
@@ -236,7 +252,7 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
   .aci.ok{border-color:var(--a);color:var(--a2);background:rgba(217,182,111,.08)}
   .aci em{position:absolute;top:-5px;right:-4px;font-style:normal;font-size:11px;font-weight:700;min-width:19px;height:19px;border-radius:10px;background:var(--ga);color:#17120a;display:grid;place-items:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
   .arm{min-height:0;padding:6px 12px}.arm svg{width:38px;height:38px}.arm .t b{font-size:17px}.arm .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #prob.hj .arm,#prob.hj .acc,#prob.hj .pbact{display:none}
+  #prob.hj .arm,#prob.hj .acc,#prob.hj .pbact,#prob.hj .pbsrc,#prob.hj #pbped{display:none}
   #prob.hj #pbhoja{position:relative;display:flex;flex-direction:column;height:min(38dvh,330px);margin:0 -14px calc(-12px - env(safe-area-inset-bottom));padding:16px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bd2);border-radius:24px 24px 0 0;background:linear-gradient(#1f1b15,#12100d);box-shadow:0 -18px 40px rgba(0,0,0,.65);animation:up .3s both}
   #pbhoja::before{content:"";position:absolute;top:6px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--bd2)}
   .hjh{display:flex;align-items:center;gap:6px;margin-bottom:10px}.hjh .ib{width:38px;height:38px}.hjh .ib.nx .ic{transform:rotate(180deg)}.hjh .ib.x{font-size:15px;margin-left:6px;border-color:var(--bd2);color:var(--a2)}
@@ -245,7 +261,8 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
   .hjg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;align-content:start;padding:3px;scrollbar-width:none}.hjg::-webkit-scrollbar{display:none}.hjg.cam{animation:rise .28s both}
   .hjg .th2{width:auto;height:auto;aspect-ratio:3/4}.hjg .th2:hover{transform:none}
 }
-@media(max-width:899px){.nav button{min-width:60px;padding:9px 5px;font-size:10px;letter-spacing:.4px;white-space:nowrap}.nav .dot{right:9px}}
+@media(max-width:899px){.nav button{min-width:54px;padding:9px 3px;font-size:9.5px;letter-spacing:.2px;white-space:nowrap}.nav .dot{right:6px}}
+@media(max-width:359px){.nav button{min-width:47px;font-size:8.5px}}
 @media(max-width:560px){.crea{grid-template-columns:1fr auto;padding:16px}.crea p{font-size:13px}}
 @media(min-width:900px){
   .looks{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
@@ -537,6 +554,7 @@ function logout(expired) {
 async function boot() {
   if (!API) { $('#app').innerHTML = '<div class="auth"><div class="glass authbox"><h3>Falta configurar</h3><p class="mut">Pon la URL de la web app en <b>config.js</b>.</p></div></div>'; return; }
   if (location.hash.indexOf('#ver=') === 0) return vitrina(location.hash.slice(5));     // enlace de «solo ver» de un armario compartido
+  { const ha = location.hash.match(/^#amigo=([A-Za-z0-9]{6})$/); if (ha) { try { localStorage.setItem('arm_am', ha[1].toUpperCase()); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); } }      // enlace «agrégame» de un amigo
   if (location.hash.indexOf('#entrar=') === 0) {       // enlace «Entrar ahora» del correo de bienvenida
     const h = location.hash.slice(8); history.replaceState(null, '', location.pathname + location.search);
     let em = '', pw = '';
@@ -551,19 +569,19 @@ async function boot() {
   if (!S.token) return authView('login');
   $('#app').innerHTML = '<div style="min-height:100dvh;display:grid;place-items:center;padding:20px"><div class="glass authbox" style="text-align:center"><img class="logo" src="icon-192.png" alt=""><span class="spin"></span><p class="mut" style="margin-top:12px">Conectando con el servidor…</p></div></div>';
   try {
-    S.d = await call('me');
+    S.d = await call('me'); trasMe();
     render(); if (S.puertas) { S.puertas = false; puertas(); }
     clearInterval(S.poll); S.poll = setInterval(sondea, 25000);
     setTimeout(limpiezaMira, 3000);
   } catch (e) { if (S.token) { authView('login'); toast(e.message, 'bad'); } }
 }
 async function sondea() {
-  if (document.hidden || !S.token || !S.d) return;
+  if (document.hidden || !S.token || !S.d || S.d.vit) return;
   try { const r = await call('ver'); if (r.v !== S.d.v) await recarga(true); } catch (e) {}
 }
 addEventListener('visibilitychange', () => { if (!document.hidden) sondea(); });
 async function recarga(silencio) {
-  const d = await call('me'); S.d = d;
+  const d = await call('me'); S.d = d; trasMe();
   if (!$('#modal') || !silencio) render();
 }
 /* ═════════ AMBIENTE: polvo dorado y puertas ═════════ */
@@ -648,10 +666,14 @@ function eye() { const p = $('#pw'); p.type = p.type === 'password' ? 'text' : '
 
 /* ═════════ DATOS ═════════ */
 const cat = id => S.d.cats.find(c => c.id === id);
-const art = id => S.d.arts.find(a => a.id === id);
-const prestamoDe = id => S.d.prestamos.find(p => p.art === id && !p.devuelto);
+// AJ: prendas de amigos que se pueden usar (id → prenda); AM: armarios de amigos ya abiertos (id de la amistad → armario)
+const AJ = {}, AM = {};
+const art = id => S.d.arts.find(a => a.id === id) || AJ[id];
+const catDe = a => a._c || cat(a.cat);      // la sección de una prenda: la de un amigo trae la suya
+const prestamoDe = id => S.d.prestamos.find(p => p.art === id && !p.devuelto) || (AJ[id] && AJ[id].lent ? { persona: '', ajeno: 1 } : undefined);
+const ini = n => (String(n || '').trim()[0] || '?').toUpperCase();
 const activos = () => S.d.prestamos.filter(p => !p.devuelto && art(p.art)).sort((a, b) => a.desde < b.desde ? -1 : 1);
-const nomArt = a => a.nombre || (cat(a.cat) || {}).nombre || 'Prenda';
+const nomArt = a => a.nombre || (catDe(a) || {}).nombre || 'Prenda';
 // por debajo de 500 px Google devuelve la foto sin transparencia (con fondo negro)
 const fotoUrl = (id, w = 500) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + Math.max(500, w);
 function fotoErr(i) { if (i.dataset.f) return; i.dataset.f = 1; const id = (i.src.match(/\/d\/([^=]+)/) || [])[1]; if (id) i.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w600'; }
@@ -663,14 +685,14 @@ function pc(a, o = {}) {
 }
 
 /* ═════════ ESTRUCTURA ═════════ */
-function go(tab) { if (tab === 'prompts' && sinPago('fotos')) return; S.tab = tab; S.cat = ''; S.q = ''; render(); scrollTo(0, 0); }
+function go(tab) { if (tab === 'prompts' && sinPago('fotos')) return; S.tab = tab; S.cat = ''; S.q = ''; S.am = ''; render(); scrollTo(0, 0); }
 function render() {
   if (!S.d) return;
-  const n = activos().length;
-  const tabs = [['inicio', 'percha', 'Armario'], ['outfits', 'look', 'Outfits'], ['prestados', 'mano', 'Prestados'], ['prompts', 'fiesta', 'Fotos pro'], ['ajustes', 'ajustes', 'Ajustes']];
-  const v = S.tab === 'outfits' ? vOutfits() : S.tab === 'prestados' ? vPrestados() : S.tab === 'prompts' ? vPrompts() : S.tab === 'ajustes' ? vAjustes() : S.cat && cat(S.cat) ? vCat() : vInicio();
+  const n = activos().length, nAm = (S.d.amigos || []).filter(a => a.estado === 'recibida').length;
+  const tabs = [['inicio', 'percha', 'Armario'], ['outfits', 'look', 'Outfits'], ['prestados', 'mano', 'Prestados'], ['amigos', 'amigos', 'Amigos'], ['prompts', 'fiesta', 'Fotos pro'], ['ajustes', 'ajustes', 'Ajustes']];
+  const v = S.tab === 'amigos' ? (S.am && AM[S.am] ? vAmigo() : vAmigos()) : S.tab === 'outfits' ? vOutfits() : S.tab === 'prestados' ? vPrestados() : S.tab === 'prompts' ? vPrompts() : S.tab === 'ajustes' ? vAjustes() : S.cat && cat(S.cat) ? vCat() : vInicio();
   $('#app').innerHTML = `<div class="shell"><div class="top"><div class="brand"><img src="icon-192.png" alt=""><span>${APP}</span></div><button class="ib" onclick="shareApp()" title="Compartir">${IC.share}</button></div>${v}</div>
-    <nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${ic(t[1])}<span>${t[2]}</span>${t[0] === 'prestados' && n ? `<span class="dot">${n}</span>` : ''}</button>`).join('')}</nav>`;
+    <nav class="nav">${tabs.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${ic(t[1])}<span>${t[2]}</span>${t[0] === 'prestados' && n ? `<span class="dot">${n}</span>` : t[0] === 'amigos' && nAm ? `<span class="dot">${nAm}</span>` : ''}</button>`).join('')}</nav>`;
   showInst(); volverPill();
   if (S.tab === 'inicio' && !S.cat) { pintaInicio(); const q = $('#q'); q.oninput = () => { S.q = q.value; pintaInicio(); }; }
   if (S.tab === 'ajustes') { totpBox(); llavesBox(); }
@@ -690,7 +712,7 @@ function vInicio() {
 function pintaInicio() {
   const el = $('#res'), d = S.d, q = norm(S.q).trim(); if (!el) return;
   if (q) {
-    const r = d.arts.filter(a => norm([a.nombre, a.marca, a.color, a.talla, a.notas, (cat(a.cat) || {}).nombre, (prestamoDe(a.id) || {}).persona].join(' ')).includes(q));
+    const r = d.arts.filter(a => norm([a.nombre, a.marca, a.color, a.talla, a.notas, (catDe(a) || {}).nombre, (prestamoDe(a.id) || {}).persona].join(' ')).includes(q));
     el.innerHTML = `<div class="sec">${r.length} resultado${r.length === 1 ? '' : 's'}</div>` + (r.length ? `<div class="grid">${r.map(a => pc(a)).join('')}</div>` : `<div class="empty">${ic('buscar')}No hay nada con ese nombre en tu armario.</div>`);
     return;
   }
@@ -819,10 +841,10 @@ function waUrl(p, a) {
 }
 function artVer(id) {
   const a = art(id); if (!a) return closeModal();
-  const p = prestamoDe(id), c = cat(a.cat), hist = S.d.prestamos.filter(x => x.art === id && x.devuelto).sort((x, y) => x.desde < y.desde ? 1 : -1), t = p ? txtPrestamo(p) : null, wa = p ? waUrl(p, a) : '';
+  const p = prestamoDe(id), c = catDe(a), hist = S.d.prestamos.filter(x => x.art === id && x.devuelto).sort((x, y) => x.desde < y.desde ? 1 : -1), t = p ? txtPrestamo(p) : null, wa = p ? waUrl(p, a) : '';
   modal(`<div class="stage">${pc(a, { sinClick: 1, w: 800, gira: 1 })}</div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
     <h3 style="text-align:center;font-size:30px;margin:0">${esc(nomArt(a))}</h3>
-    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio)].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
+    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio), a.cod && 'ID ' + a.cod].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.notas ? `<p class="mut" style="text-align:center;font-size:14px;margin:10px 0 0">${esc(a.notas)}</p>` : ''}
     ${p ? `<div class="it ${t.tarde ? 'late' : ''}" style="margin-top:16px"><span style="color:var(--a);font-size:22px">${ic('mano')}</span><div class="t"><b>Prestado a ${esc(p.persona)}</b><small>Desde el ${fcorta(p.desde)} · ${t.dias}${t.vuelve ? ' · ' + t.vuelve : ''}</small>${p.nota ? `<small>${esc(p.nota)}</small>` : ''}</div>${wa ? `<a class="ib" href="${wa}" target="_blank" rel="noopener" title="Recordárselo por WhatsApp">${ic('chat')}</a>` : ''}</div>
       <button class="btn big" style="margin-top:12px" id="vdev">${ic('ok')} Me lo ha devuelto</button>`
@@ -878,20 +900,20 @@ const HUECOS = [
 const huecoDeCat = c => { const n = norm(c && c.nombre); return (['pies', 'abrigo', 'abajo', 'arriba', 'cabeza'].map(s => HUECOS.find(H => H[0] === s)).find(H => H[3].test(n)) || HUECOS[5])[0]; };
 const outs = () => S.d.outfits || (S.d.outfits = []);
 // un look es una lista de piezas, tantas como se quiera; el sitio de cada una (s) sale de su categoría
-const pzNueva = id => { const t = tipoDe(art(id)); return { s: t ? PAPEL_HUECO[t[1]] || 'extra' : huecoDeCat(cat(art(id).cat)), a: id, dx: 0, dy: 0, k: 1, z: 0, c: 0 }; };
+const pzNueva = id => { const t = tipoDe(art(id)); return { s: t ? PAPEL_HUECO[t[1]] || 'extra' : huecoDeCat(catDe(art(id))), a: id, dx: 0, dy: 0, k: 1, z: 0, c: 0 }; };
 const pzMapa = arr => { const v = {}; return (arr || []).filter(p => p && art(p.a) && !v[p.a] && (v[p.a] = 1)).map(p => Object.assign(pzNueva(p.a), { dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, k: Number(p.k) || 1, z: Number(p.z) || 0, c: p.c ? 1 : 0 }, p.en ? { en: String(p.en) } : {})); };
 const pzLista = pz => (pz || []).filter(p => art(p.a) && art(p.a).foto);
 
 /* medidas de cada foto (contorno real de la prenda y sus colores): se calculan una vez y se guardan en el móvil */
 let PX = {}; try { PX = JSON.parse(localStorage.getItem('arm_px') || '{}') || {}; } catch (e) {}
 const IMGP = {}; let pxT = null;
-function pxGuarda() { clearTimeout(pxT); pxT = setTimeout(() => { try { if (S.d) { const ok = {}; S.d.arts.forEach(a => { if (PX[a.foto]) ok[a.foto] = PX[a.foto]; if (a.foto2 && PX[a.foto2]) ok[a.foto2] = PX[a.foto2]; }); PX = ok; } localStorage.setItem('arm_px', JSON.stringify(PX)); } catch (e) {} }, 1500); }
+function pxGuarda() { clearTimeout(pxT); pxT = setTimeout(() => { try { if (S.d) { const ok = {}; S.d.arts.concat(Object.values(AJ)).forEach(a => { if (PX[a.foto]) ok[a.foto] = PX[a.foto]; if (a.foto2 && PX[a.foto2]) ok[a.foto2] = PX[a.foto2]; }); PX = ok; } localStorage.setItem('arm_px', JSON.stringify(PX)); } catch (e) {} }, 1500); }
 // imagen de la que se pueden leer los píxeles; si Drive no lo permite, la trae el servidor
 function imgPix(a, f = a.foto) {
   return IMGP[f] || (IMGP[f] = new Promise((ok, no) => {
     const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i);
     i.onerror = async () => {
-      try { const r = await call('fotoDato', { id: a.id, n: f === a.foto2 ? 2 : 1 }), j = new Image(); j.onload = () => ok(j); j.onerror = () => no(new Error('No se ha podido abrir la foto')); j.src = 'data:' + r.mime + ';base64,' + r.b64; }
+      try { const r = await (S.d.vit ? call0('fotoDato', Object.assign({ id: a.id, n: f === a.foto2 ? 2 : 1, token: '' }, S.d.vit)) : call('fotoDato', { id: a.id, n: f === a.foto2 ? 2 : 1, am: a._am || '' })), j = new Image(); j.onload = () => ok(j); j.onerror = () => no(new Error('No se ha podido abrir la foto')); j.src = 'data:' + r.mime + ';base64,' + r.b64; }
       catch (e) { no(e); }
     };
     i.src = fotoUrl(f, 640);
@@ -955,7 +977,7 @@ const altoExtra = (p, m, ref, tope) => { const t = tipoDe(art(p.a)), f = t && TA
 // collar «puesto»: un collar, cordón o cadena colocado encima de una prenda con cuello (camiseta, jersey, sudadera, chaqueta…)
 // solo se ve por donde pisa la prenda; lo que queda sobre el fondo se recorta, como si pasara por detrás del cuello
 const ES_COLLAR = /collar|cadena|cordon|colgante|gargantilla|choker|medalla|rosario|\bdijes?\b/;
-const esCollar = a => { const t = tipoDe(a); return !!t && t[1] === 'joya' && ES_COLLAR.test(norm(((cat(a.cat) || {}).nombre || '') + ' ' + (a.nombre || ''))); };
+const esCollar = a => { const t = tipoDe(a); return !!t && t[1] === 'joya' && ES_COLLAR.test(norm(((catDe(a) || {}).nombre || '') + ' ' + (a.nombre || ''))); };
 // el collar se ajusta al cuello de la prenda, solo un pelín más abierto: ni por dentro del cuello ni colgando enorme sobre el pecho (luego + y − siguen mandando)
 // Con cuello alto (jersey de cremallera, chaqueta) el collar va por fuera: más abierto que el cuello, y solo se ve desde los hombros hacia abajo
 const CUELLO_ALTO = .058, cuelloAlto = d => ((PX[d.f] || {}).ca || 0) >= CUELLO_ALTO;
@@ -1043,7 +1065,7 @@ function escHtml(pz, vivo) {
   const G = colocar(pz), f = n => n.toFixed(2);
   return pzLista(pz).filter(p => !G[p.a].oc).map(p => {
     const g = G[p.a];
-    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}${g.m ? ' pto' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%${mascCss(g, vivo ? 700 : 500)}">${vivo && g.a.foto2 ? TOCA : ''}</div>`;
+    return `<div class="pz${prestamoDe(p.a) ? ' lent' : ''}${g.op ? ' op' : ''}${g.m ? ' pto' : ''}" data-a="${esc(p.a)}" ${g.a.foto2 ? 'title="Toca para darle la vuelta"' : ''} style="left:${f(g.x - g.w / 2)}%;top:${f(g.y - g.h / 2)}%;width:${f(g.w)}%;height:${f(g.h)}%;z-index:${g.zi};--r:${g.r}deg;--d:${g.z}"><img alt="" draggable="false" src="${fotoUrl(fotoCara(g.a, p.c), vivo ? 700 : 500)}" onerror="fotoErr(this)" style="left:${f(-g.b[0] / g.b[2] * 100)}%;top:${f(-g.b[1] / g.b[3] * 100)}%;width:${f(100 / g.b[2])}%;height:${f(100 / g.b[3])}%${mascCss(g, vivo ? 700 : 500)}">${vivo && g.a.foto2 ? TOCA : ''}${vivo && AJ[p.a] ? `<i class="deam" title="De ${esc(AJ[p.a]._de)}">${esc(ini(AJ[p.a]._de))}</i>` : ''}</div>`;
   }).join('');
 }
 
@@ -1161,11 +1183,11 @@ const PAPEL_HUECO = { pies: 'pies', abajo: 'abajo', arriba: 'arriba', entero: 'a
 function tipoDe(a) {
   // de un texto, el tipo cuya palabra aparece antes («Sudadera Polo Ralph Lauren» es una sudadera, no un polo); las marcas con nombre de prenda se quitan
   const t = s => { s = norm(s).replace(MARCAS, ' ').trim(); let m = null, mi = 1e9; if (s) PRENDAS.forEach(P => { const i = s.search(P[0]); if (i >= 0 && i < mi) { mi = i; m = P; } }); return m || undefined; };
-  const tc = t((cat(a.cat) || {}).nombre), tn = t(a.nombre);
+  const tc = t((catDe(a) || {}).nombre), tn = t(a.nombre);
   if ((tc && !tc[1]) || (tn && !tn[1])) return null;
   const r = (tn && (!tc || tn[1] === tc[1]) ? tn : tc) || null; if (!r) return null;
   // matices que cambian la época, estén en la sección o en el nombre: «manga larga», «manga corta», «corto», «de invierno», «de lino»…
-  const x = norm(((cat(a.cat) || {}).nombre || '') + ' ' + (a.nombre || '')); let ep = r[3], am = r[2];
+  const x = norm(((catDe(a) || {}).nombre || '') + ' ' + (a.nombre || '')); let ep = r[3], am = r[2];
   const quita = l => { const e = ep.replace(l, ''); if (e) ep = e; };
   if (/manga larga|mangas largas|invierno|termic|\blana\b|forrad|borreg|\bpolar\b|\bpana\b|cuello alto/.test(x)) quita('V');
   if (/manga corta|mangas cortas|sin mangas|verano|\blino\b|tirantes|playa/.test(x)) quita('I');
@@ -1238,8 +1260,8 @@ function vOutfits() {
   return `<h1 class="title rise">Mis <i class="gt">outfits</i></h1>
     <div class="crea rise" style="--i:1;margin-top:16px"><div><h2>El <i class="gt">probador</i></h2><p>Junta unos zapatos, un pantalón, una sudadera… y mira cómo quedan y si combinan antes de sacarlos del armario.</p><div class="creab"><button class="btn" onclick="probador()">${ic('look')} Crear mi outfit</button>${sug ? `<button class="btn ghost" onclick="act(this,otraIdea)">${ic('dado')} Otra idea</button>` : ''}</div></div>
       ${sug ? `<div class="esc mini" onclick="if(!sinPago('ideas'))probador('', '', S.sug)" title="Probármelo">${escHtml(sug)}<em>Idea${S.sugI ? ' · ' + AMB[S.sugI.m] : ''}</em></div>` : ''}</div>
-    ${os.length ? `<div class="sec">Guardados · ${os.length}</div><div class="looks">${os.map((o, i) => { const l = pzLista(pzMapa(o.piezas)), fuera = l.filter(p => prestamoDe(p.a)).length;
-      return `<button class="lk rise" style="--i:${Math.min(i, 8) + 2}" onclick="probador('${esc(o.id)}')"><div class="esc">${escHtml(l)}</div><b>${esc(o.nombre)}</b><small>${l.length} prenda${l.length === 1 ? '' : 's'}${fuera ? ` · <u>${fuera} prestada${fuera === 1 ? '' : 's'}</u>` : ''}</small></button>`; }).join('')}</div>`
+    ${os.length ? `<div class="sec">Guardados · ${os.length}</div><div class="looks">${os.map((o, i) => { const l = pzLista(pzMapa(o.piezas)), fuera = l.filter(p => prestamoDe(p.a)).length, deAm = l.filter(p => AJ[p.a]).length;
+      return `<button class="lk rise" style="--i:${Math.min(i, 8) + 2}" onclick="probador('${esc(o.id)}')"><div class="esc">${escHtml(l)}</div><b>${esc(o.nombre)}</b><small>${l.length} prenda${l.length === 1 ? '' : 's'}${deAm ? ` · ${deAm} de amigos` : ''}${fuera ? ` · <u>${fuera} prestada${fuera === 1 ? '' : 's'}</u>` : ''}</small></button>`; }).join('')}</div>`
       : `<div class="empty">${ic('look')}${hay ? 'Todavía no has guardado ningún outfit.<br>Crea el primero en el probador.' : 'Tu armario está vacío.<br>Añade primero tus prendas y vuelve para combinarlas.'}</div>`}`;
 }
 function outfitsMide() {     // mide las fotos (contorno y colores) y, con eso ya sabido, prepara la primera idea
@@ -1253,28 +1275,29 @@ function outfitsMide() {     // mide las fotos (contorno y colores) y, con eso y
 /* el probador: a la izquierda el escenario; a la derecha, las categorías plegadas para marcar y desmarcar prendas */
 let P = null, pbZ = 10;
 const pbDe = id => P.pz.find(p => p.a === id);
-function probador(id, artPre, pzPre) {
+function probador(id, artPre, pzPre, src) {
   if (!S.d.arts.some(a => a.foto)) return toast('Añade primero alguna prenda a tu armario', 'bad');
   const o = id && outs().find(x => x.id === id);
   closeModal(); pbFuera();
-  P = { id: o ? o.id : '', nombre: o ? o.nombre : '', pz: pzMapa(o ? o.piezas : pzPre || []), abre: {}, hoja: '', sel: '', sucio: !!pzPre, mv: null };
+  P = { id: o ? o.id : '', nombre: o ? o.nombre : '', pz: pzMapa(o ? o.piezas : pzPre || []), abre: {}, hoja: '', src: src && AM[src] ? src : '', sel: '', sucio: !!pzPre, mv: null };
   if (artPre && art(artPre)) { if (!pbDe(artPre)) P.pz.push(pzNueva(artPre)); P.abre[art(artPre).cat] = 1; P.sucio = true; }
   const el = document.createElement('div'); el.id = 'prob';
   el.innerHTML = `<div class="pbh"><button class="ib" onclick="pbCierra()" title="Volver">${ic('atras')}</button><h2>${o ? esc(o.nombre) : 'El <i class="gt">probador</i>'}</h2>${o ? `<button class="ib" onclick="pbBorra()" title="Borrar este outfit">${ic('papelera')}</button>` : ''}</div>
     <div class="pbm"><div class="pbs"><div class="esc" id="pbesc"><div class="luz"></div><div id="pbpz"></div></div><div class="pbtool" id="pbtool" hidden><button class="ib" onclick="pbTam(1/1.08)" title="Más pequeña">−</button><button class="ib" onclick="pbTam(1.08)" title="Más grande">+</button><button class="ib" onclick="pbFrente()" title="Traer al frente">${ic('frente')}</button><button class="ib" onclick="pbReset()" title="Recolocar">${ic('centro')}</button><button class="ib" onclick="pbQuita()" title="Quitar">${ic('papelera')}</button></div></div>
-    <div class="pbp"><div class="arm" id="pbarm"></div><div class="acc" id="pbacc"></div><div id="pbhoja"></div>
-      <div class="pbact"><button class="btn ghost" onclick="pbSorpresa()">${ic('dado')} Sorpréndeme</button><button class="btn ghost" onclick="act(this,pbImagen)">${ic('foto')} Imagen</button><button class="btn" onclick="pbGuardar()">${ic('ok')} Guardar</button></div></div></div>`;
+    <div class="pbp"><div class="arm" id="pbarm"></div><div class="pills pbsrc" id="pbsrc"></div><div id="pbped"></div><div class="acc" id="pbacc"></div><div id="pbhoja"></div>
+      <div class="pbact" ${S.d.vit ? 'style="grid-template-columns:1fr 1fr"' : ''}><button class="btn ghost" onclick="pbSorpresa()">${ic('dado')} Sorpréndeme</button><button class="btn ${S.d.vit ? '' : 'ghost'}" onclick="act(this,pbImagen)">${ic('foto')} Imagen</button>${S.d.vit ? '' : `<button class="btn" onclick="pbGuardar()">${ic('ok')} Guardar</button>`}</div></div></div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   const e = $('#pbesc');
   e.addEventListener('pointerdown', pbDown); e.addEventListener('pointermove', pbMove); e.addEventListener('pointerup', pbUp); e.addEventListener('pointercancel', pbUp);
   e.addEventListener('pointerleave', () => { e.style.setProperty('--px', 0); e.style.setProperty('--py', 0); });
   pbDesliza($('#pbhoja'));
-  pbEsc('in'); pbTray(); pbArm();
+  pbEsc('in'); pbSrc(); pbTray(); pbArm();
+  if (P.src) mideVarias(AM[P.src].arts, a => { if (P && pbDe(a.id) && !P.mv) { pbEsc(); pbArm(); } });
   mideVarias(S.d.arts, a => { if (!P) return; if (pbDe(a.id) && !P.mv) pbEsc(); pbArm(); });
 }
 function pbFuera() { const el = $('#prob'); if (el) el.remove(); P = null; document.body.style.overflow = ''; }
 function pbCierra() {
-  if (!P || !P.sucio || !pzLista(P.pz).length) return pbFuera();
+  if (!P || !P.sucio || !pzLista(P.pz).length || S.d.vit) return pbFuera();
   modal(`<h3>¿Salir sin guardar?</h3><p class="mut">Perderás los cambios de este outfit.</p><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal();pbFuera()">Salir</button><button class="btn" onclick="closeModal()">Seguir aquí</button></div>`);
 }
 function pbEsc(anim, solo) {
@@ -1282,24 +1305,49 @@ function pbEsc(anim, solo) {
   if (P.sel && !pbDe(P.sel)) P.sel = '';
   c.innerHTML = escHtml(P.pz, true) || `<div class="pbvac"><div>${ic('percha')}Toca una categoría y marca<br>las prendas que quieras ver juntas</div></div>`;
   let i = 0; $$('#pbpz .pz').forEach(z => { if (z.dataset.a === P.sel) z.classList.add('sel'); if (anim && (!solo || solo === z.dataset.a)) { z.classList.add(anim); z.style.setProperty('--i', i++); } });
-  $('#pbtool').hidden = !P.sel;
+  $('#pbtool').hidden = !P.sel; pbPed();
 }
 function pbArm() { const el = $('#pbarm'); if (el) el.innerHTML = armHtml(P.pz); }
 // todas las categorías del armario, plegadas: se despliega la que se quiera y cada prenda se pone o se quita con su ✓
 const pbMq = matchMedia('(max-width:899px)');
 pbMq.addEventListener('change', () => { if (P) pbTray(); });
-const pbCats = () => S.d.cats.filter(c => S.d.arts.some(a => a.cat === c.id && a.foto));
+// de dónde salen las prendas de la bandeja: de mi armario o del de un amigo
+const pbFuente = () => P.src && AM[P.src] ? AM[P.src] : { cats: S.d.cats, arts: S.d.arts };
+const pbCats = () => { const F = pbFuente(); return F.cats.filter(c => F.arts.some(a => a.cat === c.id && a.foto)); };
+const pbVacio = () => `<p class="mut" style="margin:auto;text-align:center;font-size:13.5px;padding:14px">${P.src ? esc(AM[P.src].nombre) + ' todavía no tiene prendas a la vista.' : 'Tu armario está vacío.'}</p>`;
+function pbSrc() {
+  const el = $('#pbsrc'), ok = (S.d.amigos || []).filter(a => a.estado === 'ok'); if (!el) return;
+  el.innerHTML = ok.length ? `<button class="pill yo ${P.src ? '' : 'on'}" onclick="pbFuentePon('')">Mi ropa</button>` + ok.map(a => `<button class="pill ${P.src === a.id ? 'on' : ''}" data-am="${esc(a.id)}" onclick="pbFuentePon('${esc(a.id)}')" title="Probarme ropa de ${esc(a.nombre)}"><i class="avt sm">${esc(ini(a.nombre))}</i>${esc(a.nombre)}</button>`).join('') : '';
+}
+async function pbFuentePon(id) {
+  if (!P || P.src === id) return;
+  if (id) { const b = $(`#pbsrc [data-am="${id}"]`); if (b) b.innerHTML = '<span class="spin"></span>';
+    try { await amCarga(id); } catch (e) { toast(e.message, 'bad'); if (P) pbSrc(); return; } if (!P) return;
+    mideVarias(AM[id].arts, a => { if (P && pbDe(a.id) && !P.mv) { pbEsc(); pbArm(); } }); }
+  P.src = id; P.abre = {}; P.hoja = ''; pbSrc(); pbTray();
+}
+// aviso bajo el look cuando lleva cosas de amigos: desde ahí se les piden prestadas
+function pbPed() {
+  const el = $('#pbped'); if (!el) return;
+  const l = pzLista(P.pz).filter(p => AJ[p.a]), ns = [...new Set(l.map(p => AJ[p.a]._de))];
+  el.innerHTML = l.length ? `<button class="pbpd" onclick="pbPide()">${ic('mano')}<span>Llevas <b>${l.length} prenda${l.length === 1 ? '' : 's'} de ${esc(ns.join(' y '))}</b></span><u>Pedir prestado</u></button>` : '';
+}
+function pbPide() {
+  const g = {}; pzLista(P.pz).forEach(p => { const a = AJ[p.a]; if (a) (g[a._am] || (g[a._am] = [])).push(a.id); });
+  const ks = Object.keys(g); if (ks.length === 1) return amPide(ks[0], g[ks[0]]);
+  modal(`<h3>¿A quién se lo pides?</h3><div class="list" style="margin-top:12px">${ks.map(k => `<div class="it"><i class="avt">${esc(ini(AJ[g[k][0]]._de))}</i><div class="t"><b>${esc(AJ[g[k][0]]._de)}</b><small>${g[k].length} prenda${g[k].length === 1 ? '' : 's'}</small></div><button class="btn sm" onclick='amPide("${esc(k)}", ${esc(JSON.stringify(g[k]))})'>Pedir</button></div>`).join('')}</div><button class="btn ghost big" style="margin-top:14px" onclick="closeModal()">Cerrar</button>`);
+}
 const pbTh = a => { const l = prestamoDe(a.id); return `<button class="th2 ${pbDe(a.id) ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbTog('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onerror="fotoErr(this)">${l ? '<small>Prestado</small>' : ''}</button>`; };
 // en el móvil: fila de iconos (con el nº de prendas puestas) y, al tocar uno, su hoja con ◀ ▶ para pasar de categoría y ✕ para cerrarla
 function pbTrayM() {
-  const el = $('#pbacc'), h = $('#pbhoja'), cs = pbCats(), sx = el.scrollLeft;
+  const el = $('#pbacc'), h = $('#pbhoja'), cs = pbCats(), sx = el.scrollLeft, F = pbFuente();
   const c = cs.find(x => x.id === P.hoja); if (!c) P.hoja = '';
-  el.innerHTML = cs.map(k => { const n = S.d.arts.filter(a => a.cat === k.id && a.foto && pbDe(a.id)).length;
+  el.innerHTML = !cs.length ? pbVacio() : cs.map(k => { const n = F.arts.filter(a => a.cat === k.id && a.foto && pbDe(a.id)).length;
     return `<button class="aci ${n ? 'ok' : ''}" title="${esc(k.nombre)}" onclick="pbHoja('${esc(k.id)}')"><span>${esc(k.icono || '✨')}</span><small>${esc(k.nombre)}</small>${n ? `<em>${n}</em>` : ''}</button>`; }).join('');
   el.scrollLeft = sx;
   $('#prob').classList.toggle('hj', !!c);
   if (!c) { h.innerHTML = ''; return; }
-  const as = S.d.arts.filter(a => a.cat === c.id && a.foto).reverse(), n = as.filter(a => pbDe(a.id)).length;
+  const as = F.arts.filter(a => a.cat === c.id && a.foto).reverse(), n = as.filter(a => pbDe(a.id)).length;
   const g0 = h.querySelector('.hjg'), igual = g0 && g0.dataset.c === c.id, st = igual ? g0.scrollTop : 0, i = cs.indexOf(c);
   h.innerHTML = `<div class="hjh"><button class="ib" onclick="pbHojaMov(-1)" title="Categoría anterior" ${cs.length < 2 ? 'disabled' : ''}>${ic('atras')}</button>
     <div class="hjt"><b><span>${esc(c.icono || '✨')}</span>${esc(c.nombre)}</b><small>${n ? `<u>${n} puesta${n === 1 ? '' : 's'}</u> · ` : ''}${i + 1} de ${cs.length}</small></div>
@@ -1319,9 +1367,9 @@ function pbTray() {
   if (pbMq.matches) return pbTrayM();
   $('#prob').classList.remove('hj'); $('#pbhoja').innerHTML = '';
   const el = $('#pbacc'), sc = {}; $$('#pbacc .strip').forEach(s => { sc[s.dataset.c] = s.scrollLeft; });
-  const cs = S.d.cats.filter(c => S.d.arts.some(a => a.cat === c.id && a.foto));
-  el.innerHTML = cs.map(c => {
-    const as = S.d.arts.filter(a => a.cat === c.id && a.foto).reverse(), n = as.filter(a => pbDe(a.id)).length, ab = P.abre[c.id];
+  const cs = pbCats(), F = pbFuente();
+  el.innerHTML = !cs.length ? pbVacio() : cs.map(c => {
+    const as = F.arts.filter(a => a.cat === c.id && a.foto).reverse(), n = as.filter(a => pbDe(a.id)).length, ab = P.abre[c.id];
     return `<div class="ac ${ab ? 'ab' : ''}"><button class="ach" onclick="pbAbre('${esc(c.id)}')"><span>${esc(c.icono || '✨')}</span><b>${esc(c.nombre)}</b>${n ? `<em>${n}</em>` : ''}<small>${as.length}</small>${ic('atras')}</button>${ab ? `<div class="strip" data-c="${esc(c.id)}">${as.map(a => { const l = prestamoDe(a.id); return `<button class="th2 ${pbDe(a.id) ? 'on' : ''} ${l ? 'lent' : ''}" title="${esc(nomArt(a))}" onclick="pbTog('${esc(a.id)}')"><img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onerror="fotoErr(this)">${l ? '<small>Prestado</small>' : ''}</button>`; }).join('')}</div>` : ''}</div>`;
   }).join('');
   $$('#pbacc .strip').forEach(s => { if (sc[s.dataset.c]) s.scrollLeft = sc[s.dataset.c]; });
@@ -1388,7 +1436,7 @@ function pbGuardar() {
   modal(`<h3>${P.id ? 'Guardar outfit' : 'Ponle nombre a tu outfit'}</h3><label>Nombre</label><input id="on" maxlength="40" value="${esc(P.nombre)}" placeholder="Cena del sábado, oficina, finde…">
     <div class="row" style="margin-top:18px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" id="ook">Guardar</button></div>`);
   $('#ook').onclick = e => act(e.currentTarget, async () => {
-    const r = await call('outfitGuardar', { id: P.id, nombre: $('#on').value, piezas: l });
+    const r = await call('outfitGuardar', { id: P.id, nombre: $('#on').value, piezas: l.map(p => AJ[p.a] ? Object.assign({}, p, { o: AJ[p.a]._o }) : p) });
     const i = outs().findIndex(x => x.id === r.item.id); if (i >= 0) S.d.outfits[i] = r.item; else S.d.outfits.push(r.item);
     closeModal(); pbFuera(); S.tab = 'outfits'; S.cat = ''; render(); confetti(70); toast('Outfit guardado', 'ok');
   });
@@ -1431,6 +1479,117 @@ async function pbImagen() {
   toast('Imagen descargada', 'ok');
 }
 
+/* ═════════ AMIGOS: cada armario tiene su ID; dos amigos ven el armario del otro y se prueban su ropa ═════════ */
+let codPedido = false;
+function ajPon(l, w) {
+  (l || []).forEach(a => { const c = w ? w.cats.find(x => x.id === a.cat) : null;
+    a._am = w ? w.id : a.am; a._o = w ? w.cod : a.o; a._de = w ? w.nombre : a.de; a._c = c || { id: a.cat, nombre: a.cn || '', icono: a.ci || '' }; AJ[a.id] = a; });
+}
+// lo de quien ya no es amigo deja de estar a mano
+function ajLimpia() {
+  const ok = {}; (S.d.amigos || []).forEach(a => { if (a.estado === 'ok') ok[a.id] = a; });
+  Object.keys(AJ).forEach(k => { const m = ok[AJ[k]._am]; if (!m) delete AJ[k]; else AJ[k]._de = m.nombre; });
+  Object.keys(AM).forEach(k => { if (!ok[k]) delete AM[k]; else AM[k].nombre = ok[k].nombre; });
+  if (S.am && !ok[S.am]) S.am = '';
+}
+// tras cargar el armario: prendas de amigos de mis outfits, IDs que falten y el enlace «agrégame» pendiente
+function trasMe() {
+  ajPon(S.d.ajenas); ajLimpia();
+  if (!codPedido && (!S.d.cod || S.d.arts.some(a => !a.cod))) {
+    codPedido = true;
+    call('codigos').then(r => { codPedido = false; if (!S.d) return; S.d.cod = r.cod; const m = {}; r.arts.forEach(x => { m[x[0]] = x[1]; }); S.d.arts.forEach(a => { if (m[a.id]) a.cod = m[a.id]; }); if (S.tab === 'amigos' && !$('#modal') && !P) render(); }).catch(() => {});
+  }
+  let pend = ''; try { pend = localStorage.getItem('arm_am') || ''; localStorage.removeItem('arm_am'); } catch (e) {}
+  if (pend) setTimeout(() => { if (!S.d) return; S.tab = 'amigos'; S.cat = ''; S.am = ''; render(); amigoForm(pend); }, 700);
+}
+async function amCarga(id, fuerza) {
+  if (!AM[id] || fuerza || Date.now() - AM[id].t > 120000) { const w = await call('amigoArmario', { id }); w.t = Date.now(); AM[id] = w; Object.keys(AJ).forEach(k => { if (AJ[k]._am === id) delete AJ[k]; }); ajPon(w.arts, w); }
+  return AM[id];
+}
+function vAmigos() {
+  const l = S.d.amigos || [], ok = l.filter(a => a.estado === 'ok'), rec = l.filter(a => a.estado === 'recibida'), env = l.filter(a => a.estado === 'enviada'), cod = S.d.cod || '';
+  return `<h1 class="title rise">Mis <i class="gt">amigos</i></h1>
+    <div class="crea idc rise" style="--i:1;margin-top:16px"><div><h2>Tu <i class="gt">ID</i></h2><p>Pásaselo a tus amigos o pídeles el suyo. Cuando uno acepta al otro, cada uno ve el armario del otro y puede probarse su ropa junto a la suya.</p>
+      <div class="creab"><button class="btn" onclick="amigoForm()">${ic('mas')} Agregar amigo</button><button class="btn ghost" onclick="amigoComparte()">${IC.share} Enviar mi ID</button></div></div>
+      <button class="idcod" onclick="copiaId()" title="Copiar mi ID">${cod ? cod.split('').map(c => `<b>${esc(c)}</b>`).join('') : '<span class="spin" style="margin:14px 40px"></span>'}<em>Toca para copiar</em></button></div>
+    ${rec.length ? `<div class="sec">Quieren ser tus amigos · ${rec.length}</div><div class="list">${rec.map(a => `<div class="it"><i class="avt">${esc(ini(a.nombre))}</i><div class="t"><b>${esc(a.nombre)}</b><small>ID ${esc(a.cod)} · quiere ver tu armario y enseñarte el suyo</small></div><button class="btn ghost sm" onclick="act(this,()=>amigoResp('${esc(a.id)}',0))">Rechazar</button><button class="btn sm" onclick="act(this,()=>amigoResp('${esc(a.id)}',1))">${ic('ok')} Aceptar</button></div>`).join('')}</div>` : ''}
+    <div class="sec">Amigos${ok.length ? ' · ' + ok.length : ''}</div>
+    ${ok.length ? `<div class="amgs">${ok.map((a, i) => `<div class="amg rise" style="--i:${Math.min(i, 8) + 2}"><div class="hd"><i class="avt">${esc(ini(a.nombre))}</i><div><b>${esc(a.nombre)}</b><small>ID ${esc(a.cod)}</small></div><button class="ib" onclick="amigoQuita('${esc(a.id)}')" title="Dejar de ser amigos">${ic('papelera')}</button></div>
+      <div class="bt"><button class="btn" onclick="act(this,()=>amigoAbre('${esc(a.id)}'))">${ic('percha')} Ver su armario</button><button class="btn ghost" onclick="act(this,()=>amProbar('${esc(a.id)}'))">${ic('look')} Probarme su ropa</button></div></div>`).join('')}</div>`
+      : `<div class="empty">${ic('amigos')}Todavía no tienes amigos en la app.<br>Envía tu ID o pulsa «Agregar amigo» y escribe el suyo.</div>`}
+    ${env.length ? `<div class="sec">Solicitudes enviadas</div><div class="list">${env.map(a => `<div class="it"><i class="avt">${esc(ini(a.nombre))}</i><div class="t"><b>${esc(a.nombre)}</b><small>ID ${esc(a.cod)} · esperando a que acepte</small></div><button class="btn ghost sm" onclick="act(this,()=>amigoFuera('${esc(a.id)}'))">Cancelar</button></div>`).join('')}</div>` : ''}`;
+}
+function copiaId() { if (!S.d.cod) return; navigator.clipboard.writeText(S.d.cod).then(() => toast('ID copiado: ' + S.d.cod, 'ok')).catch(() => toast('Tu ID es ' + S.d.cod)); }
+// se comparte solo texto + enlace: WhatsApp saca la tarjeta de la app y al pulsarla se abre ya con el ID puesto
+async function amigoComparte() {
+  if (!S.d.cod) return toast('Tu ID se está creando: prueba en unos segundos');
+  const u = SHARE_URL + '#amigo=' + S.d.cod, txt = 'Agrégame en Mi Armario 👕 Mi ID es ' + S.d.cod + '. Así vemos el armario del otro y nos probamos su ropa 👉';
+  if (navigator.share) { try { await navigator.share({ title: APP, text: txt, url: u }); } catch (e) {} }
+  else window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + u), '_blank', 'noopener');
+}
+function amigoForm(pre) {
+  modal(`<h3>Agregar amigo</h3><p class="mut" style="margin-top:0">Escribe el ID de tu amigo (6 letras y números). Le llegará tu solicitud y, cuando la acepte, veréis cada uno el armario del otro.</p>
+    <input id="amc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="······" value="${esc(String(pre || '').toUpperCase())}">
+    <p class="mut" style="font-size:12.5px;text-align:center;margin:10px 0 0">Tu ID es <b style="color:var(--a2);letter-spacing:2px">${esc(S.d.cod || '…')}</b></p>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" id="amok">Enviar solicitud</button></div>`);
+  const i = $('#amc'); i.oninput = () => { i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+  i.onkeydown = e => { if (e.key === 'Enter') $('#amok').click(); };
+  $('#amok').onclick = e => act(e.currentTarget, async () => {
+    if (i.value.length !== 6) throw new Error('El ID tiene 6 letras y números');
+    const r = await call('amigoPedir', { cod: i.value }); S.d.amigos = r.amigos; closeModal(); S.tab = 'amigos'; S.am = ''; render();
+    if (r.hecho === 'ok') { confetti(90); toast('¡Ya sois amigos! Ya puedes ver su armario', 'ok'); } else toast('Solicitud enviada: falta que la acepte', 'ok');
+  });
+  if (!pre) setTimeout(() => $('#amc') && $('#amc').focus(), 100);
+}
+async function amigoResp(id, ok) {
+  const r = await call('amigoResponder', { id, ok: !!ok }); S.d.amigos = r.amigos; ajLimpia(); render();
+  if (ok) { confetti(90); toast('¡Ya sois amigos! Ya puedes ver su armario', 'ok'); } else toast('Solicitud rechazada');
+}
+async function amigoFuera(id) { const r = await call('amigoBorrar', { id }); S.d.amigos = r.amigos; ajLimpia(); closeModal(); render(); }
+function amigoQuita(id) {
+  const a = (S.d.amigos || []).find(x => x.id === id); if (!a) return;
+  modal(`<h3>¿Dejar de ser amigos?</h3><p class="mut">Ni tú verás el armario de <b style="color:#fff">${esc(a.nombre)}</b> ni ${esc(a.nombre)} verá el tuyo. Sus prendas saldrán de los outfits donde las tengas puestas.</p><div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn red" id="amq">Dejar de ser amigos</button></div>`);
+  $('#amq').onclick = e => act(e.currentTarget, async () => { await amigoFuera(id); toast('Ya no sois amigos'); });
+}
+async function amigoAbre(id) { await amCarga(id); S.tab = 'amigos'; S.am = id; S.amF = ''; render(); scrollTo(0, 0); }
+async function amProbar(id) { await amCarga(id); if (!AM[id].arts.length) throw new Error(AM[id].nombre + ' todavía no tiene prendas a la vista'); if (!S.d.arts.some(a => a.foto) && !AM[id].arts.length) return; amProb('', id); }
+// abre el probador aunque mi armario esté vacío: se puede montar un look solo con ropa del amigo
+function amProb(artPre, src) {
+  if (S.d.arts.some(a => a.foto)) return probador('', artPre, null, src);
+  const tmp = { id: '~', foto: '~' }; S.d.arts.push(tmp); try { probador('', artPre, null, src); } finally { S.d.arts.splice(S.d.arts.indexOf(tmp), 1); if (P) pbTray(); }
+}
+/* el armario de un amigo: solo se mira; desde cada prenda, probársela o pedírsela */
+function vAmigo() {
+  const w = AM[S.am], f = S.amF || '', cs = w.cats.filter(c => w.arts.some(a => a.cat === c.id));
+  const as = w.arts.slice().reverse().filter(a => !f || a.cat === f), oc = {}; w.cats.forEach((c, i) => { oc[c.id] = i; });
+  as.map((a, i) => [a, i]).sort((p, q) => (oc[p[0].cat] ?? 999) - (oc[q[0].cat] ?? 999) || p[1] - q[1]).forEach((p, i) => { as[i] = p[0]; });
+  const pill = (id, t, e) => `<button class="pill ${f === id ? 'on' : ''}" onclick="S.amF='${id}';render()">${e ? `<span>${e}</span>` : ''}${t}</button>`;
+  return `<div class="cathd"><button class="ib" onclick="S.am='';render();scrollTo(0,0)" title="Volver">${ic('atras')}</button><div style="flex:1;min-width:0"><h1 class="title" style="margin:0">El armario de <i class="gt">${esc(w.nombre)}</i></h1><small>${w.arts.length} prenda${w.arts.length === 1 ? '' : 's'} · ID ${esc(w.cod)} · solo ver</small></div><button class="ib" onclick="act(this,()=>amProbar('${esc(w.id)}'))" title="Probarme su ropa">${ic('look')}</button></div>
+    <div class="pills" style="margin-bottom:16px">${pill('', 'Todo')}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}</div>
+    ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.lent ? 'lent' : ''}" onclick="amVer('${esc(a.id)}')">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.lent ? '<span class="rb">PRESTADO</span>' : a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(nomArt(a))}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}${esc(w.nombre)} todavía no tiene prendas a la vista.</div>`}`;
+}
+function amVer(id) {
+  const a = AJ[id]; if (!a) return;
+  const c = a._c, nom = nomArt(a);
+  modal(`<div class="stage"><div class="pc ${a.lent ? 'lent' : ''} ${a.foto2 ? 'dual' : ''}" ${a.foto2 ? `data-f="${esc(a.foto)}|${esc(a.foto2)}" onclick="caraPc(this)" title="Toca para darle la vuelta"` : ''}>${a.foto2 ? TOCA : ''}<img class="on" alt="" src="${fotoUrl(a.foto, 800)}" onerror="fotoErr(this)">${a.lent ? '<span class="rb">PRESTADO</span>' : ''}</div></div>${a.foto2 ? '<p class="mut" style="text-align:center;font-size:12.5px;margin:-4px 0 8px">Toca la foto para verla por detrás</p>' : ''}
+    <h3 style="text-align:center;font-size:30px;margin:0">${esc(nom)}</h3>
+    <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${['De ' + a._de, c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color, a.precio && 'En venta · ' + eur(a.precio), a.cod && 'ID ' + a.cod].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
+    ${a.lent ? `<p class="mut" style="text-align:center;font-size:13px;margin:10px 0 0">Ahora mismo la tiene prestada.</p>` : ''}
+    <button class="btn big" style="margin-top:16px" onclick="closeModal();amProb('${esc(id)}')">${ic('look')} Probármela con mi ropa</button>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn ghost" onclick="amPide('${esc(a._am)}',['${esc(id)}'])">${ic('mano')} Pedírsela</button></div>`);
+}
+// mensaje para pedir prestadas una o varias prendas a un amigo (con su ID, para que sepa cuál es)
+async function amPide(am, ids) {
+  let w = AM[am]; if (!w) { try { w = await amCarga(am); } catch (e) { return toast(e.message, 'bad'); } }
+  const as = ids.map(i => AJ[i]).filter(Boolean); if (!as.length) return;
+  const lista = as.map(a => '«' + nomArt(a) + '»' + (a.cod ? ' (ID ' + a.cod + ')' : '')), t = String(w.telefono || '').replace(/\D/g, '');
+  const txt = '¡Hola ' + String(w.nombre).split(' ')[0] + '! He estado mirando tu armario en Mi Armario y me encanta' + (as.length === 1 ? ' ' + lista[0] : 'n:\n' + lista.map(x => '· ' + x).join('\n') + '\n') + (as.length === 1 ? '. ¿Me la prestas? 😊' : '¿Me las prestas? 😊');
+  const wa = 'https://wa.me/' + (t ? (t.length === 9 ? '34' + t : t) : '') + '?text=' + encodeURIComponent(txt);
+  modal(`<h3>Pedírselo a ${esc(w.nombre)}</h3><div class="prompt" id="ampt" style="max-height:none;white-space:pre-wrap;font-size:13.5px;margin:12px 0">${esc(txt)}</div>
+    <a class="btn big" href="${esc(wa)}" target="_blank" rel="noopener" onclick="closeModal()">${ic('chat')} Enviar por WhatsApp</a>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn ghost" onclick="navigator.clipboard.writeText($('#ampt').textContent).then(()=>toast('Mensaje copiado','ok'))">${ic('copiar')} Copiar</button></div>`);
+}
+
 /* ═════════ COMPARTIR MI ARMARIO (enlace de solo ver) Y PRENDAS EN VENTA ═════════ */
 // dos enlaces independientes: el normal respeta las secciones ocultas de Ajustes; el completo lo enseña todo
 const verUrl = todo => SHARE_URL + '#ver=' + (S.d.pan || '') + '~' + (todo ? S.d.comparteTodo : S.d.comparte);
@@ -1469,7 +1628,7 @@ let V = null;
 async function vitrina(h) {
   const [p, k] = decodeURIComponent(h).split('~');
   $('#app').innerHTML = '<div style="min-height:100dvh;display:grid;place-items:center;padding:20px"><div class="glass authbox" style="text-align:center"><img class="logo" src="icon-192.png" alt=""><span class="spin"></span><p class="mut" style="margin-top:12px">Abriendo el armario…</p></div></div>';
-  try { V = await call0('escaparate', { p: p || '', k: k || '', token: '' }); V.f = ''; V.arts.reverse(); vitPinta(); puertas(); }
+  try { V = await call0('escaparate', { p: p || '', k: k || '', token: '' }); V.f = ''; V.arts.reverse(); V.pk = { p: p || '', k: k || '' }; vitPinta(); puertas(); }
   catch (e) { $('#app').innerHTML = `<div class="auth" style="grid-template-columns:1fr;max-width:460px"><div class="glass authbox" style="text-align:center"><img class="logo" src="icon-192.png" alt=""><h1 style="font-size:28px">No se puede ver</h1><p class="mut">${esc(e.message)}.</p><a class="btn big" href="${esc(SHARE_URL)}" style="margin-top:8px">Ir a Mi Armario</a></div></div>`; }
 }
 function vitPinta() {
@@ -1481,7 +1640,8 @@ function vitPinta() {
   $('#app').innerHTML = `<div class="shell" style="padding:22px 16px 60px;max-width:1180px">
     <div class="brand" style="margin-bottom:18px"><img src="icon-192.png" alt=""><span>${APP}</span></div>
     <h1 class="title rise">El armario de <i class="gt">${esc(V.empresa)}</i></h1>
-    <p class="mut rise" style="--i:1;margin:4px 0 16px">${V.arts.length} prenda${V.arts.length === 1 ? '' : 's'}${nv ? ` · <b style="color:var(--a2)">${nv} en venta</b>` : ''} · solo lectura</p>
+    <p class="mut rise" style="--i:1;margin:4px 0 12px">${V.arts.length} prenda${V.arts.length === 1 ? '' : 's'}${nv ? ` · <b style="color:var(--a2)">${nv} en venta</b>` : ''} · solo lectura</p>
+    ${V.arts.some(a => a.foto) ? `<div class="compbar rise" style="--i:1"><button class="btn sm" onclick="vitProb()">${ic('look')} Crear un outfit con esta ropa</button></div>` : ''}
     <div class="pills rise" style="--i:2;margin-bottom:16px">${pill('', 'Todo')}${nv ? pill('€', 'En venta', '🏷️') : ''}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}</div>
     ${as.length ? `<div class="grid">${as.map(a => `<button class="pc" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
     <p style="text-align:center;margin-top:34px"><a class="link" href="${esc(SHARE_URL)}">¿Quieres tu propio armario? Créalo aquí</a></p><a class="creador" href="https://puntofibra.github.io/web/" target="_blank" rel="noopener"><span>Una creación de <b>FuturMovil</b></span><small>Descubre más apps y juegos ${ic('atras')}</small></a></div>`;
@@ -1495,7 +1655,13 @@ function vitVer(id) {
     <p style="text-align:center;margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${[c && c.nombre, a.marca, a.talla && 'Talla ' + a.talla, a.color].filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</p>
     ${a.precio ? `<div class="planbox"><span>En venta · segunda mano</span><b class="gt">${eur(a.precio)}</b></div>` : ''}
     ${a.precio && wa ? `<a class="btn big" style="margin-top:14px" href="${wa}" target="_blank" rel="noopener">${ic('chat')} Me interesa</a>` : ''}
+    ${a.foto ? `<button class="btn ${a.precio && wa ? 'ghost' : ''} big" style="margin-top:${a.precio && wa ? 10 : 16}px" onclick="vitProb('${esc(a.id)}')">${ic('look')} Probarla en un outfit</button>` : ''}
     <button class="btn ghost big" style="margin-top:10px" onclick="closeModal()">Cerrar</button>`);
+}
+// quien mira un armario compartido también puede montar outfits con lo que ve: es solo para probar, no se guarda ni cambia nada
+function vitProb(artPre) {
+  if (!S.d || !S.d.vit) S.d = { vit: V.pk, role: '', cats: V.cats, arts: V.arts.slice().reverse(), prestamos: [], outfits: [], amigos: [], noSugerir: [], config: { empresa: V.empresa }, hoy: hoyL() };
+  probador('', artPre || '');
 }
 
 /* ═════════ FOTOS PRO: textos para ChatGPT ═════════ */
@@ -1633,7 +1799,7 @@ function catSensible(c) {
 function privCard() {
   const oc = S.d.ocultas || [], nOc = S.d.cats.filter(c => oc.includes(c.id)).length;
   return `<div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('ojo')} Privacidad al compartir</h3>
-    <p class="mut" style="font-size:13.5px;margin-top:0">Tú decides qué se enseña. Las secciones que apagues aquí <b style="color:var(--tx)">no salen en tu enlace compartido</b>: quien lo abra no verá ni la sección ni sus prendas. Tú las sigues viendo como siempre.</p>
+    <p class="mut" style="font-size:13.5px;margin-top:0">Tú decides qué se enseña. Las secciones que apagues aquí <b style="color:var(--tx)">no salen en tu enlace compartido ni las ven tus amigos</b>: no verán ni la sección ni sus prendas. Tú las sigues viendo como siempre.</p>
     <div class="privl">${S.d.cats.map(c => { const off = oc.includes(c.id), n = S.d.arts.filter(a => a.cat === c.id).length;
       return `<button class="priv ${off ? 'off' : ''}" onclick="privTog('${esc(c.id)}')"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>${off ? 'Oculta · solo la ves tú' : n + ' prenda' + (n === 1 ? '' : 's') + ' · visible' + (catSensible(c) ? ' · <u>recomendado ocultar</u>' : '')}</small></span><i class="sw2"></i></button>`; }).join('')}</div>
     <p class="mut" style="font-size:12.5px;margin-bottom:0">${S.d.comparte ? 'Tu enlace con secciones ocultas está activo: los cambios se aplican al momento.' : 'Ahora mismo no tienes activo el enlace con secciones ocultas.'}${S.d.comparteTodo ? ' Ojo: también tienes activo el enlace completo, que lo enseña todo.' : ''} <button class="link" onclick="comparteModal()">Ver mis enlaces</button>${nOc ? ` ${nOc} sección${nOc === 1 ? '' : 'es'} oculta${nOc === 1 ? '' : 's'}.` : ''}</p></div>`;
