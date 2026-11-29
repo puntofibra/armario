@@ -861,7 +861,7 @@ const huecoDeCat = c => { const n = norm(c && c.nombre); return (['pies', 'abrig
 const outs = () => S.d.outfits || (S.d.outfits = []);
 // un look es una lista de piezas, tantas como se quiera; el sitio de cada una (s) sale de su categoría
 const pzNueva = id => { const t = tipoDe(art(id)); return { s: t ? PAPEL_HUECO[t[1]] || 'extra' : huecoDeCat(cat(art(id).cat)), a: id, dx: 0, dy: 0, k: 1, z: 0, c: 0 }; };
-const pzMapa = arr => { const v = {}; return (arr || []).filter(p => p && art(p.a) && !v[p.a] && (v[p.a] = 1)).map(p => Object.assign(pzNueva(p.a), { dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, k: Number(p.k) || 1, z: Number(p.z) || 0, c: p.c ? 1 : 0 })); };
+const pzMapa = arr => { const v = {}; return (arr || []).filter(p => p && art(p.a) && !v[p.a] && (v[p.a] = 1)).map(p => Object.assign(pzNueva(p.a), { dx: Number(p.dx) || 0, dy: Number(p.dy) || 0, k: Number(p.k) || 1, z: Number(p.z) || 0, c: p.c ? 1 : 0 }, p.en ? { en: String(p.en) } : {})); };
 const pzLista = pz => (pz || []).filter(p => art(p.a) && art(p.a).foto);
 
 /* medidas de cada foto (contorno real de la prenda y sus colores): se calculan una vez y se guardan en el móvil */
@@ -927,11 +927,12 @@ async function mideVarias(as, cada) {
 /* colocación en % del escenario (3:4). Con una sola prenda de cada tipo se monta el look «de revista»: cada una en su sitio
    [x, y, ancho máx, alto máx, capa, giro] y, si hay chaqueta y parte de arriba, la chaqueta se abre a un lado.
    Con varias del mismo tipo (dos chaquetas, tres pantalones…) se ponen en fila, solapadas lo justo para que quepan grandes. */
-const FILAS = { cabeza: [7.5, 11, 26, 6], arriba: [30, 36, 62, 4], abajo: [63, 43, 46, 3], pies: [90.5, 13, 40, 5] };
+const FILAS = { cabeza: [5.5, 11, 26, 6], arriba: [30, 36, 62, 4], abajo: [70.1, 43, 46, 3], pies: [99.6, 13, 40, 5] };      // sin pisarse: el pantalón empieza donde acaba la prenda de arriba y los zapatos, justo debajo (al final todo se encoge lo necesario para caber)
 // alto de cada complemento en proporción a la prenda de arriba (un collar mide menos de la mitad que un jersey), y entre ellos:
 // collar o cordón > pulsera o reloj > anillo o pendientes. Luego cada uno se puede agrandar o encoger con + y −.
 const TAM_EXTRA = { joya: .46, cuello: .5, perfume: .3, muneca: .28, pulsera: .28, tobillo: .28, ojos: .24, dedo: .19, oreja: .19 };
-const ORDEN_EXTRA = ['perfume', 'ojos', 'pelo', 'oreja', 'cuello', 'joya', 'muneca', 'pulsera', 'dedo', 'cintura', 'manos', 'bolso', 'tobillo', 'calcetin', 'sujetador', 'interior'];
+const ORDEN_EXTRA = ['perfume', 'joya', 'cuello', 'muneca', 'pulsera', 'dedo', 'oreja', 'tobillo', 'bolso', 'ojos', 'pelo', 'cintura', 'manos', 'calcetin', 'sujetador', 'interior'];      // orden fijo de la columna: perfumes, collares, pulseras, anillos, bolsos y el resto
+const ordenExtra = a => { const t = tipoDe(a), i = ORDEN_EXTRA.indexOf(t ? t[1] : ''); return i < 0 ? 99 : i; };
 const altoExtra = (p, m, ref, tope) => { const t = tipoDe(art(p.a)), f = t && TAM_EXTRA[t[1]], T = f ? f * ref : tope; return Math.min(T, T / (m.ar * .75), 24 / m.ar); };
 // collar «puesto»: un collar, cordón o cadena colocado encima de una prenda con cuello (camiseta, jersey, sudadera, chaqueta…)
 // solo se ve por donde pisa la prenda; lo que queda sobre el fondo se recorta, como si pasara por detrás del cuello
@@ -967,16 +968,20 @@ function colocar0(pz) {
     E[pt.a] = [Math.max(.8, Math.min(1.12, eb / R)), -1]; E[pb.a] = [eb, 1]; return E; };
   const uno = s => (por[s] || []).length === 1 ? por[s][0] : null, arr = uno('arriba') || (por.arriba ? null : uno('abrigo'));
   // cada prenda se coloca primero «de serie»; al final (fin) el conjunto entero se centra con sus cuatro márgenes y se aplican los retoques a mano
+  // un collar va puesto sobre la prenda donde lo soltó su dueño (p.en) o, si solo hay una prenda de arriba, sobre esa; puesto, ya no ocupa sitio en la columna
+  const percha = (p, auto) => { if (!esCollar(art(p.a)) || med(p).op) return null; const q = (p.en && l.find(x => x.a === p.en && (x.s === 'arriba' || x.s === 'abrigo'))) || auto; return q && !med(q).op ? q : null; };
   const pon = (p, m, x, y, w, h, z, r, n) => { const c = p.z || z; return G[p.a] = { f: fotoCara(art(p.a), p.c), x, y, w, h, z: c, zi: c * 30 + n, r, b: m.b, a: art(p.a), op: m.op, p }; };
   // de entrada, el collar o cordón sale ya puesto sobre la prenda de arriba (asomando un poco por encima del cuello); el resto de complementos, en columna a la derecha
   // Cuelga poco: por debajo del cuello asoma más o menos lo mismo que mide de ancho (el resto queda por detrás de la nuca, recortado), para que no parezca una cadena hasta la barriga
   const cuelga = (p, m, d, ref, n) => { let h = altoExtra(p, m, ref, 22); h *= holgura(h * m.ar, d); const w = h * m.ar, cae = Math.min(h * .9, w * .75 * 1.05), base = d.y - d.h / 2 + (cuelloAlto(d) ? PX[d.f].ca * d.h : 0);
     pon(p, m, d.x, base + cae - h / 2 + h * .12 * n, w, h, 5, 0, n).en = d; };
   // columna de complementos, centrada en vertical, con su borde izquierdo en x0
-  const columna = (ex, x0, ref) => { const ne = ex.length; if (!ne) return;
-    const it = ex.map(p => { const m = med(p), h = altoExtra(p, m, ref, 22); return { p, m, h }; }), sep = Math.min(3, 30 / ne), e = Math.min(1, (84 - sep * (ne - 1)) / it.reduce((t, i) => t + i.h, 0));      // si no caben, encogen todos a la vez y se mantiene la proporción
-    const an = Math.max.apply(null, it.map(i => i.h * e * i.m.ar)); let y = 50 - (it.reduce((t, i) => t + i.h, 0) * e + sep * (ne - 1)) / 2;
-    it.forEach((i, k) => { const h = i.h * e; pon(i.p, i.m, x0 + an / 2, y + h / 2, h * i.m.ar, h, 5, 0, k); y += h + sep; }); };
+  const columna = (ex, x0, ref, yc) => { const ne = ex.length; if (!ne) return;
+    // siempre en el mismo orden y sin huecos, se añadan como se añadan: los del mismo tipo, juntos
+    const it = ex.map((p, k) => { const m = med(p), h = altoExtra(p, m, ref, 22); return { p, m, h, k, o: ordenExtra(art(p.a)), rot: 0 }; }).sort((a, b) => a.o - b.o || a.k - b.k);
+    const sep = Math.min(3, 30 / ne), rot = it.reduce((t, i) => t + i.rot, 0), e = Math.min(1, (84 - rot - sep * (ne - 1)) / it.reduce((t, i) => t + i.h, 0));      // si no caben, encogen todos a la vez y se mantiene la proporción
+    const an = Math.max(13, Math.max.apply(null, it.map(i => i.h * e * i.m.ar))); let y = yc - (it.reduce((t, i) => t + i.h, 0) * e + rot + sep * (ne - 1)) / 2;
+    it.forEach((i, k) => { const h = i.h * e; y += i.rot; pon(i.p, i.m, x0 + an / 2, y + h / 2, h * i.m.ar, h, 5, 0, k); y += h + sep; }); };
   const fin = () => { const gs = Object.keys(G).map(k => G[k]); if (!gs.length) return G;
     const x1 = Math.min.apply(null, gs.map(g => g.x - g.w / 2)), x2 = Math.max.apply(null, gs.map(g => g.x + g.w / 2)), y1 = Math.min.apply(null, gs.map(g => g.y - g.h / 2)), y2 = Math.max.apply(null, gs.map(g => g.y + g.h / 2));
     const e = Math.min(1, 91 / (x2 - x1), 93 / (y2 - y1)), cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
@@ -988,16 +993,17 @@ function colocar0(pz) {
     // una prenda de cada tipo: columna central (gorra, arriba, pantalón, zapatos); si además hay chaqueta, a su izquierda sin taparla; los complementos, a la derecha
     const ab = uno('abrigo'), ar = uno('arriba'), dos = ab && ar, top = ar || ab, ba = uno('abajo');
     const E = pareja(top, top && [SITIO[top.s][1], SITIO[top.s][2]], ba, [SITIO.abajo[1], SITIO.abajo[2]]); let mw = 0;
-    l.forEach(p => { if (p.s === 'extra' || (dos && p === ab)) return; const m = med(p), b = SITIO[p.s], h0 = Math.min(b[2], b[1] / m.ar), e = E[p.a] || [1, 0], h = h0 * e[0]; pon(p, m, 50, b[0] + e[1] * (h - h0) / 2, h * m.ar, h, b[3], 0, 0); mw = Math.max(mw, h * m.ar / 2); });
+    // apiladas sin pisarse: la cinturilla del pantalón asoma justo bajo la prenda de arriba, y los zapatos quedan justo bajo el pantalón
+    let yy = 0; [[uno('cabeza'), 1], [top, .6], [ba, 1.6], [uno('pies'), 0]].forEach(q => { const p = q[0]; if (!p) return; const m = med(p), b = SITIO[p.s], h = Math.min(b[2], b[1] / m.ar) * (E[p.a] || [1])[0]; pon(p, m, 50, yy + h / 2, h * m.ar, h, b[3], 0, 0); yy += h + q[1]; mw = Math.max(mw, h * m.ar / 2); });
     const gt = top && G[top.a], ref = gt ? gt.h : 36;
     if (dos) { const m = med(ab), h = Math.min(38, 44 / m.ar), w = h * m.ar; pon(ab, m, 50 - gt.w / 2 - w / 2 + 1, gt.y - gt.h / 2 + h / 2, w, h, 2, 0, 0); }
-    const cue = top && !dos && !gt.op ? (por.extra || []).filter(p => esCollar(art(p.a)) && !med(p).op) : [];
-    cue.forEach((p, n) => cuelga(p, med(p), gt, ref, n));
-    columna((por.extra || []).filter(p => !cue.includes(p)), 50 + mw + 3, ref);
+    const cue = (por.extra || []).filter(p => percha(p, dos ? null : top));
+    cue.forEach((p, n) => cuelga(p, med(p), G[percha(p, dos ? null : top).a], ref, n));
+    columna((por.extra || []).filter(p => !cue.includes(p)), 50 + mw + 3, ref, yy / 2);
     return fin();
   }
   // varias prendas del mismo tipo: en filas, solapadas lo justo
-  const ar1 = (por.abrigo || []).concat(por.arriba || []), cue = ar1.length === 1 ? (por.extra || []).filter(p => esCollar(art(p.a)) && !med(p).op) : [];
+  const ar1 = (por.abrigo || []).concat(por.arriba || []), auto = ar1.length === 1 ? ar1[0] : null, cue = (por.extra || []).filter(p => percha(p, auto));
   const fila = { cabeza: por.cabeza || [], arriba: ar1, abajo: por.abajo || [], pies: por.pies || [] }, ex = (por.extra || []).filter(p => !cue.includes(p));
   const ne = ex.length, cx = ne ? 39 : 50, an = ne ? 72 : 92;
   const E = ar1.length === 1 ? pareja(ar1[0], [FILAS.arriba[2], FILAS.arriba[1]], uno('abajo'), [FILAS.abajo[2], FILAS.abajo[1]]) : {};
@@ -1010,8 +1016,8 @@ function colocar0(pz) {
     it.forEach((i, k) => { pon(i.p, i.m, x + i.w * e / 2, F[0] + i.dy + (sep < 0 ? (k % 2 ? 1.2 : -1.2) : 0), i.w * e, i.h * e, F[3], sep < 0 ? (k - (n - 1) / 2) * 3 : 0, k); x += (i.w + sep) * e; });
   });
   const pr = fila.arriba[0], gr = pr && G[pr.a], ref = gr ? gr.h : 36;
-  if (gr && !gr.op) cue.forEach((p, n) => cuelga(p, med(p), gr, ref, n)); else ex.push.apply(ex, cue);
-  columna(ex, 78, ref);
+  cue.forEach((p, n) => cuelga(p, med(p), G[percha(p, auto).a], ref, n));
+  columna(ex, 78, ref, 53);
   return fin();
 }
 function escHtml(pz, vivo) {
@@ -1185,7 +1191,6 @@ function sugerir() {
     let nc = 0; COMPLEMENTOS.filter(r => !JOYAS.includes(r)).sort(() => Math.random() - .5).forEach(r => { if (nc < 3 && pool[r] && Math.random() < .2 && pon(r)) nc++; });
     // las joyas, o todas o ninguna: si el look lleva joyas saca una de cada tipo que haya (cordón o collar, pulsera, anillo, pendientes, tobillera)
     if (JOYAS.some(r => pool[r]) && Math.random() < .7) JOYAS.forEach(r => pon(r));
-    const oe = p => { const t = tipoDe(art(p.a)), i = ORDEN_EXTRA.indexOf(t ? t[1] : ''); return i < 0 ? 99 : i; }; pz.sort((a, b) => (a.s === 'extra' ? 1 + oe(a) : 0) - (b.s === 'extra' ? 1 + oe(b) : 0));
     if (pz.length < 2 || !(rol.arriba || rol.abajo || rol.entero || rol.abrigo)) continue;
     const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
     const n = notaLook(pz); cs[f] = { pz, f, m, e, c: n[0], n: n[1] };
@@ -1275,6 +1280,8 @@ function pbTog(id) {
   const i = P.pz.findIndex(p => p.a === id);
   if (i >= 0) P.pz.splice(i, 1);
   else { if (lim() && P.pz.length >= 3) return pagoCartel('outfit'); if (P.pz.length >= 30) return toast('Ya hay muchas prendas: quita alguna antes', 'bad'); P.pz.push(pzNueva(id)); }
+  // al poner o quitar algo, la columna de complementos se vuelve a ordenar desde cero (lo que se hubiera movido a mano en ella vuelve a su sitio; el tamaño se respeta)
+  { const G = colocar(P.pz); P.pz.forEach(p => { if (p.s === 'extra' && G[p.a] && !G[p.a].en && !G[p.a].m) p.dx = p.dy = 0; }); }
   P.sucio = true; P.sel = ''; pbEsc(i < 0 ? 'in' : '', id); pbTray(); pbArm();
   if (i < 0 && !pxOk(art(id).foto)) mide(art(id)).then(() => { if (P && pbDe(id)) { pbEsc(); pbArm(); } }).catch(() => {});
 }
@@ -1306,7 +1313,11 @@ function pbMove(e) {
 }
 function pbUp() {
   const m = P && P.mv; if (!m) return; P.mv = null; m.el.classList.remove('mv');
-  if (m.ok) { P.sucio = true; return pbEsc(); }
+  if (m.ok) { P.sucio = true;
+    // collar soltado sobre una prenda (o sacado de ella): se engancha a esa prenda y deja libre su hueco en la columna, sin moverse de donde se ha soltado
+    const q = pbDe(m.a); if (q && esCollar(art(q.a))) { const g = colocar(P.pz)[q.a], va = g.m ? g.m.a.id : '', esta = g.en ? g.en.a.id : '';
+      if (va !== esta) { const X = g.x, Y = g.y; if (va) q.en = va; else delete q.en; q.dx = q.dy = 0; const g2 = colocar(P.pz)[q.a]; q.dx = g2.m ? 0 : X - g2.x; q.dy = Y - g2.y; } }
+    return pbEsc(); }
   const p = pbDe(m.a), a = art(m.a);
   if (!a.foto2) { P.sel = P.sel === m.a ? '' : m.a; return pbEsc(); }
   // prenda con dos fotos: cada toque le da la vuelta (y la deja seleccionada; se suelta tocando fuera)
@@ -1315,7 +1326,7 @@ function pbUp() {
 }
 function pbTam(f) { const p = pbDe(P.sel); if (!p) return; p.k = Math.max(.4, Math.min(2.5, p.k * f)); P.sucio = true; pbEsc(); }
 function pbFrente() { const p = pbDe(P.sel); if (!p) return; p.z = ++pbZ; P.sucio = true; pbEsc(); }
-function pbReset() { const p = pbDe(P.sel); if (!p) return; Object.assign(p, pzNueva(p.a), { c: p.c }); P.sucio = true; pbEsc('in', P.sel); }
+function pbReset() { const p = pbDe(P.sel); if (!p) return; delete p.en; Object.assign(p, pzNueva(p.a), { c: p.c }); P.sucio = true; pbEsc('in', P.sel); }
 function pbQuita() { if (P.sel) pbTog(P.sel); }
 function pbGuardar() {
   const l = pzLista(P.pz); if (!l.length) return toast('Elige al menos una prenda', 'bad');

@@ -399,7 +399,7 @@ function outfitGuardar_(d) {
   const ids = {}; filas_('articulos').forEach(a => { ids[String(a.id)] = 1; });
   const num = (v, a, b, def) => { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, Math.round(v * 100) / 100)) : def; };
   const visto = {}, pz = (Array.isArray(d.piezas) ? d.piezas : []).filter(p => p && ids[String(p.a)] && HUECOS[String(p.s)] && !visto[p.a] && (visto[p.a] = 1)).slice(0, 30)
-    .map(p => ({ s: String(p.s), a: String(p.a), dx: num(p.dx, -90, 90, 0), dy: num(p.dy, -90, 90, 0), k: num(p.k, .4, 2.5, 1), z: num(p.z, 0, 99, 0), c: p.c ? 1 : 0 }));
+    .map(p => ({ s: String(p.s), a: String(p.a), dx: num(p.dx, -90, 90, 0), dy: num(p.dy, -90, 90, 0), k: num(p.k, .4, 2.5, 1), z: num(p.z, 0, 99, 0), c: p.c ? 1 : 0, en: p.en && ids[String(p.en)] ? String(p.en) : '' }));      // en: prenda sobre la que va puesto un collar
   if (!pz.length) throw new Error('Elige al menos una prenda');
   if (_lim && pz.length > 3) throw new Error('PAGO|outfit');
   const fs = filas_('outfits'), nom = txt_(d.nombre, 40) || 'Outfit ' + (fs.length + 1);
