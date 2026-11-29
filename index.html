@@ -940,7 +940,7 @@ const ES_COLLAR = /collar|cadena|cordon|colgante|gargantilla|choker|medalla|rosa
 const esCollar = a => { const t = tipoDe(a); return !!t && t[1] === 'joya' && ES_COLLAR.test(norm(((cat(a.cat) || {}).nombre || '') + ' ' + (a.nombre || ''))); };
 // el collar se ajusta al cuello de la prenda, solo un pelín más abierto: ni por dentro del cuello ni colgando enorme sobre el pecho (luego + y − siguen mandando)
 // Con cuello alto (jersey de cremallera, chaqueta) el collar va por fuera: más abierto que el cuello, y solo se ve desde los hombros hacia abajo
-const CUELLO_ALTO = .05, cuelloAlto = d => ((PX[d.f] || {}).ca || 0) >= CUELLO_ALTO;
+const CUELLO_ALTO = .058, cuelloAlto = d => ((PX[d.f] || {}).ca || 0) >= CUELLO_ALTO;
 const holgura = (w, d) => { const n = (PX[d.f] || {}).n || 0, pide = n * d.w * (cuelloAlto(d) ? 1.34 : 1.08); return n ? Math.max(.6, Math.min(1.6, pide / w)) : 1; };
 function colocar(pz) { const G = colocar0(pz), l = pzLista(pz);
   l.forEach(p => { const g = G[p.a]; if (!g || g.op || !esCollar(g.a)) return; let m = null;
