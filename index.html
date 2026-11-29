@@ -942,7 +942,8 @@ const PRENDAS = [
   [/mochila|rinonera|bolsa de deporte|\bgym\b/, 'bolso', 'du', 'IMV'],
   [/bolso|\bbolsas?\b|bandolera|cartera|clutch|\btote\b|maletin|capazo|monedero|billetera|\bcesta\b|\bbolsito/, 'bolso', 'uaf', 'IMV'],
   // complementos: cada uno con su papel, así una idea puede llevar reloj y collar, pero nunca dos relojes
-  [/perfume|colonia|maquillaje|llavero|funda|cargador|paraguas/, null],
+  [/maquillaje|llavero|funda|cargador|paraguas/, null],
+  [/perfume|colonia|fragancia|\beau de (toilette|parfum|cologne)\b|\bparfum\b|locion|after ?shave|body ?mist|desodorante/, 'perfume', 'duafp', 'IMV'],
   [/bufanda|braga de cuello|\bcuellos?\b/, 'cuello', 'uaf', 'I'],
   [/\bfular|foulard|panuelo|panoleta|pashmina|\bchal(es)?\b|estola|bandana/, 'cuello', 'uaf', 'IM'],
   [/corbata|pajarita|corbatin/, 'cuello', 'f', 'IMV'],
@@ -962,7 +963,7 @@ const PRENDAS = [
 // En julio no saldrán sudaderas ni chaquetas, y en enero no saldrán chanclas ni bañadores.
 const CLIMA = [[8, 2, 0], [7, 3, 0], [3, 7, 0], [1, 8, 1], [0, 6, 4], [0, 2, 8], [0, 0, 10], [0, 0, 10], [0, 3, 7], [0, 8, 2], [4, 6, 0], [8, 2, 0]];
 const COMPLEMENTOS = ['cuello', 'manos', 'ojos', 'muneca', 'pulsera', 'tobillo', 'oreja', 'dedo', 'joya', 'cintura', 'pelo'];
-const SIN_COLOR = { ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
+const SIN_COLOR = { perfume: 1, ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
 const MARCAS = /polo ralph lauren|ralph lauren|us polo assn|us polo|polo club|la martina polo|(pepe|tommy|armani|versace|guess|trussardi|calvin klein|liu jo|ck|cross|lois) jeans|the north face|north face|top ?shop|\bboss\b|new balance|capa ?bomber/g;
 const AMB = { d: 'deportivo', u: 'urbano', a: 'arreglado', f: 'formal', p: 'playa' };
 const PAPEL_HUECO = { pies: 'pies', abajo: 'abajo', arriba: 'arriba', entero: 'arriba', abrigo: 'abrigo', cabeza: 'cabeza' };      // el resto, a la columna de complementos
@@ -1006,6 +1007,7 @@ function sugerir() {
     pon('pies');
     if (e !== 'V' && !rol.abrigo && !rol.arriba && !rol.entero) pon('abrigo');
     if (Math.random() < .25) pon('cabeza'); if (Math.random() < .3) pon('bolso');
+    if (Math.random() < .65) pon('perfume');      // el perfume va aparte: no cuenta como complemento ni para el color
     let nc = 0; COMPLEMENTOS.slice().sort(() => Math.random() - .5).forEach(r => { if (nc < 3 && pool[r] && Math.random() < .2 && pon(r)) nc++; });
     if (pz.length < 2 || !(rol.arriba || rol.abajo || rol.entero || rol.abrigo)) continue;
     const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
