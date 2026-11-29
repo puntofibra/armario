@@ -1578,7 +1578,7 @@ function pbBorra() {
 }
 /* el look en una imagen, para guardarla o enviarla */
 async function lookBlob(pz, nombre) {
-  const l = pzLista(pz), W = 1080, HE = 1440, H = HE + 300, c = document.createElement('canvas');      // debajo del look: su nombre y la invitación a crear tu propio armario c.width = W; c.height = H; const x = c.getContext('2d');
+  const l = pzLista(pz), W = 1080, HE = 1440, H = HE + 300, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');      // H: debajo del look van su nombre y la invitación a crear tu propio armario
   const ims = await Promise.all(l.map(p => imgPix(art(p.a), fotoCara(art(p.a), p.c)))); await mideVarias(l.map(p => art(p.a)));
   try { await Promise.all([document.fonts.load('600 60px "Cormorant Garamond"'), document.fonts.load('italic 500 38px "Cormorant Garamond"'), document.fonts.load('500 22px Jost'), document.fonts.load('600 30px Jost')]); } catch (e) {}
   let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1f1b15'); g.addColorStop(1, '#0b0a09'); x.fillStyle = g; x.fillRect(0, 0, W, H);
