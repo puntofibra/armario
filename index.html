@@ -1202,7 +1202,7 @@ const PRENDAS = [
   [/gorra|visera/, 'cabeza', 'dup', 'IMV'],
   [/sombrero|pamela|boina|\bbucket\b|canotier|\bpanama\b|borsalino|chistera|tocado|capelina|pava\b/, 'cabeza', 'uap', 'MV'],
   // piernas (lo concreto antes que «pantalón»)
-  [/pantalon(es)? (de )?(chandal|deporte|deportivos?)|jogger|leggin|\bmallas?\b|ciclista|\bbuzos? de (deporte|chandal)/, 'abajo', 'du', 'IMV'],
+  [/pantalon(es)? (de )?(chandal+|deporte|deportivos?|jogger)|jogger|leggin|\bmallas?\b|ciclista|\bbuzos? de (deporte|chandal)/, 'abajo', 'du', 'IMV'],
   [/\bshorts?\b|bermuda|pantalon(es)? cortos?|pantaloneta|\bcalzonas?\b/, 'abajo', 'dup', 'V'],
   // parte de arriba
   [/tirantes|\btops?\b|\bcrop\b|\bbodys?\b/, 'arriba', 'dup', 'V'],
@@ -1912,7 +1912,7 @@ const OTROS = [
   ['Abrigo largo', '🧥', 'un abrigo largo', MI('lo', 'puesto') + ', cerrado, solapas simétricas, mangas rectas hacia abajo y ligeramente separadas del cuerpo, cayendo recto hasta abajo.', /abrigo|gabardina|trench/],
   ['Americana', '🤵', 'una americana o blazer', MI('la', 'puesta') + ', abotonada, solapas simétricas, hombros bien armados, mangas rectas hacia abajo y ligeramente separadas del cuerpo.', /americana|blazer/],
   ['Traje', '🕴️', 'un traje completo (chaqueta y pantalón)', MI('lo', 'puesto') + ', chaqueta abotonada arriba y el pantalón debajo, a continuación, como un conjunto puesto; perneras rectas y paralelas.', /\btrajes?\b(?! de bano)|esmoquin/],
-  ['Chándal', '🏃', 'un chándal completo (parte de arriba y pantalón)', MI('lo', 'puesto') + ', la parte de arriba cerrada y el pantalón debajo, a continuación, como un conjunto puesto; perneras rectas y paralelas.', /chandal/],
+  ['Chándal', '🏃', 'un chándal completo (parte de arriba y pantalón)', MI('lo', 'puesto') + ', la parte de arriba cerrada y el pantalón debajo, a continuación, como un conjunto puesto; perneras rectas y paralelas.', /^(?!.*pantal).*chandal/],      // «Pantalones de chándal» no es el conjunto: usa el prompt de pantalones
   ['Vestido', '👗', 'un vestido', MI('lo', 'puesto') + ', con su caída natural, simétrico, tirantes o mangas bien colocados y la falda con vuelo suave.', /vestido/],
   ['Falda', '🩱', 'una falda', MI('la', 'puesta') + ', cintura arriba y cerrada, simétrica y con su caída natural.', /falda/],
   ['Pantalón corto', '🩳', 'unos pantalones cortos', MI('los', 'puestos') + ', cintura arriba y cerrada, las dos perneras paralelas y ligeramente separadas.', /\bshorts?\b|bermuda|pantalon(es)? cortos?/],
