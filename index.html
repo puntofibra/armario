@@ -827,13 +827,42 @@ function catForm(id) {
 }
 
 /* ═════════ FOTO: todas en el mismo formato (3:4), recortando el aire sobrante ═════════ */
-async function fotoPrepara(file) {
+// fondo claro y liso (foto de IA en blanco o gris de estudio): se borra desde los bordes hacia dentro, solo lo que está unido al borde y se parece al fondo,
+// así una camiseta blanca rodeada de su contorno no se agujerea. Devuelve true si lo ha quitado
+function quitaFondo(x0, w, h) {
+  const im = x0.getImageData(0, 0, w, h), d = im.data, N = w * h, borde = [];
+  for (let x = 0; x < w; x++) borde.push(x, (h - 1) * w + x);
+  for (let y = 1; y < h - 1; y++) borde.push(y * w, y * w + w - 1);
+  const lum = i => (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000;
+  // color del fondo: la mediana de los bordes; tiene que ser claro y casi todo el borde igual
+  const ls = borde.map(lum).sort((a, b) => a - b), med = ls[ls.length >> 1];
+  if (med < 200) return false;
+  const ref = borde.filter(i => Math.abs(lum(i) - med) < 6), rr = [0, 1, 2].map(k => ref.reduce((t, i) => t + d[i * 4 + k], 0) / ref.length);
+  const dist = i => Math.max(Math.abs(d[i * 4] - rr[0]), Math.abs(d[i * 4 + 1] - rr[1]), Math.abs(d[i * 4 + 2] - rr[2]));
+  if (borde.filter(i => dist(i) <= 22).length < borde.length * .88) return false;
+  const TOL = 24, fuera = new Uint8Array(N), cola = new Int32Array(N); let a = 0, b = 0;
+  borde.forEach(i => { if (!fuera[i] && dist(i) <= TOL) { fuera[i] = 1; cola[b++] = i; } });
+  while (a < b) { const i = cola[a++], x = i % w;
+    const vec = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w];
+    for (const j of vec) if (j >= 0 && j < N && !fuera[j] && dist(j) <= TOL) { fuera[j] = 1; cola[b++] = j; } }
+  if (b > N * .97 || b < N * .05) return false;          // no ha quedado prenda, o casi no había fondo: mejor no tocar
+  // borrar y suavizar el contorno: lo que toca el fondo se vuelve medio transparente según lo que se parece a él
+  for (let i = 0; i < N; i++) {
+    if (fuera[i]) { d[i * 4 + 3] = 0; continue; }
+    const x = i % w; if ((x > 0 && fuera[i - 1]) || (x < w - 1 && fuera[i + 1]) || (i >= w && fuera[i - w]) || (i + w < N && fuera[i + w])) d[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(.25, (dist(i) - TOL / 2) / 40)));
+  }
+  x0.putImageData(im, 0, 0); return true;
+}
+async function fotoPrepara(file, conFondo) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('No se ha podido abrir esa imagen')); i.src = url; });
     const k = Math.min(1, 1500 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
     const c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const x0 = c0.getContext('2d', { willReadFrequently: true }); x0.drawImage(img, 0, 0, w, h);
-    const px = x0.getImageData(0, 0, w, h).data; let x1 = w, y1 = h, x2 = -1, y2 = -1, transp = 0;
+    let px = x0.getImageData(0, 0, w, h).data, x1 = w, y1 = h, x2 = -1, y2 = -1, transp = 0, sf = false;
+    for (let i = 3; i < px.length; i += 4) if (px[i] < 250) transp++;
+    if (transp <= w * h * .02 && !conFondo && (sf = quitaFondo(x0, w, h))) px = x0.getImageData(0, 0, w, h).data;
+    transp = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = px[(y * w + x) * 4 + 3]; if (a < 250) transp++; if (a > 18) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; } }
     const W = 900, H = 1200, out = document.createElement('canvas'); out.width = W; out.height = H; const xo = out.getContext('2d'); xo.imageSmoothingQuality = 'high';
     const alfa = transp > w * h * .02 && x2 > x1 && y2 > y1;
@@ -846,7 +875,7 @@ async function fotoPrepara(file) {
     let data = out.toDataURL('image/webp', .88);
     if (data.indexOf('data:image/webp') !== 0) data = alfa ? out.toDataURL('image/png') : out.toDataURL('image/jpeg', .88);
     const m = data.match(/^data:(image\/\w+);base64,(.+)$/);
-    return { mime: m[1], b64: m[2], url: data };
+    return { mime: m[1], b64: m[2], url: data, sf, file };
   } finally { URL.revokeObjectURL(url); }
 }
 
@@ -885,11 +914,17 @@ function pickHtml(a) {
   const f1 = S.foto ? S.foto.url : a.foto ? fotoUrl(a.foto, 600) : '', f2 = S.foto2 ? S.foto2.url : !S.quita2 && a.foto2 ? fotoUrl(a.foto2, 600) : '';
   const hueco = (n, src) => `<div class="pick"><input type="file" accept="image/*" onchange="pickPon(${n},this)"><div class="pc" style="cursor:pointer">${src ? `<img class="on" style="inset:0;height:100%" src="${src}" onerror="fotoErr(this)" alt="">` : `<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--a)"><div><i class="ic i-camara" style="width:40px;height:40px"></i><br><small class="mut" style="letter-spacing:1.5px;text-transform:uppercase;font-size:11px">Toca para<br>elegir la foto</small></div></div>`}${f2 ? `<span class="cara">${n === 1 ? 'Delante' : 'Detrás'}</span>` : ''}</div>${n === 2 ? `<button class="quita" onclick="pickQuita()" title="Quitar la segunda foto">✕</button>` : ''}</div>`;
   return `<div class="pick2 ${f2 ? 'dos' : ''}">${hueco(1, f1)}${f2 ? hueco(2, f2) : f1 ? `<div class="mas" title="Añadir una segunda foto"><input type="file" accept="image/*" onchange="pickPon(2,this)"><div><b>+</b><small>2.ª foto</small></div></div>` : ''}</div>
+    ${[S.foto, S.foto2].map((f, k) => f && (f.sf || f.cf) ? `<div class="dosinfo">${ic('foto')}<div>${f.sf ? `<b>Le he quitado el fondo${S.foto2 ? (k ? ' a la 2.ª foto' : ' a la 1.ª foto') : ''}</b>Era claro y liso, así la prenda queda como las demás. <button class="link" onclick="pickFondo(${k + 1},1)">Dejar la foto como estaba</button>` : `<b>Foto con su fondo</b><button class="link" onclick="pickFondo(${k + 1},0)">Quitarle el fondo</button>`}</div></div>` : '').join('')}
     ${f2 ? `<div class="dosinfo">${ic('toca')}<div><b>Dos caras de la misma prenda</b>La primera es la que se ve siempre. La segunda aparece al tocar la prenda, en su ficha y en tus outfits: perfecta para enseñar el estampado de la espalda, el interior de una chaqueta o las zapatillas desde otro ángulo.</div></div>` : ''}`;
 }
 async function pickPon(n, inp) {
   const f = inp.files[0]; if (!f) return;
   try { const r = await fotoPrepara(f); if (n === 2) { S.foto2 = r; S.quita2 = false; } else S.foto = r; const el = $('#pickbox'); if (el) el.innerHTML = pickHtml(S.pickA); }
+  catch (x) { toast(x.message, 'bad'); }
+}
+async function pickFondo(n, con) {
+  const f = n === 2 ? S.foto2 : S.foto; if (!f || !f.file) return;
+  try { const r = await fotoPrepara(f.file, con); r.cf = !!con; if (!con && !r.sf) toast('No he sabido separar la prenda del fondo en esta foto', 'bad'); if (n === 2) S.foto2 = r; else S.foto = r; $('#pickbox').innerHTML = pickHtml(S.pickA); }
   catch (x) { toast(x.message, 'bad'); }
 }
 function pickQuita() { S.foto2 = null; S.quita2 = true; $('#pickbox').innerHTML = pickHtml(S.pickA); }
