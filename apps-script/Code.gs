@@ -299,7 +299,7 @@ function me_(d) {
     config: { empresa: c.empresa, appUrl: c.appUrl },
     cats: cats_(), arts: filas_('articulos').map(artPub_), prestamos: filas_('prestamos').map(prePub_),
     cod: String(c.cod || ''), amigos: amigosLista_(), ajenas: ajenas_(), deseosVer: deseosVe_(c), deseosMax: _lim ? DESEOS_GRATIS : DESEOS_MAX,
-    outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), comparteTodo: String(c.comparteTodo || ''), ocultas: ocultas_(c), noSugerir: listaConf_(c.noSugerir), pan: _pan
+    outfits: filasSi_('outfits').map(outPub_), comparte: String(c.comparte || ''), comparteTodo: String(c.comparteTodo || ''), comparteVenta: String(c.comparteVenta || ''), ocultas: ocultas_(c), noSugerir: listaConf_(c.noSugerir), pan: _pan
   };
 }
 function configGuardar_(d) {
@@ -460,10 +460,10 @@ function precio_(v) { v = Math.round(Number(String(v == null ? '' : v).replace('
 
 /* ---------------- compartir el armario (enlace de solo lectura) ---------------- */
 // El enlace lleva una clave al azar guardada en la configuración del armario; al dejar de compartir se borra y el enlace deja de valer.
-// Hay dos enlaces independientes: «comparte» (respeta las secciones ocultas) y «comparteTodo» (lo enseña todo).
+// Hay tres enlaces independientes: «comparte» (respeta las secciones ocultas), «comparteTodo» (lo enseña todo) y «comparteVenta» (solo las prendas en venta, de todas las secciones).
 function comparteGuardar_(d) {
   yo_(d); if (d.on) pago_('compartir');
-  const clave = d.todo ? 'comparteTodo' : 'comparte', f = filas_('config').filter(x => x.clave === clave)[0];
+  const clave = d.modo === 'venta' ? 'comparteVenta' : d.todo ? 'comparteTodo' : 'comparte', f = filas_('config').filter(x => x.clave === clave)[0];
   let k = '';
   if (d.on) {
     if (f && f.valor) k = String(f.valor);
@@ -487,12 +487,14 @@ function comparteOcultas_(d) { return { ocultas: catsConf_(d, 'ocultas') }; }
 function sugExcluir_(d) { return { noSugerir: catsConf_(d, 'noSugerir') }; }
 // lo que ve quien recibe el enlace: sin sesión, sin notas, sin préstamos y sin poder cambiar nada
 function escaparate_(d) {
-  const e = escPan_(d), c = e.c, todo = e.todo;
+  const e = escPan_(d), c = e.c, todo = e.todo, venta = e.venta;
   const adm = filas_('usuarios').filter(u => u.rol === 'admin' && u.estado === 'activo')[0];
-  const oc = {}; if (!todo) ocultas_(c).forEach(x => { oc[x] = 1; });
+  const oc = {}; if (!todo && !venta) ocultas_(c).forEach(x => { oc[x] = 1; });
+  // enlace de venta: solo lo que tiene precio (de cualquier sección, aunque esté oculta) y nada de la lista de deseos
+  const ar = filas_('articulos').filter(a => venta ? !a.deseo && Number(a.precio) > 0 : (!a.deseo || deseosVe_(c)) && !oc[String(a.cat)]), con = {}; ar.forEach(a => { con[String(a.cat)] = 1; });
   return {
-    empresa: String(c.empresa), telefono: adm ? String(adm.telefono || '') : '', cats: cats_().filter(x => !oc[String(x.id)]),
-    arts: filas_('articulos').filter(a => (!a.deseo || deseosVe_(c)) && !oc[String(a.cat)]).map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, foto2: String(a.foto2 || ''), cod: String(a.cod || ''), deseo: a.deseo ? 1 : 0 }))
+    empresa: String(c.empresa), telefono: adm ? String(adm.telefono || '') : '', venta: venta ? 1 : 0, cats: cats_().filter(x => venta ? con[String(x.id)] : !oc[String(x.id)]),
+    arts: ar.map(a => ({ id: String(a.id), cat: String(a.cat), nombre: String(a.nombre), foto: String(a.foto || ''), marca: String(a.marca || ''), talla: String(a.talla || ''), color: String(a.color || ''), precio: Number(a.precio) || 0, foto2: String(a.foto2 || ''), cod: String(a.cod || ''), deseo: a.deseo ? 1 : 0 }))
   };
 }
 /* comprueba el enlace compartido y deja la petición apuntando a ese armario */
@@ -503,9 +505,9 @@ function escPan_(d) {
   _pan = '';
   if (pan) { const p = panel_(pan); if (!p || p.estado === 'suspendido') throw new Error(no); if (p.tipo !== 'vitalicia' && esFecha_(p.vence) && String(p.vence) < hoy_()) throw new Error('Este armario no está disponible en este momento'); _pan = pan; }
   if (!ss_().getSheetByName(tab_('config'))) throw new Error(no);
-  const c = conf_(), todo = !!c.comparteTodo && String(c.comparteTodo) === k;
-  if (!todo && (!c.comparte || String(c.comparte) !== k)) throw new Error(no);
-  return { c: c, todo: todo };
+  const c = conf_(), todo = !!c.comparteTodo && String(c.comparteTodo) === k, venta = !todo && !!c.comparteVenta && String(c.comparteVenta) === k;
+  if (!todo && !venta && (!c.comparte || String(c.comparte) !== k)) throw new Error(no);
+  return { c: c, todo: todo, venta: venta };
 }
 
 /* ---------------- préstamos ---------------- */
@@ -690,7 +692,7 @@ function adminPanel_(d) {
     const us = hay('usuarios') ? filas_('usuarios') : [], a = us.filter(u => u.rol === 'admin')[0] || us[0] || {}, c = hay('config') ? conf_() : {}, u = uso(pk), arts = hay('articulos') ? filas_('articulos') : [];
     return { id: pan, yo: !pan, nombre: String(c.empresa || (p && p.nombre) || ''), persona: String(a.nombre || ''), email: String(a.email || ''), telefono: String(a.telefono || ''), cod: String(c.cod || ''), sinClave: !a.hash,
       prendas: arts.filter(x => !x.deseo).length, deseos: arts.filter(x => x.deseo).length, venta: arts.filter(x => Number(x.precio) > 0).length, cats: hay('categorias') ? filas_('categorias').length : 0, outfits: filasSi_('outfits').length, prestadas: filasSi_('prestamos').filter(x => !x.devuelto).length,
-      amigos: am.filter(r => r.estado === 'ok' && (String(r.de) === pk || String(r.a) === pk)).length, comparte: !!(c.comparte || c.comparteTodo),
+      amigos: am.filter(r => r.estado === 'ok' && (String(r.de) === pk || String(r.a) === pk)).length, comparte: !!(c.comparte || c.comparteTodo || c.comparteVenta),
       alta: p && p.creado ? ymd_(new Date(p.creado)) : '', estado: p ? String(p.estado || 'activo') : 'activo', tipo: p ? String(p.tipo || '') : 'admin', vence: p ? String(p.vence || '') : '', licencia: p ? String(p.licencia || '') : '',
       entradas: Number(u.n) || 0, dias: Number(u.dias) || 0, ultima: Number(u.u) || 0 };
   });

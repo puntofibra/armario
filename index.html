@@ -298,7 +298,7 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
 .cat .stk .pc .pv,.it .th .pc .pv,.fan .pc .pv{display:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--bd);border-radius:14px;margin:12px 0}
 .seg button{position:relative;border:0;border-radius:10px;background:none;color:var(--mut);padding:9px 6px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}.seg button .ic{width:15px;height:15px}
-.seg button.on{background:var(--ga);color:#17120a;font-weight:600}.seg button i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.seg3{grid-template-columns:1fr 1fr 1fr}.seg button.on{background:var(--ga);color:#17120a;font-weight:600}.seg button i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .privl{display:grid;gap:6px;margin:12px 0}
 .priv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--bd);border-radius:14px;background:rgba(255,255,255,.02);padding:9px 12px;cursor:pointer;color:var(--tx);transition:border-color .2s,opacity .2s}
 .priv>span:first-child{font-size:19px;filter:grayscale(1) sepia(.9) saturate(1.6)}.priv .t{flex:1;min-width:0}.priv .t b{display:block;font-weight:500;font-size:14.5px}.priv .t small{color:var(--mut);font-size:12px}.priv .t u{color:var(--a2);text-decoration:none}
@@ -746,7 +746,7 @@ function vInicio() {
   return `<h1 class="title rise">El armario de <i class="gt">${esc(d.config.empresa)}</i></h1>
     <div class="stats rise" style="--i:1"><div class="stat"><b id="st1">${d.arts.filter(a => !a.deseo).length}</b><small>Prendas</small></div><div class="stat"><b>${d.cats.length}</b><small>Categorías</small></div><div class="stat go ${n ? 'hot' : ''}" onclick="go('prestados')"><b>${n}</b><small>Prestadas</small></div></div>
     ${limAviso()}
-    <div class="compbar rise" style="--i:2"><button class="btn ghost sm" onclick="comparteModal()">${IC.share} ${d.comparte || d.comparteTodo ? 'Armario compartido' : 'Compartir mi armario'}</button><button class="btn ghost sm" onclick="go('outfits')">${ic('look')} Crear mi outfit</button></div>
+    <div class="compbar rise" style="--i:2"><button class="btn ghost sm" onclick="comparteModal()">${IC.share} ${d.comparte || d.comparteTodo || d.comparteVenta ? 'Armario compartido' : 'Compartir mi armario'}</button><button class="btn ghost sm" onclick="go('outfits')">${ic('look')} Crear mi outfit</button></div>
     <div class="search rise" style="--i:2">${ic('buscar')}<input id="q" type="search" placeholder="Buscar por nombre, marca, color…" value="${esc(S.q)}" autocomplete="off"></div>
     <div id="res"></div>`;
 }
@@ -1893,22 +1893,26 @@ function admRegalo(id) {
 
 /* ═════════ COMPARTIR MI ARMARIO (enlace de solo ver) Y PRENDAS EN VENTA ═════════ */
 // dos enlaces independientes: el normal respeta las secciones ocultas de Ajustes; el completo lo enseña todo
-const verUrl = todo => SHARE_URL + '#ver=' + (S.d.pan || '') + '~' + (todo ? S.d.comparteTodo : S.d.comparte);
-function comparteModal(todo) {
-  todo = !!todo;
-  const k = todo ? S.d.comparteTodo : S.d.comparte, nv = S.d.arts.filter(a => a.precio).length, oc = (S.d.ocultas || []).filter(id => cat(id)), nOc = oc.length;
-  const tabs = `<div class="seg"><button class="${todo ? '' : 'on'}" onclick="comparteModal(0)">${ic('candado')} Con secciones ocultas${S.d.comparte ? '<i></i>' : ''}</button><button class="${todo ? 'on' : ''}" onclick="comparteModal(1)">${ic('ojo')} Completo${S.d.comparteTodo ? '<i></i>' : ''}</button></div>`;
-  const que = todo ? `Este enlace enseña <b style="color:var(--tx)">todo tu armario</b>, también las secciones que tienes ocultas${nOc ? ' (' + esc(oc.map(id => cat(id).nombre).join(', ')) + ')' : ''}. Dáselo solo a gente de confianza.`
+// modo 0 = con secciones ocultas, 1 = completo, 2 = solo lo que está en venta
+const SHK = ['comparte', 'comparteTodo', 'comparteVenta'];
+const verUrl = m => SHARE_URL + '#ver=' + (S.d.pan || '') + '~' + S.d[SHK[+m || 0]];
+function comparteModal(modo) {
+  modo = +modo || 0; const todo = modo === 1, venta = modo === 2;
+  const k = S.d[SHK[modo]], nv = S.d.arts.filter(a => a.precio && !a.deseo).length, oc = (S.d.ocultas || []).filter(id => cat(id)), nOc = oc.length;
+  const tb = (m, ico, t) => `<button class="${modo === m ? 'on' : ''}" onclick="comparteModal(${m})">${ic(ico)} ${t}${S.d[SHK[m]] ? '<i></i>' : ''}</button>`;
+  const tabs = `<div class="seg seg3">${tb(0, 'candado', 'Normal')}${tb(1, 'ojo', 'Completo')}<button class="${venta ? 'on' : ''}" onclick="comparteModal(2)">🏷️ En venta${S.d.comparteVenta ? '<i></i>' : ''}</button></div>`;
+  const que = venta ? (nv ? `Este enlace enseña <b style="color:var(--tx)">solo tus ${nv} prenda${nv === 1 ? '' : 's'} en venta</b>, de todas tus secciones y con su precio. Nada más de tu armario.` : `Este enlace enseña solo lo que tienes en venta, pero <b style="color:var(--tx)">ahora mismo no tienes nada</b>: abre una prenda, pulsa editar y ponle un precio de venta.`)
+    : todo ? `Este enlace enseña <b style="color:var(--tx)">todo tu armario</b>, también las secciones que tienes ocultas${nOc ? ' (' + esc(oc.map(id => cat(id).nombre).join(', ')) + ')' : ''}. Dáselo solo a gente de confianza.`
     : nOc ? `Este enlace <b style="color:var(--tx)">no enseña</b> ${esc(oc.map(id => cat(id).nombre).join(', '))}. <button class="link" onclick="closeModal();go('ajustes')">Cambiar</button>`
       : `Ahora mismo enseña todas tus secciones. <button class="link" onclick="closeModal();go('ajustes')">Elegir cuáles ocultar</button>`;
-  const fijo = `<p class="mut" style="font-size:13px">Con cualquiera de los dos enlaces <b style="color:var(--tx)">solo se puede mirar</b>: nadie puede cambiar ni borrar nada, ni ver tus notas, préstamos u outfits.${nv ? ` Tus ${nv} prenda${nv === 1 ? '' : 's'} en venta salen con su precio.` : ''}</p>`;
+  const fijo = `<p class="mut" style="font-size:13px">Con cualquiera de tus enlaces <b style="color:var(--tx)">solo se puede mirar</b>: nadie puede cambiar ni borrar nada, ni ver tus notas, préstamos u outfits.${nv && !venta ? ` Tus ${nv} prenda${nv === 1 ? '' : 's'} en venta salen con su precio.` : ''}</p>`;
   if (!k) {
     modal(`<h3>Compartir mi armario</h3>${tabs}<p class="mut">${que}</p>${fijo}
       <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn" id="shon">Crear este enlace</button></div>`);
-    $('#shon').onclick = e => act(e.currentTarget, async () => { const r = await call('comparteGuardar', { on: true, todo }); S.d[todo ? 'comparteTodo' : 'comparte'] = r.comparte; S.d.pan = r.pan; comparteModal(todo); render(); });
+    $('#shon').onclick = e => act(e.currentTarget, async () => { const r = await call('comparteGuardar', { on: true, todo, modo: venta ? 'venta' : '' }); S.d[SHK[modo]] = r.comparte; S.d.pan = r.pan; comparteModal(modo); render(); });
     return;
   }
-  const u = verUrl(todo);
+  const u = verUrl(modo);
   modal(`<h3>Compartir mi armario</h3>${tabs}<p class="mut" style="margin-bottom:0">${que}</p>
     <div style="text-align:center;margin:12px 0"><div id="shqr" style="background:#fff;padding:10px;border-radius:14px;display:inline-block"></div></div>
     <div class="prompt" id="shurl" style="max-height:none;word-break:break-all;font-size:12.5px;margin:0 0 12px">${esc(u)}</div>
@@ -1918,11 +1922,11 @@ function comparteModal(todo) {
   try { new QRCode($('#shqr'), { text: u, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { $('#shqr').remove(); }
   $('#shcp').onclick = () => navigator.clipboard.writeText(u).then(() => toast('Enlace copiado', 'ok')).catch(() => toast('Mantén pulsado el enlace y cópialo', 'bad'));
   $('#shgo').onclick = async () => {
-    const txt = 'Mira mi armario' + (nv ? ' (tengo cosas en venta)' : '') + ' 👉';
+    const txt = venta ? 'Mira lo que tengo en venta 👉' : 'Mira mi armario' + (nv ? ' (tengo cosas en venta)' : '') + ' 👉';
     if (navigator.share) { try { await navigator.share({ title: 'El armario de ' + S.d.config.empresa, text: txt, url: u }); } catch (e) {} }
     else window.open('https://wa.me/?text=' + encodeURIComponent(txt + ' ' + u), '_blank', 'noopener');
   };
-  $('#shoff').onclick = e => act(e.currentTarget, async () => { await call('comparteGuardar', { on: false, todo }); S.d[todo ? 'comparteTodo' : 'comparte'] = ''; toast('Enlace anulado: ya no funciona'); comparteModal(todo); render(); });
+  $('#shoff').onclick = e => act(e.currentTarget, async () => { await call('comparteGuardar', { on: false, todo, modo: venta ? 'venta' : '' }); S.d[SHK[modo]] = ''; toast('Enlace anulado: ya no funciona'); comparteModal(modo); render(); });
 }
 /* lo que ve quien recibe el enlace */
 let V = null;
@@ -1941,10 +1945,10 @@ function vitPinta() {
   const pill = (id, t, e) => `<button class="pill ${V.f === id ? 'on' : ''}" onclick="V.f='${id}';vitPinta()">${e ? `<span>${e}</span>` : ''}${t}</button>`;
   $('#app').innerHTML = `<div class="shell" style="padding:22px 16px 60px;max-width:1180px">
     <div class="brand" style="margin-bottom:18px"><img src="icon-192.png" alt=""><span>${APP}</span></div>
-    <h1 class="title rise">El armario de <i class="gt">${esc(V.empresa)}</i></h1>
-    <p class="mut rise" style="--i:1;margin:4px 0 12px">${T.length} prenda${T.length === 1 ? '' : 's'}${nv ? ` · <b style="color:var(--a2)">${nv} en venta</b>` : ''} · solo lectura</p>
+    <h1 class="title rise">${V.venta ? 'Lo que vende' : 'El armario de'} <i class="gt">${esc(V.empresa)}</i></h1>
+    <p class="mut rise" style="--i:1;margin:4px 0 12px">${V.venta ? `<b style="color:var(--a2)">${T.length} prenda${T.length === 1 ? '' : 's'} en venta</b> · segunda mano` : `${T.length} prenda${T.length === 1 ? '' : 's'}${nv ? ` · <b style="color:var(--a2)">${nv} en venta</b>` : ''} · solo lectura`}</p>
     ${T.some(a => a.foto) ? `<div class="compbar rise" style="--i:1"><button class="btn sm" onclick="vitProb()">${ic('look')} Crear un outfit con esta ropa</button></div>` : ''}
-    <div class="pills rise" style="--i:2;margin-bottom:16px">${pill('', 'Todo')}${nv ? pill('€', 'En venta', '🏷️') : ''}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}${W.length ? pill('♡', 'Lista de deseos', '🤍') : ''}</div>
+    <div class="pills rise" style="--i:2;margin-bottom:16px">${pill('', 'Todo')}${nv && !V.venta ? pill('€', 'En venta', '🏷️') : ''}${cs.map(c => pill(esc(c.id), esc(c.nombre), esc(c.icono))).join('')}${W.length ? pill('♡', 'Lista de deseos', '🤍') : ''}</div>
     ${V.f === '♡' ? `<div class="desn">${ic('fiesta')}<span>Esto es lo que ${esc(V.empresa)} <b>quiere pero todavía no tiene</b>. ¿Buscas una idea de regalo?</span></div>` : ''}
     ${as.length ? `<div class="grid">${as.map(a => `<button class="pc ${a.deseo ? 'des' : ''}" data-id="${esc(a.id)}" onclick="vitVer('${esc(a.id)}')">${a.deseo ? dtg(a) : ''}${a.foto ? `<img loading="lazy" alt="" src="${fotoUrl(a.foto, 500)}" onload="this.classList.add('on')" onerror="fotoErr(this)">` : ''}${a.foto2 ? TOCA : ''}${a.precio ? `<span class="pv">${eur(a.precio)}</span>` : ''}<span class="nm">${esc(a.nombre || (V.cats.find(c => c.id === a.cat) || {}).nombre || 'Prenda')}</span></button>`).join('')}</div>` : `<div class="empty">${ic('percha')}No hay nada que enseñar aquí todavía.</div>`}
     <p style="text-align:center;margin-top:34px"><a class="link" href="${esc(SHARE_URL)}">¿Quieres tu propio armario? Créalo aquí</a></p><a class="creador" href="https://puntofibra.github.io/web/" target="_blank" rel="noopener"><span>Una creación de <b>FuturMovil</b></span><small>Descubre más apps y juegos ${ic('atras')}</small></a></div>`;
