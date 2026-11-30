@@ -1439,15 +1439,16 @@ function sugPlan(fijas, oc, t) {
       pon(k, k); });
     if (R.joyas && R.joyas[1].some(k => pool[k]) && Math.random() < R.joyas[0]) R.joyas[1].forEach(k => { if (pool[k] && !oc2[k]) pon(k, k); });
     if (pz.length < 2 || pz.length === fx.length) continue;
-    const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
-    const n = notaLook(pz); cs[f] = { pz, f, oc, e: t, m: { diario: 'u', trabajo: 'a', cita: 'a', boda: 'f', gimnasio: 'd', playa: 'p', viaje: 'u' }[oc], c: n[0], n: n[1], fa };
+    const f = pz.map(p => p.a).sort().join(); if (cs[f]) { cs[f].k++; continue; }
+    const n = notaLook(pz); cs[f] = { pz, f, oc, e: t, m: { diario: 'u', trabajo: 'a', cita: 'a', boda: 'f', gimnasio: 'd', playa: 'p', viaje: 'u' }[oc], c: n[0], n: n[1], fa, k: 1 };
   }
   const todas = Object.keys(cs).map(f => cs[f]).sort((x, y) => y.n - x.n);
   if (!todas.length) { if (falla) S.sugFalla = falla; return null; }
   const vistas = S.vistas || (S.vistas = {}); let l = todas.filter(x => !vistas[x.f]);
   if (!l.length) { S.vistas = {}; l = todas.filter(x => x.f !== S.sugF); if (!l.length) l = todas; }      // ya las ha enseñado todas: vuelve a empezar
   l = l.filter(x => x.n >= l[0].n - 14);                                                                  // de entre las que mejor combinan de color, una al azar
-  const r = rnd(l); (S.vistas || (S.vistas = {}))[r.f] = 1; S.sugF = r.f;
+  let u = Math.random() * l.reduce((x, y) => x + y.k, 0), r = l[0]; for (const x of l) { u -= x.k; if (u <= 0) { r = x; break; } }      // pesa las veces que ha salido cada una: así se respetan los porcentajes de la receta
+  (S.vistas || (S.vistas = {}))[r.f] = 1; S.sugF = r.f;
   return r;
 }
 const ideaTxt = r => { const o = r && ocaDe(r.oc); return o ? o[2].replace(/ \(.*/, '') + (r.oc === 'playa' ? '' : ' · ' + TIEMPOS.find(x => x[0] === r.e)[2].toLowerCase()) : ''; };
