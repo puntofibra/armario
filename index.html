@@ -1300,64 +1300,160 @@ const OCAS = [
 const TIEMPOS = [['I', '🥶', 'Frío'], ['M', '🌤️', 'Templado'], ['V', '☀️', 'Calor']];
 const ocaDe = id => OCAS.find(o => o[0] === id);
 const tiempoHoy = () => { const w = CLIMA[new Date(S.d.hoy || Date.now()).getMonth()] || [1, 1, 1]; return 'IMV'[w.indexOf(Math.max.apply(null, w))]; };      // lo normal este mes en Valencia
-// con encargo: primero justo lo pedido; si no hay ropa de ese ambiente, lo más parecido (y lo avisa); si tampoco, ese ambiente con cualquier tiempo
-function sugerir(fijas, ped) {
-  const o = ped && ocaDe(ped.oc); if (!o) return sugerir0(fijas);
-  const t = o[0] === 'playa' ? 'V' : ped.t;
-  let r = sugerir0(fijas, { ms: o[3], alt: o[4], e: t, jo: o[5] }); if (r) return r;
-  r = sugerir0(fijas, { ms: o[4], e: t, jo: o[5] }); if (r) { r.aprox = 'amb'; return r; }
-  r = sugerir0(fijas, { ms: o[3].concat(o[4]), e: '', jo: o[5] }); if (r) r.aprox = 'tiempo';
-  return r;
-}
-function sugerir0(fijas, q) {
-  const fx = (fijas || []).map(p => ({ p, a: art(p.a) })).filter(x => x.a).map(x => ({ p: x.p, a: x.a, t: tipoDe(x.a) })), fid = fx.map(x => x.a.id);
-  const cabe = (m, e) => fx.every(x => !x.t || (x.t[2].includes(m) && x.t[3].includes(e))), hayCabe = 'duafp'.split('').some(m => 'IMV'.split('').some(e => cabe(m, e) && !(m === 'p' && e !== 'V')));
-  const fuera = S.d.noSugerir || [], ok = S.d.arts.filter(a => a.foto && !a.deseo && !prestamoDe(a.id) && !fuera.includes(a.cat) && !fid.includes(a.id)).map(a => ({ a, t: tipoDe(a) })).filter(x => x.t);
-  const rnd = l => l[Math.floor(Math.random() * l.length)], cs = {};
-  const w = CLIMA[(new Date(S.d.hoy || Date.now()).getMonth() + 12) % 12] || [1, 1, 1], epocas = []; 'IMV'.split('').forEach((e, i) => { for (let k = 0; k < w[i]; k++) epocas.push(e); });
-  for (let i = 0; i < 240; i++) {
-    // las 160 primeras, con la época del mes; si con eso no sale nada (armario solo de verano en enero), con cualquiera
-    const m = q ? rnd(q.ms) : rnd('duafp'.split('')), e = q && q.e ? q.e : i < 160 ? rnd(epocas) : Object.keys(cs).length ? null : rnd(['I', 'M', 'V']), pool = {}, pz = [], rol = {};
-    if (!e) break;
-    if (m === 'p' && e !== 'V') continue;      // de playa, solo con calor
-    if (!q && hayCabe && !cabe(m, e)) continue;       // con prendas bloqueadas, solo épocas y ambientes en los que ellas encajan
-    fx.forEach(x => { pz.push(x.p); if (x.t) rol[x.t[1]] = 1; });
-    ok.forEach(x => { if (x.t[2].includes(m) && x.t[3].includes(e)) (pool[x.t[1]] || (pool[x.t[1]] = [])).push(x.a); });
-    // con encargo: si de lo básico (arriba, pantalón, calzado) no hay nada de ese ambiente, se coge prestado del más parecido para no dejar el look cojo, y se apunta
-    const presta = []; if (q && q.alt) ['arriba', 'abajo', 'pies'].forEach(r => { if (pool[r] || rol[r] || (r !== 'pies' && (pool.entero || rol.entero))) return;
-      ok.forEach(x => { if (x.t[1] === r && q.alt.some(k => x.t[2].includes(k)) && x.t[3].includes(e)) (pool[r] || (pool[r] = [])).push(x.a); }); if (pool[r]) presta.push(r); });
-    const pon = (r, f) => { if (rol[r]) return 1;      /* ese tipo ya lo pone una prenda bloqueada */ const l = (pool[r] || []).filter(a => !f || f(a)); if (l.length) { pz.push(pzNueva(rnd(l).id)); rol[r] = 1; } return l.length; };
-    let ab = null; if (!rol.abrigo && e !== 'V' && Math.random() < (e === 'I' ? .9 : .45) && pon('abrigo')) ab = pz[pz.length - 1];
-    if (!rol.arriba && !rol.abajo && !rol.entero && pool.entero && (!(pool.arriba && pool.abajo) || Math.random() < .2)) { if (ab && tipoDe(art(ab.a))[3] !== 'I') { pz.splice(pz.indexOf(ab), 1); rol.abrigo = 0; } pon('entero'); }      // sobre un traje o un vestido, solo un abrigo de verdad
-    else if (!rol.entero) { if (e !== 'I' || rol.abrigo || !pon('arriba', a => !tipoDe(a)[3].includes('V'))) pon('arriba'); pon('abajo'); }      // en frío y sin chaqueta, mejor algo de abrigo que una camiseta
-    pon('pies');
-    if (e !== 'V' && !rol.abrigo && !rol.arriba && !rol.entero) pon('abrigo');
-    if (Math.random() < .25) pon('cabeza'); if (Math.random() < .3) pon('bolso');
-    if (rol.pies && Math.random() < .5) pon('calcetin');      // calcetines solo si hay calzado (y nunca en ambiente de playa)
-    if (Math.random() < .35) pon('interior'); if (Math.random() < .35) pon('sujetador');
-    pon('perfume');      // el perfume va aparte: no cuenta como complemento ni para el color
-    let nc = 0; COMPLEMENTOS.filter(r => !JOYAS.includes(r)).sort(() => Math.random() - .5).forEach(r => { if (nc < 3 && pool[r] && Math.random() < .2 && pon(r)) nc++; });
-    // las joyas, o todas o ninguna: si el look lleva joyas saca una de cada tipo que haya (cordón o collar, pulsera, anillo, pendientes, tobillera)
-    if (JOYAS.some(r => pool[r]) && Math.random() < (q ? q.jo : .7)) JOYAS.forEach(r => pon(r));
-    if (pz.length < 2 || pz.length === fx.length || !(rol.arriba || rol.abajo || rol.entero || rol.abrigo)) continue;
-    const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
-    const n = notaLook(pz); cs[f] = { pz, f, m, e, c: n[0], n: n[1], fa: presta.filter(r => rol[r]) };
+/* ═════════ IDEAS POR OCASIÓN Y TIEMPO ═════════
+   Cada ocasión, con frío, templado o calor, tiene su receta: qué clases de prenda pueden entrar en cada hueco y con qué peso.
+   Lo que no está en la receta no se ofrece nunca en esa ocasión (ni chaqueta con calor, ni camiseta sola con frío, ni vaqueros en el gimnasio). */
+// Clase de cada prenda (más fina que el «tipo» del probador). Gana la palabra que aparece antes en el texto; a igualdad, la que está antes en esta lista
+const CLASES = [
+  ['banador', /banador|trajes? de bano|bermudas? de bano|bikini|biquini/],
+  ['deporte', /pantalon(es)? (cortos? )?(de )?(chandal+|deporte|deportivos?|jogger|gimnasio)|jogger|leggin|\bmallas?\b|ciclista/],
+  ['corto', /pantalon(es)? cortos?|\bshorts?\b|bermuda/],
+  ['falda', /\bfaldas?\b|minifalda/],
+  ['largo', /pantalon|vaquero|\bjeans?\b|\bchinos?\b|\bcargos?\b|tejano/],
+  ['chandal', /chandal|tracksuit|equipacion/],
+  ['traje', /\btrajes?\b|esmoquin|smoking/],
+  ['vestido', /vestido|\bmonos?\b|\bpetos?\b/],
+  ['interior', /ropa interior|calzoncillo|boxer|\bslips?\b|\bbragas?\b(?! de cuello)|braguita|\btangas?\b|sujetador/],
+  ['calcetin', /calcetin|\bmedias?\b/],
+  ['camisa', /\bcamisas?\b|blusa/],
+  ['polo', /\bpolos?\b/],
+  ['camiseta', /camiseta|\btops?\b/],
+  ['sudadera', /sudadera|hoodie/],
+  ['sueter', /sueter|jersey|\bjerse\b|cardigan|rebeca/],
+  ['chaleco', /chaleco/],
+  ['americana', /americana|blazer|chaquetas? de traje/],
+  ['chaqueta', /chaquet|abrigo|cazadora|parka|\bplumas\b|plumifero|anorak|gabardina|bomber|chubasquero|cortavientos|trench/],
+  ['chancla', /chancl|sandali|flip ?flop|alpargata/],
+  ['bota', /\bbotas?\b|botin/],
+  ['vestir', /zapatos? de (vestir|traje)|mocasin|oxford|\btacon|nautico|castellano/],
+  ['zapato', /zapat|deportiva|sneaker|\btenis\b/],
+  ['maleta', /\bmaletas?\b|trolley|equipaje/],
+  ['mochila', /mochila|bolsas? de deporte/],
+  ['bolso', /bolso|bandolera|rinonera|cartera|clutch|\bbolsas?\b/],
+  ['perfume', /perfume|colonia|fragancia/],
+  ['corbata', /corbata|pajarita|corbatin/],
+  ['cinturon', /cinturon/],
+  ['reloj', /reloj|smartwatch/],
+  ['collar', ES_COLLAR],
+  ['pulsera', /pulsera|brazalete|esclava/],
+  ['anillo', /anillo|sortija|alianza/],
+  ['pendiente', /pendiente|\baros?\b|arete|zarcillo/],
+  ['gafas', /gafas/],
+  ['gorra', /gorra|sombrero|visera|pamela/],
+  ['gorro', /\bgorros?\b|bufanda|guante|braga de cuello/]
+];
+// hueco del look que ocupa cada clase; las que no están aquí son complementos (cada una es su propio hueco)
+const HUECO = { chaqueta: 'abrigo', americana: 'abrigo', chaleco: 'abrigo', sudadera: 'arriba', sueter: 'arriba', camisa: 'arriba', polo: 'arriba', camiseta: 'arriba',
+  largo: 'abajo', corto: 'abajo', deporte: 'abajo', banador: 'abajo', falda: 'abajo', zapato: 'pies', vestir: 'pies', bota: 'pies', chancla: 'pies', vestido: 'entero', traje: 'entero', chandal: 'entero' };
+const claseTxt = t => { t = norm(t).replace(MARCAS, ' ').trim(); let k = '', mi = 1e9; if (t) CLASES.forEach(C => { const i = t.search(C[1]); if (i >= 0 && i < mi) { mi = i; k = C[0]; } }); return k; };
+// la sección manda; el nombre de la prenda solo la afina dentro del mismo hueco (unas «Botas» en la sección Zapatos, una «Americana» en Chaquetas)
+const clase = a => { const kc = claseTxt((catDe(a) || {}).nombre), kn = claseTxt(a.nombre); return kn && (!kc || (HUECO[kn] || kn) === (HUECO[kc] || kc)) ? kn : kc || kn; };
+const N = 'n';      // peso «según las que haya»: sin porcentaje fijo, cada prenda de esas clases tiene las mismas papeletas
+const EX_D = { perfume: .9, bolso: .5, mochila: .15, cinturon: .5, reloj: .6, interior: .5, calcetin: .6 };
+const JOY = ['collar', 'pulsera', 'anillo', 'pendiente'];
+// receta: abrigo/arriba/abajo/pies/entero = clases que valen y su peso; pAbrigo y pArriba = cuántas veces se pone; extra = complementos y su probabilidad;
+// joyas = [probabilidad, clases] (o todas o ninguna); alt = a qué recurrir si no hay nada de lo pedido (se avisa); si tampoco, no hay look
+const PLAN = {
+  diario: {
+    I: { abrigo: { chaqueta: N }, arriba: { sudadera: N, sueter: N }, abajo: { largo: N }, pies: { zapato: N, bota: N }, extra: Object.assign({ gorro: .25 }, EX_D) },
+    M: { abrigo: { chaleco: N }, pAbrigo: .6, arriba: { sudadera: N, sueter: N }, abajo: { largo: N }, pies: { zapato: N }, extra: EX_D },
+    V: { arriba: { camiseta: N, polo: N }, abajo: { corto: .9, largo: .1 }, pies: { chancla: .7, zapato: .3 }, entero: { vestido: .3 }, extra: Object.assign({ gafas: .4, gorra: .25 }, EX_D) }
+  },
+  trabajo: {
+    I: { abrigo: { chaqueta: N, americana: N }, arriba: { camisa: .6, sudadera: .2, sueter: .2 }, abajo: { largo: N }, pies: { zapato: N, vestir: N, bota: N }, extra: EX_D, joyas: [.6, ['pulsera']] },
+    M: { abrigo: { chaleco: N, americana: N }, pAbrigo: .6, arriba: { camisa: .6, sueter: .3, sudadera: .1 }, abajo: { largo: N }, pies: { zapato: N, vestir: N }, extra: EX_D, joyas: [.6, ['pulsera']] },
+    V: { arriba: { camiseta: N, polo: N }, abajo: { largo: .8, corto: .2 }, pies: { zapato: N, vestir: N }, extra: EX_D }
+  },
+  cita: {
+    I: { abrigo: { chaqueta: N, americana: N }, arriba: { camisa: .6, sudadera: .2, sueter: .2 }, abajo: { largo: N }, pies: { zapato: N, vestir: N, bota: N }, entero: { vestido: .3 }, extra: EX_D, joyas: [.7, JOY] },
+    M: { abrigo: { chaleco: N, americana: N }, pAbrigo: .6, arriba: { camisa: .4, sudadera: .2, sueter: .2, camiseta: .2 }, abajo: { largo: N }, pies: { zapato: N, vestir: N }, entero: { vestido: .3 }, extra: EX_D, joyas: [.7, JOY] },
+    V: { arriba: { camisa: .5, camiseta: .5, polo: .2 }, abajo: { corto: .8, largo: .2 }, pies: { zapato: N, vestir: N }, entero: { vestido: .4 }, extra: EX_D, joyas: [.7, JOY] }
+  },
+  boda: {
+    I: { abrigo: { americana: .7, chaqueta: .3 }, arriba: { camisa: .85, sueter: .15 }, abajo: { largo: N }, pies: { vestir: .8, zapato: .2 }, entero: { traje: .6, vestido: .6 }, extra: Object.assign({}, EX_D, { perfume: .95, cinturon: .8, reloj: .8, corbata: .6, bolso: .35, mochila: 0 }), joyas: [.85, JOY] },
+    M: { abrigo: { americana: .7, chaleco: .3 }, pAbrigo: .85, arriba: { camisa: .9, sueter: .1 }, abajo: { largo: N }, pies: { vestir: .8, zapato: .2 }, entero: { traje: .6, vestido: .6 }, extra: Object.assign({}, EX_D, { perfume: .95, cinturon: .8, reloj: .8, corbata: .6, bolso: .35, mochila: 0 }), joyas: [.85, JOY] },
+    V: { abrigo: { americana: 1 }, pAbrigo: .3, arriba: { camisa: .85, camiseta: .15 }, abajo: { largo: .85, corto: .15 }, pies: { vestir: .8, zapato: .2 }, entero: { traje: .4, vestido: .7 }, extra: Object.assign({}, EX_D, { perfume: .95, cinturon: .8, reloj: .8, corbata: .4, bolso: .35, mochila: 0 }), joyas: [.85, JOY] }
+  },
+  gimnasio: {
+    I: { arriba: { sudadera: .6, camiseta: .4 }, abajo: { deporte: N }, pies: { zapato: N }, entero: { chandal: .5 }, extra: { mochila: .6, calcetin: .9, interior: .4, reloj: .3 }, alt: { abajo: ['corto'], pies: [] } },
+    M: { arriba: { camiseta: .7, sudadera: .3 }, abajo: { deporte: N }, pies: { zapato: N }, entero: { chandal: .3 }, extra: { mochila: .6, calcetin: .9, interior: .4, reloj: .3 }, alt: { abajo: ['corto'], pies: [] } },
+    V: { arriba: { camiseta: N }, abajo: { deporte: N }, pies: { zapato: N }, extra: { mochila: .6, calcetin: .9, interior: .4, reloj: .3 }, alt: { abajo: ['corto'], pies: [] } }
+  },
+  playa: {
+    V: { arriba: { camiseta: .85, polo: .1, camisa: .05 }, pArriba: .9, abajo: { banador: N }, pies: { chancla: N }, extra: { bolso: .4, mochila: .3, gafas: .8, gorra: .5, perfume: .3 }, alt: { abajo: ['corto'], pies: ['zapato'], arriba: ['camiseta', 'polo', 'camisa'] } }
+  },
+  viaje: {
+    I: { abrigo: { chaqueta: N }, arriba: { sudadera: .6, sueter: .3, camiseta: .1 }, abajo: { largo: .6, deporte: .4 }, pies: { zapato: N, bota: N }, entero: { chandal: .2 }, extra: { maleta: .95, bolso: .4, mochila: .5, perfume: .5, reloj: .5, interior: .5, calcetin: .6 } },
+    M: { abrigo: { chaleco: N }, pAbrigo: .4, arriba: { sudadera: .5, camiseta: .3, sueter: .2 }, abajo: { largo: .6, deporte: .4 }, pies: { zapato: N }, entero: { chandal: .2 }, extra: { maleta: .95, bolso: .4, mochila: .5, perfume: .5, reloj: .5, interior: .5, calcetin: .6 } },
+    V: { arriba: { camiseta: N, polo: N }, abajo: { corto: .6, largo: .3, deporte: .1 }, pies: { zapato: .8, chancla: .2 }, extra: { maleta: .95, bolso: .4, mochila: .5, perfume: .5, reloj: .5, interior: .5, gafas: .5, gorra: .3 } }
   }
-  const vistas = S.vistas || (S.vistas = {}), tod0 = Object.keys(cs).map(f => cs[f]).sort((x, y) => y.n - x.n), buenas = tod0.filter(x => x.c >= 80), todas = buenas.length || !(fx.length || q) ? buenas : tod0;      // con prendas bloqueadas, si nada llega a «combina», vale lo mejor que haya
-  if (!todas.length) return null;
-  let l = todas.filter(x => !vistas[x.f]);
+};
+// si no hay nada de lo que pide la receta para un hueco: lo más cercano según el tiempo (y se avisa). Con templado o calor, sin abrigo no pasa nada
+const ALT = {
+  I: { abrigo: ['chaqueta', 'americana', 'chaleco'], arriba: ['sudadera', 'sueter', 'camisa', 'polo', 'camiseta'], abajo: ['largo', 'falda', 'deporte'], pies: ['zapato', 'bota', 'vestir'] },
+  M: { abrigo: [], arriba: ['sueter', 'sudadera', 'camisa', 'polo', 'camiseta'], abajo: ['largo', 'falda', 'deporte'], pies: ['zapato', 'bota', 'vestir'] },
+  V: { abrigo: [], arriba: ['camiseta', 'polo', 'camisa'], abajo: ['corto', 'largo', 'falda'], pies: ['zapato', 'chancla', 'vestir'] }
+};
+const HUECO_TXT = { abrigo: 'chaqueta', arriba: 'parte de arriba', abajo: 'pantalón', pies: 'calzado' };
+// fijas: prendas bloqueadas en el probador (se quedan tal cual y ocupan su hueco). ped: { oc, t }; sin encargo, una ocasión de diario al azar con el tiempo del mes
+function sugerir(fijas, ped) {
+  S.sugFalla = '';
+  if (ped && ocaDe(ped.oc)) return sugPlan(fijas, ped.oc, ped.oc === 'playa' ? 'V' : ped.t);
+  const w = CLIMA[new Date(S.d.hoy || Date.now()).getMonth()] || [1, 1, 1], ts = []; 'IMV'.split('').forEach((e, i) => { for (let k = 0; k < w[i]; k++) ts.push(e); });
+  for (let i = 0; i < 4; i++) { const u = Math.random(), r = sugPlan(fijas, u < .6 ? 'diario' : u < .8 ? 'cita' : 'trabajo', ts[Math.floor(Math.random() * ts.length)]); if (r) return r; }
+  return null;
+}
+function sugPlan(fijas, oc, t) {
+  const R = PLAN[oc][t] || PLAN[oc].V, rnd = l => l[Math.floor(Math.random() * l.length)], fuera = S.d.noSugerir || [];
+  const fx = (fijas || []).map(p => ({ p, a: art(p.a) })).filter(x => x.a), fid = fx.map(x => x.a.id), pool = {};
+  S.d.arts.forEach(a => { if (!a.foto || a.deseo || prestamoDe(a.id) || fuera.includes(a.cat) || fid.includes(a.id)) return; const k = clase(a); if (k) (pool[k] || (pool[k] = [])).push(a); });
+  // de un hueco, una clase al azar entre las que hay en el armario, según su peso
+  const elige = o => { const ks = Object.keys(o || {}).filter(k => pool[k] && o[k]), ws = ks.map(k => o[k] === N ? pool[k].length : o[k] * Math.min(1, pool[k].length / 4)),      /* con porcentaje fijo, si de esa clase hay muy pocas pesa menos: una sola prenda no puede salir en la mitad de los looks */ tot = ws.reduce((x, y) => x + y, 0); if (!tot) return ''; let u = Math.random() * tot; for (let i = 0; i < ks.length; i++) { u -= ws[i]; if (u <= 0) return ks[i]; } return ks[ks.length - 1]; };
+  const cs = {}; let falla = '';
+  for (let i = 0; i < 90; i++) {
+    const pz = [], oc2 = {}, kd = {}, fa = [];
+    fx.forEach(x => { pz.push(x.p); const k = clase(x.a); if (!k) return; const h = HUECO[k] || k; oc2[h] = 1; kd[h] = k; if (h === 'entero') { oc2.arriba = oc2.abajo = 1; if (k !== 'vestido') oc2.abrigo = 1; } });
+    const pon = (h, k) => { pz.push(pzNueva(rnd(pool[k]).id)); oc2[h] = 1; kd[h] = k; };
+    // pieza entera (vestido, traje, chándal): ocupa arriba y abajo; el traje y el chándal ya traen su chaqueta
+    if (R.entero && !oc2.arriba && !oc2.abajo && !oc2.entero) { const ks = Object.keys(R.entero).filter(k => pool[k]); if (ks.length && Math.random() < Math.min(.7, Math.max.apply(null, ks.map(k => R.entero[k])))) { const k = elige(R.entero); pon('entero', k); oc2.arriba = oc2.abajo = 1; if (k !== 'vestido') oc2.abrigo = 1; } }
+    let mal = '';
+    ['abrigo', 'arriba', 'abajo', 'pies'].forEach(h => {
+      if (mal || oc2[h] || !R[h]) return;
+      if (h === 'abrigo' && Math.random() >= (R.pAbrigo == null ? 1 : R.pAbrigo)) return;
+      if (h === 'arriba' && R.pArriba != null && Math.random() >= R.pArriba) return;
+      let k = elige(R[h]);
+      if (!k) { k = ((R.alt && R.alt[h]) || ALT[t][h] || []).find(x => pool[x]) || ''; if (k) fa.push(h); else if (h !== 'abrigo') { mal = h; return; } else { if (t === 'I') fa.push('-abrigo'); return; } }
+      pon(h, k);
+    });
+    if (mal) { falla = mal; continue; }
+    // complementos: cada uno con su probabilidad y con sentido (calcetines no con chanclas, cinturón solo con pantalón, corbata solo con camisa o traje)
+    Object.keys(R.extra || {}).forEach(k => { if (!pool[k] || oc2[k] || Math.random() >= R.extra[k]) return;
+      if (k === 'calcetin' && (!kd.pies || kd.pies === 'chancla')) return;
+      if (k === 'cinturon' && !['largo', 'corto', 'falda'].includes(kd.abajo) && kd.entero !== 'traje') return;
+      if (k === 'corbata' && kd.arriba !== 'camisa' && kd.entero !== 'traje') return;
+      if (k === 'bolso' && oc2.mochila) return; if (k === 'mochila' && oc2.bolso) return;
+      pon(k, k); });
+    if (R.joyas && R.joyas[1].some(k => pool[k]) && Math.random() < R.joyas[0]) R.joyas[1].forEach(k => { if (pool[k] && !oc2[k]) pon(k, k); });
+    if (pz.length < 2 || pz.length === fx.length) continue;
+    const f = pz.map(p => p.a).sort().join(); if (cs[f]) continue;
+    const n = notaLook(pz); cs[f] = { pz, f, oc, e: t, m: { diario: 'u', trabajo: 'a', cita: 'a', boda: 'f', gimnasio: 'd', playa: 'p', viaje: 'u' }[oc], c: n[0], n: n[1], fa };
+  }
+  const todas = Object.keys(cs).map(f => cs[f]).sort((x, y) => y.n - x.n);
+  if (!todas.length) { if (falla) S.sugFalla = falla; return null; }
+  const vistas = S.vistas || (S.vistas = {}); let l = todas.filter(x => !vistas[x.f]);
   if (!l.length) { S.vistas = {}; l = todas.filter(x => x.f !== S.sugF); if (!l.length) l = todas; }      // ya las ha enseñado todas: vuelve a empezar
-  l = l.filter(x => x.n >= l[0].n - 12);                                                                  // de entre las mejores, una al azar
+  l = l.filter(x => x.n >= l[0].n - 14);                                                                  // de entre las que mejor combinan de color, una al azar
   const r = rnd(l); (S.vistas || (S.vistas = {}))[r.f] = 1; S.sugF = r.f;
   return r;
 }
+const ideaTxt = r => { const o = r && ocaDe(r.oc); return o ? o[2].replace(/ \(.*/, '') + (r.oc === 'playa' ? '' : ' · ' + TIEMPOS.find(x => x[0] === r.e)[2].toLowerCase()) : ''; };
 async function otraIdea(b) {
   if (sinPago('ideas')) return;
   await mideVarias(S.d.arts);
   const r = sugerir(); if (!r) return toast('Con las prendas que hay no me sale otra combinación que pegue');
   S.sug = r.pz; S.sugI = r;
   const el = $('.crea .mini'); if (!el) return render();
-  el.innerHTML = escHtml(r.pz) + `<em>Idea · ${AMB[r.m]}</em>`; let i = 0; $$('.crea .mini .pz').forEach(z => { z.classList.add('in'); z.style.setProperty('--i', i++); });
+  el.innerHTML = escHtml(r.pz) + `<em>Idea · ${esc(ideaTxt(r))}</em>`; let i = 0; $$('.crea .mini .pz').forEach(z => { z.classList.add('in'); z.style.setProperty('--i', i++); });
 }
 
 /* lista de outfits guardados */
@@ -1366,7 +1462,7 @@ function vOutfits() {
   const sug = S.sug && pzLista(S.sug).length > 1 ? S.sug : null;
   return `<h1 class="title rise">Mis <i class="gt">outfits</i></h1>
     <div class="crea rise" style="--i:1;margin-top:16px"><div><h2>El <i class="gt">probador</i></h2><p>Junta unos zapatos, un pantalón, una sudadera… y mira cómo quedan y si combinan antes de sacarlos del armario.</p><div class="creab"><button class="btn" onclick="probador()">${ic('look')} Crear mi outfit</button>${sug ? `<button class="btn ghost" onclick="act(this,otraIdea)">${ic('dado')} Otra idea</button>` : ''}</div></div>
-      ${sug ? `<div class="esc mini" onclick="if(!sinPago('ideas'))probador('', '', S.sug)" title="Probármelo">${escHtml(sug)}<em>Idea${S.sugI ? ' · ' + AMB[S.sugI.m] : ''}</em></div>` : ''}</div>
+      ${sug ? `<div class="esc mini" onclick="if(!sinPago('ideas'))probador('', '', S.sug)" title="Probármelo">${escHtml(sug)}<em>Idea${S.sugI && ideaTxt(S.sugI) ? ' · ' + esc(ideaTxt(S.sugI)) : ''}</em></div>` : ''}</div>
     ${os.length ? `<div class="sec">Guardados · ${os.length}</div><div class="looks">${os.map((o, i) => { const l = pzLista(pzMapa(o.piezas)), fuera = l.filter(p => prestamoDe(p.a)).length, deAm = l.filter(p => AJ[p.a]).length;
       return `<button class="lk rise" style="--i:${Math.min(i, 8) + 2}" onclick="probador('${esc(o.id)}')"><div class="esc">${escHtml(l)}</div><b>${esc(o.nombre)}</b><small>${l.length} prenda${l.length === 1 ? '' : 's'}${deAm ? ` · ${deAm} de amigos` : ''}${fuera ? ` · <u>${fuera} prestada${fuera === 1 ? '' : 's'}</u>` : ''}</small></button>`; }).join('')}</div>`
       : `<div class="empty">${ic('look')}${hay ? 'Todavía no has guardado ningún outfit.<br>Crea el primero en el probador.' : 'Tu armario está vacío.<br>Añade primero tus prendas y vuelve para combinarlas.'}</div>`}`;
@@ -1515,12 +1611,12 @@ function pbTog(id) {
 async function pbSorpresa() {
   if (sinPago('ideas')) return;
   await mideVarias(S.d.arts); if (!P) return;
-  const fij = P.pz.filter(p => p.fij && art(p.a)), oc = P.ped && ocaDe(P.ped.oc), r = sugerir(fij, P.ped);
-  if (!r) return toast(oc ? 'No me sale ningún look de «' + oc[2] + '» con lo que hay en tu armario' + (fij.length ? ': prueba a desbloquear alguna prenda' : '') : fij.length ? 'Con lo que tienes bloqueado no me sale otra combinación: prueba a desbloquear alguna prenda' : 'Con las prendas que hay no me sale una combinación que pegue');
+  const fij = P.pz.filter(p => p.fij && art(p.a)), oc = P.ped && ocaDe(P.ped.oc), r = sugerir(fij, P.ped), ocN = oc ? oc[2].replace(/ \(.*/, '') : '';
+  if (!r) return toast(oc && S.sugFalla ? 'Para «' + ocN + '» te falta ' + HUECO_TXT[S.sugFalla] + (P.ped.oc === 'gimnasio' ? ' de deporte' : P.ped.oc === 'playa' && S.sugFalla === 'abajo' ? ' (bañador o pantalón corto)' : '') + ': no te monto un look que no pegue' : fij.length ? 'Con lo que tienes bloqueado no me sale otra combinación: prueba a desbloquear alguna prenda' : oc ? 'No me sale ningún look de «' + ocN + '» con lo que hay en tu armario' : 'Con las prendas que hay no me sale una combinación que pegue');
   P.pz = r.pz; P.sel = ''; P.sucio = true; pbEsc('rul'); pbTray(); pbArm();
-  // si no había ropa de lo pedido, lo dice (una vez por encargo) en vez de colar un look que no es
-  if (oc && r.aprox && P.avisoPed !== P.ped.oc + P.ped.t + r.aprox) { P.avisoPed = P.ped.oc + P.ped.t + r.aprox; toast(r.aprox === 'amb' ? 'No encuentro ' + oc[6] + ' para eso en tu armario: te enseño lo más parecido que tienes' : 'Para ese tiempo no me sale nada: te lo enseño con ropa de otra época'); }
-  else if (oc && r.fa && r.fa.length && P.avisoPed !== P.ped.oc + P.ped.t + r.fa.join()) { P.avisoPed = P.ped.oc + P.ped.t + r.fa.join(); const N = { arriba: 'parte de arriba', abajo: 'pantalón', pies: 'calzado' }; toast('No tienes ' + r.fa.map(x => N[x]).join(' ni ') + ' para «' + oc[2].replace(/ \(.*/, '') + '»: te pongo lo más parecido que hay'); }
+  // si para lo pedido faltaba algo y ha tenido que tirar de lo más parecido, lo dice una vez por encargo
+  const fa = (r.fa || []).map(h => h.replace('-', '')), clv = (P.ped ? P.ped.oc + P.ped.t : '') + (r.fa || []).join();
+  if (oc && fa.length && P.avisoPed !== clv) { P.avisoPed = clv; toast((r.fa || []).some(h => h[0] === '-') ? 'No tienes chaqueta para el frío: el look va sin ella' : 'No tienes ' + fa.map(h => HUECO_TXT[h]).join(' ni ') + ' de lo que pide «' + ocN + '» con este tiempo: te pongo lo más parecido'); }
 }
 /* mover, agrandar y ordenar las prendas sobre el escenario */
 function pbDown(e) {
@@ -2021,8 +2117,8 @@ function sugCard() {
   const no = S.d.noSugerir || [];
   return `<div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('dado')} Ideas de outfit</h3>
     <p class="mut" style="font-size:13.5px;margin-top:0">Elige qué secciones pueden entrar en las ideas que te propone la app. Lo que apagues <b style="color:var(--tx)">no se sugerirá nunca</b>, pero lo sigues teniendo en el probador para ponerlo tú a mano.</p>
-    <div class="privl">${S.d.cats.map(c => { const off = no.includes(c.id), rec = !!tipoDe({ cat: c.id, nombre: '' }) || S.d.arts.some(a => a.cat === c.id && tipoDe(a));
-      return rec ? `<button class="priv ${off ? 'off' : ''}" onclick="privTog('${esc(c.id)}','noSugerir','sugExcluir')"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>${off ? 'No se sugiere' : 'Entra en las ideas'}</small></span><i class="sw2"></i></button>`
+    <div class="privl">${S.d.cats.map(c => { const off = no.includes(c.id), kc = claseTxt(c.nombre), rec = !!kc || S.d.arts.some(a => a.cat === c.id && clase(a));
+      return rec ? `<button class="priv ${off ? 'off' : ''}" onclick="privTog('${esc(c.id)}','noSugerir','sugExcluir')"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>${off ? 'No se sugiere' : kc === 'maleta' ? 'Entra en las ideas de viaje' : kc === 'banador' ? 'Entra en las ideas de playa' : 'Entra en las ideas'}</small></span><i class="sw2"></i></button>`
         : `<div class="priv off" style="cursor:default"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>No sé qué tipo de prenda es: no se sugiere</small></span></div>`; }).join('')}</div></div>`;
 }
 async function guardaPerfil() {
