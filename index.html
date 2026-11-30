@@ -1363,7 +1363,7 @@ const PLAN = {
   trabajo: {
     I: { abrigo: { chaqueta: N, americana: N }, arriba: { camisa: .6, sudadera: .2, sueter: .2 }, abajo: { largo: N }, pies: { zapato: N, vestir: N, bota: N }, extra: EX_D, joyas: [.6, ['pulsera']] },
     M: { abrigo: { chaleco: N, americana: N }, pAbrigo: .6, arriba: { camisa: .6, sueter: .3, sudadera: .1 }, abajo: { largo: N }, pies: { zapato: N, vestir: N }, extra: EX_D, joyas: [.6, ['pulsera']] },
-    V: { arriba: { camiseta: N, polo: N }, abajo: { largo: .8, corto: .2 }, pies: { zapato: N, vestir: N }, extra: EX_D }
+    V: { arriba: { camiseta: .7, camisa: .3, polo: .3 }, abajo: { largo: .8, corto: .2 }, pies: { zapato: N, vestir: N }, extra: EX_D }
   },
   cita: {
     I: { abrigo: { chaqueta: N, americana: N }, arriba: { camisa: .6, sudadera: .2, sueter: .2 }, abajo: { largo: N }, pies: { zapato: N, vestir: N, bota: N }, entero: { vestido: .3 }, extra: EX_D, joyas: [.7, JOY] },
@@ -1377,13 +1377,13 @@ const PLAN = {
   },
   // gimnasio: solo ropa de deporte (camiseta, chándal o pantalón de deporte, zapatillas); con frío sale más el chándal entero
   gimnasio: {
-    I: { arriba: { camiseta: N }, abajo: { deporte: N }, pies: { zapato: N }, entero: { chandal: .7 }, extra: EX_G, alt: { arriba: ['sudadera'], abajo: ['corto'], pies: [] } },
+    I: { arriba: { camiseta: .6, sudadera: .4 }, abajo: { deporte: N }, pies: { zapato: N }, entero: { chandal: .7 }, extra: EX_G, alt: { arriba: ['sudadera'], abajo: ['corto'], pies: [] } },
     M: { arriba: { camiseta: N }, abajo: { deporte: N }, pies: { zapato: N }, entero: { chandal: .4 }, extra: EX_G, alt: { arriba: ['sudadera'], abajo: ['corto'], pies: [] } },
     V: { arriba: { camiseta: N }, abajo: { deporte: N }, pies: { zapato: N }, entero: { chandal: .1 }, extra: EX_G, alt: { arriba: [], abajo: ['corto'], pies: [] } }
   },
   // playa: bañador y chanclas casi siempre; nada de chaquetas, sudaderas ni pantalón largo
   playa: {
-    V: { abajo: { banador: .9, corto: .1 }, pies: { chancla: .9, zapato: .1 }, extra: { bolso: .6, mochila: .3, gafas: .7 }, alt: { abajo: [], pies: [] } }
+    V: { arriba: { camiseta: N }, pArriba: .6, abajo: { banador: .9, corto: .1 }, pies: { chancla: .9, zapato: .1 }, extra: { bolso: .6, mochila: .3, gafas: .7, gorra: .4 }, alt: { arriba: [], abajo: [], pies: [] } }
   },
   // viaje cómodo: la maleta, y según el tiempo chaqueta, chaleco o nada
   viaje: {
@@ -1426,7 +1426,7 @@ function sugPlan(fijas, oc, t) {
       if (h === 'abrigo' && Math.random() >= (R.pAbrigo == null ? 1 : R.pAbrigo)) return;
       if (h === 'arriba' && R.pArriba != null && Math.random() >= R.pArriba) return;
       let k = elige(R[h]);
-      if (!k) { k = ((R.alt && R.alt[h]) || ALT[t][h] || []).find(x => pool[x]) || ''; if (k) fa.push(h); else if (h !== 'abrigo') { mal = h; return; } else { if (t === 'I') fa.push('-abrigo'); return; } }
+      if (!k) { k = ((R.alt && R.alt[h]) || ALT[t][h] || []).find(x => pool[x]) || ''; if (k) fa.push(h); else if (h === 'arriba' && R.pArriba != null) return; else if (h !== 'abrigo') { mal = h; return; } else { if (t === 'I') fa.push('-abrigo'); return; } }
       pon(h, k);
     });
     if (mal) { falla = mal; continue; }
