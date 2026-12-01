@@ -1076,7 +1076,7 @@ const FILAS = { cabeza: [5.5, 11, 26, 6], arriba: [30, 36, 62, 4], abajo: [70.1,
 // alto de cada complemento en proporción a la prenda de arriba (un collar mide menos de la mitad que un jersey), y entre ellos:
 // collar o cordón > pulsera o reloj > anillo o pendientes. Luego cada uno se puede agrandar o encoger con + y −.
 const TAM_EXTRA = { joya: .46, cuello: .5, perfume: .3, muneca: .28, pulsera: .28, tobillo: .28, ojos: .24, dedo: .19, oreja: .19 };
-const ORDEN_EXTRA = ['perfume', 'joya', 'cuello', 'muneca', 'pulsera', 'dedo', 'oreja', 'tobillo', 'bolso', 'ojos', 'pelo', 'cintura', 'manos', 'calcetin', 'sujetador', 'interior'];      // orden fijo de la columna: perfumes, collares, pulseras, anillos, bolsos y el resto
+const ORDEN_EXTRA = ['perfume', 'joya', 'cuello', 'muneca', 'pulsera', 'dedo', 'oreja', 'tobillo', 'bolso', 'toalla', 'ojos', 'pelo', 'cintura', 'manos', 'calcetin', 'sujetador', 'interior'];      // orden fijo de la columna: perfumes, collares, pulseras, anillos, bolsos y el resto
 const ordenExtra = a => { const t = tipoDe(a), i = ORDEN_EXTRA.indexOf(t ? t[1] : ''); return i < 0 ? 99 : i; };
 const altoExtra = (p, m, ref, tope) => { const t = tipoDe(art(p.a)), f = t && TAM_EXTRA[t[1]], T = f ? f * ref : tope; return Math.min(T, T / (m.ar * .75), 24 / m.ar); };
 // collar «puesto»: un collar, cordón o cadena colocado encima de una prenda con cuello (camiseta, jersey, sudadera, chaqueta…)
@@ -1217,6 +1217,7 @@ const PRENDAS = [
   [/cordones de|cordoneras|plantilla|\bfajas?\b|liguero|picardias|camiseta interior|leotardo|batin|pelele|babucha|bolsa de aseo|neceser|maleta|pijama|camison|\bbatas?\b|albornoz|lenceria|\bmedias\b|pantys?\b|zapatillas? de casa|pantufla|disfraz|uniforme|\bepis?\b/, null],
   [/banador|bikini|biquini|trikini|traje de bano|(short|bermuda|pantalon(es)?) de bano|neopreno/, 'abajo', 'p', 'V'],
   [/pareo|kaftan|caftan/, 'abrigo', 'p', 'V'],
+  [/toalla/, 'toalla', 'p', 'V'],      // no se viste, pero va con el look de playa: como mucho una por idea
   // abrigo y capas de fuera
   [/plumas|plumifero|plumon|acolchad|parka|anorak|chaqueton|trenca|nieve|esqui/, 'abrigo', 'ua', 'I'],
   [/abrigo|gabardina|trench|capa\b|poncho|gaban|\bruana\b/, 'abrigo', 'uaf', 'I'],
@@ -1287,7 +1288,7 @@ const PRENDAS = [
 const CLIMA = [[8, 2, 0], [7, 3, 0], [3, 7, 0], [1, 8, 1], [0, 6, 4], [0, 2, 8], [0, 0, 10], [0, 0, 10], [0, 3, 7], [0, 8, 2], [4, 6, 0], [8, 2, 0]];
 const COMPLEMENTOS = ['cuello', 'manos', 'ojos', 'muneca', 'pulsera', 'tobillo', 'oreja', 'dedo', 'joya', 'cintura', 'pelo'];
 const JOYAS = ['joya', 'pulsera', 'dedo', 'oreja', 'tobillo'];
-const SIN_COLOR = { perfume: 1, calcetin: 1, interior: 1, sujetador: 1, ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
+const SIN_COLOR = { toalla: 1, perfume: 1, calcetin: 1, interior: 1, sujetador: 1, ojos: 1, muneca: 1, pulsera: 1, tobillo: 1, oreja: 1, dedo: 1, joya: 1, cintura: 1, pelo: 1 };      // joyas y similares no cuentan para «¿Combinan?»: oro y plata van con todo
 const MARCAS = /polo ralph lauren|ralph lauren|us polo assn|us polo|polo club|la martina polo|(pepe|tommy|armani|versace|guess|trussardi|calvin klein|liu jo|ck|cross|lois) jeans|the north face|north face|top ?shop|\bboss\b|new balance|capa ?bomber/g;
 const AMB = { d: 'deportivo', u: 'urbano', a: 'arreglado', f: 'formal', p: 'playa' };
 const PAPEL_HUECO = { pies: 'pies', abajo: 'abajo', arriba: 'arriba', entero: 'arriba', abrigo: 'abrigo', cabeza: 'cabeza' };      // el resto, a la columna de complementos
@@ -1340,6 +1341,7 @@ const tiempoHoy = () => { const w = CLIMA[new Date(S.d.hoy || Date.now()).getMon
    Lo que no está en la receta no se ofrece nunca en esa ocasión (ni chaqueta con calor, ni camiseta sola con frío, ni vaqueros en el gimnasio). */
 // Clase de cada prenda (más fina que el «tipo» del probador). Gana la palabra que aparece antes en el texto; a igualdad, la que está antes en esta lista
 const CLASES = [
+  ['toalla', /toalla/],
   ['banador', /banador|trajes? de bano|bermudas? de bano|bikini|biquini/],
   ['deporte', /pantalon(es)? (cortos? )?(de )?(chandal+|deporte|deportivos?|jogger|gimnasio)|jogger|leggin|\bmallas?\b|ciclista/],
   ['corto', /pantalon(es)? cortos?|\bshorts?\b|bermuda/],
@@ -1418,7 +1420,7 @@ const PLAN = {
   },
   // playa: bañador y chanclas casi siempre; nada de chaquetas, sudaderas ni pantalón largo
   playa: {
-    V: { arriba: { camiseta: N }, pArriba: .6, abajo: { banador: .9, corto: .1 }, pies: { chancla: .9, zapato: .1 }, extra: { bolso: .6, mochila: .3, gafas: .7, gorra: .4 }, alt: { arriba: [], abajo: [], pies: [] } }
+    V: { arriba: { camiseta: N }, pArriba: .6, abajo: { banador: .9, corto: .1 }, pies: { chancla: .9, zapato: .1 }, extra: { toalla: .85, bolso: .6, mochila: .3, gafas: .7, gorra: .4 }, alt: { arriba: [], abajo: [], pies: [] } }
   },
   // viaje cómodo: la maleta, y según el tiempo chaqueta, chaleco o nada
   viaje: {
@@ -2053,6 +2055,7 @@ const OTROS = [
   ['Falda', '🩱', 'una falda', MI('la', 'puesta') + ', cintura arriba y cerrada, simétrica y con su caída natural.', /falda/],
   ['Pantalón corto', '🩳', 'unos pantalones cortos', MI('los', 'puestos') + ', cintura arriba y cerrada, las dos perneras paralelas y ligeramente separadas.', /\bshorts?\b|bermuda|pantalon(es)? cortos?/],
   ['Bañador', '🩲', 'un bañador', MI('lo', 'puesto') + ', cintura arriba, simétrico, con el cordón atado y centrado si lo tiene.', /banador|bikini|traje de bano/],
+  ['Toalla', '🏖️', 'una toalla', 'doblada con esmero en un rectángulo, como en un escaparate, vista de frente y ligeramente desde arriba para que se note su grosor, con el dibujo, las rayas o el bordado bien visibles y los bordes rectos.', /toalla/],
   ['Ropa interior', '🩲', 'una prenda de ropa interior', MI('la', 'puesta') + ', simétrica, con la goma de la cintura arriba y bien estirada.', /calzoncillo|boxer|\bslips?\b|braga|tanga|sujetador|ropa interior/],
   ['Calcetines', '🧦', 'un par de calcetines', 'el par completo, los dos juntos y en paralelo, de perfil, con forma de pie (como si estuvieran puestos), con las puntas hacia la izquierda.', /calcetin/],
   ['Botas', '🥾', 'un par de botas', 'el par completo, las dos juntas, vistas en tres cuartos desde un lateral, con las puntas hacia la izquierda y ligeramente hacia la cámara, de pie, con la caña recta y los cordones o cremalleras bien colocados.', /\bbot(a|as|in|ines)\b/],
@@ -2158,7 +2161,7 @@ function sugCard() {
   return `<div class="glass glow rise" style="--i:5"><h3 class="h3">${ic('dado')} Ideas de outfit</h3>
     <p class="mut" style="font-size:13.5px;margin-top:0">Elige qué secciones pueden entrar en las ideas que te propone la app. Lo que apagues <b style="color:var(--tx)">no se sugerirá nunca</b>, pero lo sigues teniendo en el probador para ponerlo tú a mano.</p>
     <div class="privl">${S.d.cats.map(c => { const off = no.includes(c.id), kc = claseTxt(c.nombre), rec = !!kc || S.d.arts.some(a => a.cat === c.id && clase(a));
-      return rec ? `<button class="priv ${off ? 'off' : ''}" onclick="privTog('${esc(c.id)}','noSugerir','sugExcluir')"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>${off ? 'No se sugiere' : kc === 'maleta' ? 'Entra en las ideas de viaje' : kc === 'banador' ? 'Entra en las ideas de playa' : 'Entra en las ideas'}</small></span><i class="sw2"></i></button>`
+      return rec ? `<button class="priv ${off ? 'off' : ''}" onclick="privTog('${esc(c.id)}','noSugerir','sugExcluir')"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>${off ? 'No se sugiere' : kc === 'maleta' ? 'Entra en las ideas de viaje' : kc === 'banador' || kc === 'toalla' ? 'Entra en las ideas de playa' : 'Entra en las ideas'}</small></span><i class="sw2"></i></button>`
         : `<div class="priv off" style="cursor:default"><span>${esc(c.icono || '✨')}</span><span class="t"><b>${esc(c.nombre)}</b><small>No sé qué tipo de prenda es: no se sugiere</small></span></div>`; }).join('')}</div></div>`;
 }
 async function guardaPerfil() {
