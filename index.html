@@ -283,6 +283,11 @@ select option{background:#15130f}textarea{resize:vertical;min-height:70px}
   .hjt small{color:var(--mut);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase}.hjt small u{color:var(--a2);text-decoration:none}
   .hjg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;align-content:start;padding:3px;scrollbar-width:none}.hjg::-webkit-scrollbar{display:none}.hjg.cam{animation:rise .28s both}
   .hjg .th2{width:auto;height:auto;aspect-ratio:3/4}.hjg .th2:hover{transform:none}
+  /* prendas grandes y separadas, nunca montadas: 3 por fila con altura fija y se desliza hacia abajo */
+  #prob.hj #pbhoja{height:min(52dvh,500px)}
+  .hjg{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .hjg .th2{overflow:visible;min-height:0;height:calc((100vw - 28px - 6px - 20px) / 3 * 4 / 3);max-height:200px;aspect-ratio:auto;border-radius:14px}
+  .hjg .th2 img{border-radius:13px;padding:6%}
 }
 @media(max-width:899px){.nav button{min-width:54px;padding:9px 3px;font-size:9.5px;letter-spacing:.2px;white-space:nowrap}.nav .dot{right:6px}}
 @media(max-width:359px){.nav button{min-width:47px;font-size:8.5px}}
